@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İZMİRİNMAVİSİ Çanak Okey</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:linear-gradient(135deg,#06152d,#102b50,#07172d);color:white}
@@ -30,12 +31,18 @@ h2{font-size:17px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:9
 .chat-input{display:flex;gap:8px;margin-top:9px}
 .chat-input input{flex:1;min-width:0;padding:11px;border-radius:6px;background:#06172a;color:white;border:1px solid #3286ac}
 footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
+#accountModal{display:none;position:fixed;inset:0;background:#000b;z-index:9999;justify-content:center;align-items:center}
+.modal-box{background:#102b50;padding:25px;border-radius:15px;width:320px;max-width:90%;color:white;border:1px solid #42dfff}
+.modal-box input{width:100%;padding:11px;margin:7px 0;box-sizing:border-box;border-radius:6px;border:1px solid #3286ac;background:#06172a;color:white}
+.modal-box button{width:100%;margin:6px 0}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.table-grid{grid-template-columns:1fr}}
 </style>
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
+
 <header>
 <h1>🌊 İZMİRİNMAVİSİ 🌊</h1>
 <p>Çanak Okey • Dostluğun ve Eğlencenin Adresi</p>
@@ -44,12 +51,14 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 <div class="account">
 <button id="registerBtn">ÜYE OL</button>
 <button id="loginBtn">GİRİŞ YAP</button>
-<button>⭐ PUAN: 0</button>
-<button>🏆 ÇANAK: 0</button>
+<button id="pointsButton">⭐ PUAN: 0</button>
+<button id="bowlButton">🏆 ÇANAK: 0</button>
 <button id="guestLogin">MİSAFİR GİRİŞİ</button>
+<span id="welcome"></span>
 </div>
 
 <div class="layout">
+
 <aside class="panel">
 <h2>🏠 OYUN SALONLARI</h2>
 <button class="room">🌟 Genel Salon</button>
@@ -61,6 +70,7 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 
 <main class="panel">
 <h2>🎲 OKEY MASALARI</h2>
+
 <div class="table-grid">
 
 <div class="game-table">
@@ -124,6 +134,7 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 <div class="player">🟢 Martı</div>
 <div class="player">🟢 Mavi</div>
 </aside>
+
 </div>
 
 <section class="panel chat">
@@ -137,83 +148,235 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 
 <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 
-<script>
- let guestNick = '';
-
-document.getElementById('guestLogin').addEventListener('click',()=>{
-  const nick = prompt('Misafir nickinizi yazın:');
-  if(nick && nick.trim()){
-    guestNick = nick.trim();
-    alert('Hoş geldin, '+guestNick+'!');
-  }
-}); 
-document.querySelectorAll('.game-table').forEach(table=>{
-const seats=table.querySelectorAll('.seat');
-const status=table.querySelector('.table-status');
-const button=table.querySelector('.sit-button');
-let mySeat=null;
-
-function update(){
-const occupied=[...seats].filter(s=>!s.classList.contains('empty')).length;
-status.textContent='🟢 '+occupied+' / 4 Oyuncu';
-button.disabled=!mySeat && occupied===4;
-button.textContent=mySeat?'MASADAN AYRIL':occupied===4?'MASA DOLU':'MASAYA OTUR';
-}
-
-button.addEventListener('click',()=>{
-if(mySeat){
-mySeat.classList.remove('empty');
-mySeat.classList.add('bot');
-mySeat.textContent='🤖 BOT';
-mySeat=null;
-}else{
-if(!guestNick){
- alert('Önce MİSAFİR GİRİŞİ yapıp nick seçmelisin.');
- return;
-}
-const empty=[...seats].find(s=>s.classList.contains('empty'));
-if(!empty)return;
-empty.classList.remove('empty','bot');
-empty.textContent='👤 '+(guestNick || 'Sen');
-mySeat=empty;
-}
-update();
-});
-update();
-});
-
- </script>
- <div id="accountModal" style="display:none; position:fixed; inset:0; background:#0009; z-index:9999; justify-content:center; align-items:center;">
-  <div style="background:#102b50; padding:25px; border-radius:15px; width:300px; color:white;">
-    <h2 id="modalTitle">ÜYE OL</h2>
-    <input id="accountNick" placeholder="Kullanıcı adı" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;">
-    <input id="accountEmail" placeholder="E-posta adresi" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;">
-    <input id="accountPassword" type="password" placeholder="Şifre" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;">
-    <button id="accountSubmit" style="width:100%;padding:10px;margin-top:10px;">KAYIT OL</button>
-    <button id="accountClose" style="width:100%;padding:10px;margin-top:6px;">KAPAT</button>
-  </div>
+<!-- ÜYELİK PENCERESİ -->
+<div id="accountModal">
+<div class="modal-box">
+<h2 id="modalTitle">ÜYE OL</h2>
+<input id="accountNick" placeholder="Kullanıcı adı">
+<input id="accountEmail" type="email" placeholder="E-posta adresi">
+<input id="accountPassword" type="password" placeholder="Şifre">
+<button id="accountSubmit">KAYIT OL</button>
+<button id="accountClose">KAPAT</button>
 </div>
- <script>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://effeuhkzwamxhgmnhflk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let guestNick = '';
+let currentMode = 'register';
+
 const modal = document.getElementById('accountModal');
+const nickInput = document.getElementById('accountNick');
+const emailInput = document.getElementById('accountEmail');
+const passwordInput = document.getElementById('accountPassword');
+const submitButton = document.getElementById('accountSubmit');
+
+function openModal(mode) {
+  currentMode = mode;
+  modal.style.display = 'flex';
+
+  if (mode === 'register') {
+    document.getElementById('modalTitle').textContent = 'ÜYE OL';
+    submitButton.textContent = 'KAYIT OL';
+    nickInput.style.display = 'block';
+    emailInput.style.display = 'block';
+    nickInput.value = '';
+    emailInput.value = '';
+    passwordInput.value = '';
+  } else {
+    document.getElementById('modalTitle').textContent = 'GİRİŞ YAP';
+    submitButton.textContent = 'GİRİŞ YAP';
+    nickInput.style.display = 'none';
+    emailInput.style.display = 'block';
+    nickInput.value = '';
+    emailInput.value = '';
+    passwordInput.value = '';
+  }
+}
 
 document.getElementById('registerBtn').onclick = () => {
-  modal.style.display = 'flex';
-  document.getElementById('modalTitle').textContent = 'ÜYE OL';
-  document.getElementById('accountSubmit').textContent = 'KAYIT OL';
-  document.getElementById('accountEmail').style.display = 'block';
+  openModal('register');
 };
 
 document.getElementById('loginBtn').onclick = () => {
-  modal.style.display = 'flex';
-  document.getElementById('modalTitle').textContent = 'GİRİŞ YAP';
-  document.getElementById('accountSubmit').textContent = 'GİRİŞ YAP';
-  document.getElementById('accountEmail').style.display = 'none';
+  openModal('login');
 };
 
 document.getElementById('accountClose').onclick = () => {
   modal.style.display = 'none';
 };
 
+document.getElementById('guestLogin').onclick = () => {
+  const nick = prompt('Misafir nickinizi yazın:');
+
+  if (nick && nick.trim()) {
+    guestNick = nick.trim();
+    document.getElementById('welcome').textContent =
+      ' Hoş geldin, ' + guestNick;
+    alert('Hoş geldin, ' + guestNick + '!');
+  }
+};
+
+submitButton.onclick = async () => {
+  const nick = nickInput.value.trim();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    alert('E-posta ve şifre gerekli.');
+    return;
+  }
+
+  if (password.length < 6) {
+    alert('Şifre en az 6 karakter olmalı.');
+    return;
+  }
+
+  submitButton.disabled = true;
+
+  try {
+    if (currentMode === 'register') {
+
+      if (!nick) {
+        alert('Kullanıcı adı gerekli.');
+        return;
+      }
+
+      const { data, error } =
+        await supabaseClient.auth.signUp({
+          email: email,
+          password: password
+        });
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      if (!data.user || !data.session) {
+        alert('Kayıt oluşturuldu. E-posta onayı veya oturum kontrolü gerekiyor.');
+        return;
+      }
+
+      const { error: profileError } =
+        await supabaseClient.from('players').insert({
+          id: data.user.id,
+          username: nick,
+          email: email
+        });
+
+      if (profileError) {
+        alert('Profil kaydı yapılamadı: ' + profileError.message);
+        return;
+      }
+
+      guestNick = nick;
+      document.getElementById('welcome').textContent =
+        ' Hoş geldin, ' + nick;
+
+      alert('Üyeliğin başarıyla oluşturuldu!');
+      modal.style.display = 'none';
+
+    } else {
+
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      const { data: profile } =
+        await supabaseClient
+          .from('players')
+          .select('username,points,bowl')
+          .eq('id', data.user.id)
+          .maybeSingle();
+
+      guestNick = profile?.username || email.split('@')[0];
+
+      document.getElementById('welcome').textContent =
+        ' Hoş geldin, ' + guestNick;
+
+      if (profile) {
+        document.getElementById('pointsButton').textContent =
+          '⭐ PUAN: ' + profile.points;
+        document.getElementById('bowlButton').textContent =
+          '🏆 ÇANAK: ' + profile.bowl;
+      }
+
+      alert('Giriş başarılı!');
+      modal.style.display = 'none';
+    }
+
+  } catch (err) {
+    alert('Bir hata oluştu: ' + err.message);
+  } finally {
+    submitButton.disabled = false;
+  }
+};
+
+// OKEY MASALARI
+document.querySelectorAll('.game-table').forEach(table => {
+  const seats = table.querySelectorAll('.seat');
+  const status = table.querySelector('.table-status');
+  const button = table.querySelector('.sit-button');
+  let mySeat = null;
+
+  function update() {
+    const occupied = [...seats].filter(
+      s => !s.classList.contains('empty')
+    ).length;
+
+    status.textContent = '🟢 ' + occupied + ' / 4 Oyuncu';
+    button.disabled = !mySeat && occupied === 4;
+    button.textContent = mySeat
+      ? 'MASADAN AYRIL'
+      : occupied === 4
+        ? 'MASA DOLU'
+        : 'MASAYA OTUR';
+  }
+
+  button.addEventListener('click', () => {
+    if (mySeat) {
+      mySeat.classList.remove('empty');
+      mySeat.classList.add('bot');
+      mySeat.textContent = '🤖 BOT';
+      mySeat = null;
+    } else {
+      if (!guestNick) {
+        alert('Önce misafir girişi veya üye girişi yapmalısın.');
+        return;
+      }
+
+      const empty = [...seats].find(
+        s => s.classList.contains('empty')
+      );
+
+      if (!empty) return;
+
+      empty.classList.remove('empty', 'bot');
+      empty.textContent = '👤 ' + guestNick;
+      mySeat = empty;
+    }
+
+    update();
+  });
+
+  update();
+});
 </script>
+
 </body>
 </html>
