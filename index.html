@@ -49,6 +49,7 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 </header>
 
 <div class="account">
+<button id="newTableBtnTop">MASA AÇ</button>
 <button id="registerBtn">ÜYE OL</button>
 <button id="loginBtn">GİRİŞ YAP</button>
 <button id="pointsButton">⭐ PUAN: 0</button>
@@ -381,12 +382,8 @@ document.querySelectorAll('.game-table').forEach(table => {
   update();
 });
 </script>
-<!-- YENİ MASA AÇMA -->
-<div style="text-align:center;margin:20px">
-  <button id="newTableBtn" style="background:#00a86b;color:white;padding:14px 28px;border:0;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer">
-    ➕ MASA AÇ
-  </button>
-</div>
+
+
 
 <script>
 document.getElementById('newTableBtn').addEventListener('click', function() {
