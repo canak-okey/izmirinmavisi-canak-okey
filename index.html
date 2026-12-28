@@ -40,8 +40,8 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 </header>
 
 <div class="account">
-<button>ÜYE OL</button>
-<button>GİRİŞ YAP</button>
+<button id="registerBtn">ÜYE OL</button>
+<button id="loginBtn">GİRİŞ YAP</button>
 <button>⭐ PUAN: 0</button>
 <button>🏆 ÇANAK: 0</button>
 <button id="guestLogin">MİSAFİR GİRİŞİ</button>
@@ -180,5 +180,14 @@ update();
 update();
 });
 </script>
+ document.getElementById('registerBtn').addEventListener('click',()=>{
+  const nick=prompt('Kullanıcı adınızı belirleyin:');
+  if(!nick)return;
+  const email=prompt('E-posta adresinizi yazın:');
+  if(!email)return;
+  const sifre=prompt('Şifrenizi belirleyin:');
+  if(!sifre)return;
+  alert('Kayıt bilgileri alındı. Hoş geldin '+nick+'!');
+});
 </body>
 </html>
