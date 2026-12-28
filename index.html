@@ -382,9 +382,9 @@ document.querySelectorAll('.game-table').forEach(table => {
 
 
 <script>
-document.getElementById('newTableBtn').addEventListener('click', function() {
-  const tables = document.querySelectorAll('.game-table');
-  const number = tables.length + 1;
+document.getElementById('newTableBtnTop').addEventListener('click', function() {
+  const grid = document.querySelector('.table-grid');
+  const number = grid.querySelectorAll('.game-table').length + 1;
 
   const table = document.createElement('div');
   table.className = 'game-table';
@@ -400,27 +400,9 @@ document.getElementById('newTableBtn').addEventListener('click', function() {
     <div class="table-status">Yeni masa açıldı</div>
   `;
 
+  grid.appendChild(table);
+});
 
- </script>
- document.getElementById('newTableBtnTop').addEventListener('click', function() {
-  const tables = document.querySelectorAll('.game-table');
-  const number = tables.length + 1;
-
-  const table = document.createElement('div');
-  table.className = 'game-table';
-  table.innerHTML = `
-    <h3>MASA ${number}</h3>
-    <div class="seats">
-      <div class="seat empty">+ Boş Koltuk</div>
-      <div class="seat empty">+ Boş Koltuk</div>
-      <div class="seat empty">+ Boş Koltuk</div>
-      <div class="seat empty">+ Boş Koltuk</div>
-    </div>
-    <div class="table-status">Yeni masa açıldı</div>
-  `;
-
-  document.querySelector('.table-grid').appendChild(table);
-}); 
 </script>
 </body>
 </html>
