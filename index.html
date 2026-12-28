@@ -165,6 +165,10 @@ mySeat.classList.add('bot');
 mySeat.textContent='🤖 BOT';
 mySeat=null;
 }else{
+if(!guestNick){
+ alert('Önce MİSAFİR GİRİŞİ yapıp nick seçmelisin.');
+ return;
+}
 const empty=[...seats].find(s=>s.classList.contains('empty'));
 if(!empty)return;
 empty.classList.remove('empty','bot');
