@@ -72,7 +72,11 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 <h2>🎲 OKEY MASALARI</h2>
 
 <div class="table-grid">
-
+<div style="text-align:center;margin:20px">
+  <button id="newTableBtnTop" style="background:#00a86b;color:white;padding:14px 28px;border:0;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer">
+    ➕ MASA AÇ
+  </button>
+</div>
 <div class="game-table">
 <h3>MASA 1</h3>
 <div class="seats">
@@ -405,6 +409,9 @@ document.getElementById('newTableBtn').addEventListener('click', function() {
 
   document.querySelector('.game-table').parentElement.appendChild(table);
 });
+ document.getElementById('newTableBtnTop').addEventListener('click', function() {
+  document.getElementById('newTableBtn').click();
+}); 
 </script>
 </body>
 </html>
