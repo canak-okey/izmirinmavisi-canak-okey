@@ -202,25 +202,83 @@ document.getElementById('registerBtn').addEventListener('click',()=>{
   </div>
 </div>
  <script>
-const modal=document.getElementById('accountModal');
+const SUPABASE_URL = 'https://effeuhkzwamxhgmnhflk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F';
 
-document.getElementById('registerBtn').onclick=()=>{
-  modal.style.display='flex';
-  document.getElementById('modalTitle').textContent='ÜYE OL';
-  document.getElementById('accountSubmit').textContent='KAYIT OL';
-  document.getElementById('accountEmail').style.display='block';
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+
+);
+  
+
+
+document.getElementById('accountSubmit').onclick = async () => {
+  const nick = document.getElementById('accountNick').value.trim();
+  const email = document.getElementById('accountEmail').value.trim();
+  const password = document.getElementById('accountPassword').value;
+
+  if (!nick || !password) {
+    alert('Kullanıcı adı ve şifre gerekli.');
+    return;
+  }
+
+  const isRegister =
+    document.getElementById('modalTitle').textContent === 'ÜYE OL';
+
+  if (isRegister) {
+    if (!email) {
+      alert('E-posta adresi gerekli.');
+      return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    const { error: profileError } = await supabaseClient
+      .from('players')
+      .insert({
+        id: data.user.id,
+        username: nick,
+        email: email
+      });
+
+    if (profileError) {
+      alert(profileError.message);
+      return;
+    }
+
+    alert('Üyeliğin oluşturuldu!');
+    document.getElementById('accountModal').style.display = 'none';
+
+  } else {
+    if (!email) {
+      alert('E-posta adresi gerekli.');
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    alert('Giriş başarılı!');
+    document.getElementById('accountModal').style.display = 'none';
+  }
 };
 
-document.getElementById('loginBtn').onclick=()=>{
-  modal.style.display='flex';
-  document.getElementById('modalTitle').textContent='GİRİŞ YAP';
-  document.getElementById('accountSubmit').textContent='GİRİŞ YAP';
-  document.getElementById('accountEmail').style.display='none';
-};
-
-document.getElementById('accountClose').onclick=()=>{
-  modal.style.display='none';
-};
 </script>
 </body>
 </html>
