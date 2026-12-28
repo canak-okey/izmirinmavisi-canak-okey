@@ -44,6 +44,7 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 <button>GİRİŞ YAP</button>
 <button>⭐ PUAN: 0</button>
 <button>🏆 ÇANAK: 0</button>
+<button id="guestLogin">MİSAFİR GİRİŞİ</button>
 </div>
 
 <div class="layout">
@@ -135,6 +136,15 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 
 <script>
+ let guestNick = '';
+
+document.getElementById('guestLogin').addEventListener('click',()=>{
+  const nick = prompt('Misafir nickinizi yazın:');
+  if(nick && nick.trim()){
+    guestNick = nick.trim();
+    alert('Hoş geldin, '+guestNick+'!');
+  }
+}); 
 document.querySelectorAll('.game-table').forEach(table=>{
 const seats=table.querySelectorAll('.seat');
 const status=table.querySelector('.table-status');
@@ -158,7 +168,7 @@ mySeat=null;
 const empty=[...seats].find(s=>s.classList.contains('empty'));
 if(!empty)return;
 empty.classList.remove('empty','bot');
-empty.textContent='👤 Sen';
+empty.textContent='👤 '+(guestNick || 'Sen');
 mySeat=empty;
 }
 update();
