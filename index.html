@@ -181,14 +181,44 @@ update();
 });
 
 document.getElementById('registerBtn').addEventListener('click',()=>{
-  const nick=prompt('Kullanıcı adınızı belirleyin:');
+  const nick=prompt('Kullanıcı adı:');
   if(!nick)return;
-  const email=prompt('E-posta adresinizi yazın:');
+  const email=prompt('E-posta:');
   if(!email)return;
-  const sifre=prompt('Şifrenizi belirleyin:');
+  const sifre=prompt('Şifre:');
   if(!sifre)return;
-  alert('Kayıt bilgileri alındı. Hoş geldin '+nick+'!');
-});
- </script>
+  alert('Hoş geldin '+nick+'!');
+}); </script>
+ <div id="accountModal" style="display:none; position:fixed; inset:0; background:#0009; z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#102b50; padding:25px; border-radius:15px; width:300px; color:white;">
+    <h2 id="modalTitle">ÜYE OL</h2>
+    <input id="accountNick" placeholder="Kullanıcı adı" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;">
+    <input id="accountEmail" placeholder="E-posta adresi" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;">
+    <input id="accountPassword" type="password" placeholder="Şifre" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;">
+    <button id="accountSubmit" style="width:100%;padding:10px;margin-top:10px;">KAYIT OL</button>
+    <button id="accountClose" style="width:100%;padding:10px;margin-top:6px;">KAPAT</button>
+  </div>
+</div>
+ <script>
+const modal=document.getElementById('accountModal');
+
+document.getElementById('registerBtn').onclick=()=>{
+  modal.style.display='flex';
+  document.getElementById('modalTitle').textContent='ÜYE OL';
+  document.getElementById('accountSubmit').textContent='KAYIT OL';
+  document.getElementById('accountEmail').style.display='block';
+};
+
+document.getElementById('loginBtn').onclick=()=>{
+  modal.style.display='flex';
+  document.getElementById('modalTitle').textContent='GİRİŞ YAP';
+  document.getElementById('accountSubmit').textContent='GİRİŞ YAP';
+  document.getElementById('accountEmail').style.display='none';
+};
+
+document.getElementById('accountClose').onclick=()=>{
+  modal.style.display='none';
+};
+</script>
 </body>
 </html>
