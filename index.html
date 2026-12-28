@@ -377,6 +377,34 @@ document.querySelectorAll('.game-table').forEach(table => {
   update();
 });
 </script>
+<!-- YENİ MASA AÇMA -->
+<div style="text-align:center;margin:20px">
+  <button id="newTableBtn" style="background:#00a86b;color:white;padding:14px 28px;border:0;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer">
+    ➕ MASA AÇ
+  </button>
+</div>
 
+<script>
+document.getElementById('newTableBtn').addEventListener('click', function() {
+  const tables = document.querySelectorAll('.game-table');
+  const number = tables.length + 1;
+
+  const table = document.createElement('div');
+  table.className = 'game-table';
+
+  table.innerHTML = `
+    <h3>MASA ${number}</h3>
+    <div class="seats">
+      <div class="seat empty">+ Boş Koltuk</div>
+      <div class="seat empty">+ Boş Koltuk</div>
+      <div class="seat empty">+ Boş Koltuk</div>
+      <div class="seat empty">+ Boş Koltuk</div>
+    </div>
+    <div class="table-status">Yeni masa açıldı</div>
+  `;
+
+  document.querySelector('.game-table').parentElement.appendChild(table);
+});
+</script>
 </body>
 </html>
