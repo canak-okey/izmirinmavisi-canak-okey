@@ -240,7 +240,6 @@ const nickInput = document.getElementById('accountNick');
 const emailInput = document.getElementById('accountEmail');
 const passwordInput = document.getElementById('accountPassword');
 const submitButton = document.getElementById('accountSubmit');
-
 function openModal(mode) {
   currentMode = mode;
   modal.style.display = 'flex';
@@ -250,21 +249,18 @@ function openModal(mode) {
     submitButton.textContent = 'KAYIT OL';
     nickInput.style.display = 'block';
     emailInput.style.display = 'block';
-if (mode === 'register') {
-  document.getElementById('modalTitle').textContent = 'ÜYE OL';
-  submitButton.textContent = 'KAYIT OL';
-  nickInput.style.display = 'block';
-  emailInput.style.display = 'block';
-  passwordInput.value = '';
-} else {
-    passwordInput.value = '';
   } else {
     document.getElementById('modalTitle').textContent = 'GİRİŞ YAP';
     submitButton.textContent = 'GİRİŞ YAP';
-  nickInput.style.display = 'block';
-emailInput.style.display = 'none';
-    passwordInput.value = '';
+    nickInput.style.display = 'block';
+    emailInput.style.display = 'none';
   }
+
+  nickInput.value = '';
+  emailInput.value = '';
+  passwordInput.value = '';
+}
+
 }
 
 document.getElementById('registerBtn').onclick = () => {
