@@ -206,6 +206,7 @@ async function loadOnlineTables() {
     console.error('Masa yükleme hatası:', error);
     return;
   }
+  loadOnlineTables();
   const grid = document.querySelector('.table-grid');
 
 grid.querySelectorAll('[data-online-table-id]').forEach(t => t.remove());
