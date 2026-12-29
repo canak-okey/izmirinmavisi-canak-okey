@@ -193,7 +193,22 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+let currentUser = null;
+let currentUsername = null;
 
+async function loadOnlineTables() {
+  const { data, error } = await supabaseClient
+    .from('game_tables')
+    .select('*')
+    .order('id', { ascending: true });
+
+  if (error) {
+    console.error('Masa yükleme hatası:', error);
+    return;
+  }
+
+  console.log('Veritabanındaki masalar:', data);
+}
 let guestNick = '';
 let currentMode = 'register';
 
