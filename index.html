@@ -438,10 +438,27 @@ seats.forEach(seat => {
 
 
 <script>
-document.getElementById('newTableBtnTop').addEventListener('click', function() {
+document.getElementById('newTableBtnTop').addEventListener('click', async function() {
   const grid = document.querySelector('.table-grid');
   const number = grid.querySelectorAll('.game-table').length + 1;
+if (!currentUser) {
+  alert('Masa açmak için önce üye girişi yapmalısın.');
+  return;
+}
 
+const { data: savedTable, error } = await supabaseClient
+  .from('game_tables')
+  .insert({
+    table_name: 'Masa ' + number,
+    created_by: currentUser.id
+  })
+  .select()
+  .single();
+
+if (error) {
+  alert('Masa kaydedilemedi: ' + error.message);
+  return;
+}
   const table = document.createElement('div');
   table.className = 'game-table';
 
