@@ -227,28 +227,8 @@ data.forEach(item => {
   `;
 
   grid.appendChild(table);
-});
-  const grid = document.querySelector('.table-grid');
 
-grid.querySelectorAll('[data-online-table-id]').forEach(t => t.remove());
-
-data.forEach(item => {
-  const table = document.createElement('div');
-  table.className = 'game-table';
-  table.dataset.onlineTableId = item.id;
-
-  table.innerHTML = `
-    <h3>${item.table_name}</h3>
-    <div class="seats">
-      <div class="seat empty">+ Boş Koltuk</div>
-      <div class="seat empty">+ Boş Koltuk</div>
-      <div class="seat empty">+ Boş Koltuk</div>
-      <div class="seat empty">+ Boş Koltuk</div>
-    </div>
-    <div class="table-status">0 / 4 Oyuncu</div>
-  `;
-
-  grid.appendChild(table);
+  
 });
 }
 let guestNick = '';
