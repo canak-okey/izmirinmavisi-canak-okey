@@ -345,7 +345,8 @@ submitButton.onclick = async () => {
           .maybeSingle();
 
       guestNick = profile?.username || email.split('@')[0];
-
+      currentUser = data.user;
+      currentUsername = guestNick;
       document.getElementById('welcome').textContent =
         ' Hoş geldin, ' + guestNick;
 
