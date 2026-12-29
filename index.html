@@ -350,15 +350,30 @@ submitButton.onclick = async () => {
     } else {
 
       const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
+  await supabaseClient.functions.invoke('smooth-service', {
+    body: {
+      nick: nick,
+      password: password
+    }
+  });
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
+if (error) {
+  alert(error.message);
+  return;
+}
+
+if (data.error) {
+  alert(data.error);
+  return;
+}
+
+const { error: sessionError } =
+  await supabaseClient.auth.setSession(data.session);
+
+if (sessionError) {
+  alert(sessionError.message);
+  return;
+}
 
       const { data: profile } =
         await supabaseClient
