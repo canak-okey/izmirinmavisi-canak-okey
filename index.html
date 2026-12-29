@@ -250,8 +250,13 @@ function openModal(mode) {
     submitButton.textContent = 'KAYIT OL';
     nickInput.style.display = 'block';
     emailInput.style.display = 'block';
-    nickInput.style.display = 'block';
-emailInput.style.display = 'none';
+if (mode === 'register') {
+  document.getElementById('modalTitle').textContent = 'ÜYE OL';
+  submitButton.textContent = 'KAYIT OL';
+  nickInput.style.display = 'block';
+  emailInput.style.display = 'block';
+  passwordInput.value = '';
+} else {
     passwordInput.value = '';
   } else {
     document.getElementById('modalTitle').textContent = 'GİRİŞ YAP';
