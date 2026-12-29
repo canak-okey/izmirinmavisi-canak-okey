@@ -292,10 +292,20 @@ submitButton.onclick = async () => {
   const email = emailInput.value.trim();
   const password = passwordInput.value;
 
-  if (!email || !password) {
-    alert('E-posta ve şifre gerekli.');
-    return;
-  }
+ if (currentMode === 'register' && !email) {
+  alert('Kayıt için e-posta gerekli.');
+  return;
+}
+
+if (currentMode !== 'register' && !nick) {
+  alert('Kullanıcı adı gerekli.');
+  return;
+}
+
+if (!password) {
+  alert('Şifre gerekli.');
+  return;
+}
 
   if (password.length < 6) {
     alert('Şifre en az 6 karakter olmalı.');
