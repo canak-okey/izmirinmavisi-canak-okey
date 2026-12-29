@@ -372,7 +372,23 @@ document.querySelectorAll('.game-table').forEach(table => {
         ? 'MASA DOLU'
         : 'MASAYA OTUR';
   }
+seats.forEach(seat => {
+  seat.addEventListener('click', () => {
+    if (!seat.classList.contains('empty')) return;
 
+    if (!guestNick) {
+      alert('Önce misafir girişi veya üye girişi yapmalısın.');
+      return;
+    }
+
+    if (mySeat) return;
+
+    seat.classList.remove('empty');
+    seat.textContent = '👤 ' + guestNick;
+    mySeat = seat;
+    update();
+  });
+});
   button.addEventListener('click', () => {
     if (mySeat) {
       mySeat.classList.remove('empty');
