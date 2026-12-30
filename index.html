@@ -61,7 +61,51 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 .modal-box{background:#102b50;padding:25px;border-radius:15px;width:320px;max-width:90%;color:white;border:1px solid #42dfff}
 .modal-box input{width:100%;padding:11px;margin:7px 0;box-sizing:border-box;border-radius:6px;border:1px solid #3286ac;background:#06172a;color:white}
 .modal-box button{width:100%;margin:6px 0}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.table-grid{grid-template-columns:1fr}}
+
+/* Masa İçi 106 Taşlı Istaka Ekranı */
+#okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:center;padding:12px}
+.okey-board{
+  width:min(1040px,98vw);
+  max-height:94vh;
+  overflow-y:auto;
+  background:radial-gradient(circle at top,#166b47,#073b27 72%);
+  border:5px solid #96632d;
+  border-radius:14px;
+  padding:16px;
+  box-shadow:0 0 32px rgba(0,0,0,.75);
+}
+.okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:10px}
+.okey-center{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px;margin:14px 0}
+.okey-box{background:rgba(5,25,18,.78);border:1px solid #57d69b;border-radius:10px;padding:10px;text-align:center}
+.okey-tile{
+  display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
+  width:46px;height:64px;margin:3px;border-radius:7px;
+  background:linear-gradient(180deg,#fffdf7,#e8dfd0);
+  border:2px solid #b8a890;box-shadow:0 3px 0 #7b6b57,0 4px 8px rgba(0,0,0,.4);
+  font-weight:bold;cursor:pointer;user-select:none;transition:transform .12s,box-shadow .12s;
+}
+.okey-tile.selected{transform:translateY(-9px);border-color:#00e5ff;box-shadow:0 0 12px #00e5ff}
+.okey-tile.okey-mark{outline:2px solid #ffd43b}
+.okey-tile .num{font-size:19px;line-height:1.05}
+.okey-tile .sub{font-size:10px;opacity:.8}
+.c-red{color:#c92a2a}
+.c-black{color:#181b20}
+.c-blue{color:#1864ab}
+.c-yellow{color:#b67b00}
+.okey-rack{
+  background:linear-gradient(180deg,#7c4d21,#4a2c10);
+  border:3px solid #c9924b;border-radius:10px;padding:10px;min-height:166px;
+  box-shadow:inset 0 4px 12px rgba(0,0,0,.55);
+}
+.rack-row{display:flex;flex-wrap:wrap;justify-content:center;min-height:72px;padding:4px 0}
+.okey-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.okey-log{margin-top:10px;background:rgba(0,0,0,.35);border-radius:8px;padding:8px 12px;font-size:13px;color:#ffe68a;text-align:center}
+
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .table-grid{grid-template-columns:1fr}
+  .okey-center{grid-template-columns:1fr}
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -189,6 +233,49 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 </div>
 </div>
 
+<div id="okeyGameModal">
+<div class="okey-board">
+  <div class="okey-top">
+    <div>
+      <strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">Sıra sende</span>
+    </div>
+    <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;">MASADAN KALK</button>
+  </div>
+
+  <div class="okey-center">
+    <div class="okey-box">
+      <div>📌 Gösterge</div>
+      <div id="indicatorTileBox"></div>
+    </div>
+    <div class="okey-box">
+      <div>⭐ Okey Taşı</div>
+      <div id="okeyTileBox"></div>
+      <div style="font-size:12px;margin-top:4px;">Deste: <strong id="deckCount">0</strong> taş</div>
+    </div>
+    <div class="okey-box">
+      <div>🗑️ Atılan Son Taş</div>
+      <div id="discardTileBox"></div>
+    </div>
+  </div>
+
+  <div class="okey-rack">
+    <div class="rack-row" id="rackRowTop"></div>
+    <div class="rack-row" id="rackRowBottom"></div>
+  </div>
+
+  <div class="okey-actions">
+    <button id="drawDeckBtn">📥 Desteden Çek</button>
+    <button id="drawDiscardBtn">↩️ Atılandan Al</button>
+    <button id="discardSelectedBtn">📤 Seçili Taşı At</button>
+    <button id="sortColorBtn">🎨 Renge Göre Sırala</button>
+    <button id="sortNumberBtn">🔢 Sayıya Göre Sırala</button>
+    <button id="redeealBtn">🔄 Yeni El Dağıt (106)</button>
+  </div>
+
+  <div class="okey-log" id="okeyLog">Taş seçip "Seçili Taşı At" butonuna bas veya çift tıkla.</div>
+</div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://effeuhkzwamxhgmnhflk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F';
@@ -208,6 +295,229 @@ const passwordInput = document.getElementById('accountPassword');
 const submitButton = document.getElementById('accountSubmit');
 const logoutBtn = document.getElementById('logoutBtn');
 
+/* --- 106 TAŞLI KLASİK OKEY MOTORU --- */
+const COLORS = ['red', 'black', 'blue', 'yellow'];
+const COLOR_LABELS = { red: 'Kırmızı', black: 'Siyah', blue: 'Mavi', yellow: 'Sarı' };
+let okeyState = {
+  tableName: '',
+  onLeaveCallback: null,
+  deck: [],
+  discardPile: [],
+  indicator: null,
+  okeySpec: null,
+  rack: [],
+  selectedId: null,
+  turn: 'player', // 'player' | 'bot'
+  hasDrawn: false
+};
+
+function create106Deck() {
+  const tiles = [];
+  let id = 1;
+  for (let copy = 0; copy < 2; copy++) {
+    for (const color of COLORS) {
+      for (let num = 1; num <= 13; num++) {
+        tiles.push({ id: id++, color, num, isFake: false });
+      }
+    }
+  }
+  tiles.push({ id: id++, color: 'yellow', num: 0, isFake: true });
+  tiles.push({ id: id++, color: 'yellow', num: 0, isFake: true });
+  return tiles;
+}
+
+function shuffleTiles(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function isOkeyTile(tile) {
+  if (!tile || !okeyState.okeySpec) return false;
+  return !tile.isFake && tile.color === okeyState.okeySpec.color && tile.num === okeyState.okeySpec.num;
+}
+
+function renderTileElement(tile, options = {}) {
+  const el = document.createElement('div');
+  el.className = 'okey-tile c-' + (tile.color || 'black');
+  if (options.selected) el.classList.add('selected');
+  if (isOkeyTile(tile)) el.classList.add('okey-mark');
+
+  const numText = tile.isFake ? '★' : String(tile.num);
+  const subText = tile.isFake ? 'SAHTE' : (isOkeyTile(tile) ? 'OKEY' : COLOR_LABELS[tile.color]);
+  el.innerHTML = `<span class="num">${numText}</span><span class="sub">${subText}</span>`;
+
+  if (options.onClick) el.addEventListener('click', options.onClick);
+  if (options.onDblClick) el.addEventListener('dblclick', options.onDblClick);
+  return el;
+}
+
+function setOkeyLog(msg) {
+  document.getElementById('okeyLog').textContent = msg;
+}
+
+function deal106Hand() {
+  const deck = shuffleTiles(create106Deck());
+  const indicator = deck.pop();
+  const nextNum = indicator.isFake ? 1 : (indicator.num === 13 ? 1 : indicator.num + 1);
+  const okeySpec = { color: indicator.color, num: nextNum };
+
+  const rack = deck.splice(0, 15);
+  deck.splice(0, 42); // 3 botun 14'er taşı (57 elde + 1 gösterge = 58, kalan 48 destede)
+
+  okeyState.deck = deck;
+  okeyState.discardPile = [];
+  okeyState.indicator = indicator;
+  okeyState.okeySpec = okeySpec;
+  okeyState.rack = rack;
+  okeyState.selectedId = null;
+  okeyState.turn = 'player';
+  okeyState.hasDrawn = true; // 15 taşla başladığı için ilk hamlede 1 taş atar
+
+  renderOkeyBoard();
+  setOkeyLog('106 taş dağıtıldı (15 taş sende, 48 taş destede). Sıra sende: 1 taş at.');
+}
+
+function renderOkeyBoard() {
+  document.getElementById('okeyTableTitle').textContent = '🎲 ' + okeyState.tableName;
+  document.getElementById('deckCount').textContent = String(okeyState.deck.length);
+  document.getElementById('okeyTurnInfo').textContent =
+    okeyState.turn === 'player'
+      ? (okeyState.hasDrawn ? 'Sıra sende (Taş at)' : 'Sıra sende (Taş çek)')
+      : 'Bot oynuyor...';
+
+  const indBox = document.getElementById('indicatorTileBox');
+  indBox.innerHTML = '';
+  if (okeyState.indicator) indBox.appendChild(renderTileElement(okeyState.indicator));
+
+  const okeyBox = document.getElementById('okeyTileBox');
+  okeyBox.innerHTML = '';
+  if (okeyState.okeySpec) {
+    okeyBox.appendChild(renderTileElement({ color: okeyState.okeySpec.color, num: okeyState.okeySpec.num, isFake: false }));
+  }
+
+  const disBox = document.getElementById('discardTileBox');
+  disBox.innerHTML = '';
+  const topDiscard = okeyState.discardPile[okeyState.discardPile.length - 1];
+  if (topDiscard) {
+    disBox.appendChild(renderTileElement(topDiscard));
+  } else {
+    disBox.innerHTML = '<span style="opacity:.7;font-size:13px;">Henüz taş yok</span>';
+  }
+
+  const topRow = document.getElementById('rackRowTop');
+  const botRow = document.getElementById('rackRowBottom');
+  topRow.innerHTML = '';
+  botRow.innerHTML = '';
+
+  const splitIndex = Math.ceil(okeyState.rack.length / 2);
+  okeyState.rack.forEach((tile, idx) => {
+    const el = renderTileElement(tile, {
+      selected: tile.id === okeyState.selectedId,
+      onClick: () => {
+        okeyState.selectedId = okeyState.selectedId === tile.id ? null : tile.id;
+        renderOkeyBoard();
+      },
+      onDblClick: () => {
+        okeyState.selectedId = tile.id;
+        discardSelectedTile();
+      }
+    });
+    if (idx < splitIndex) topRow.appendChild(el);
+    else botRow.appendChild(el);
+  });
+
+  const isPlayerTurn = okeyState.turn === 'player';
+  document.getElementById('drawDeckBtn').disabled = !isPlayerTurn || okeyState.hasDrawn || okeyState.deck.length === 0;
+  document.getElementById('drawDiscardBtn').disabled = !isPlayerTurn || okeyState.hasDrawn || okeyState.discardPile.length === 0;
+  document.getElementById('discardSelectedBtn').disabled = !isPlayerTurn || !okeyState.hasDrawn || !okeyState.selectedId;
+}
+
+function runBotTurn() {
+  if (okeyState.deck.length === 0) {
+    setOkeyLog('Deste bitti! Yeni el dağıtabilirsin.');
+    okeyState.turn = 'player';
+    renderOkeyBoard();
+    return;
+  }
+  const botTile = okeyState.deck.pop();
+  okeyState.discardPile.push(botTile);
+  okeyState.turn = 'player';
+  okeyState.hasDrawn = false;
+  renderOkeyBoard();
+  setOkeyLog(`Bot taş attı (${COLOR_LABELS[botTile.color]} ${botTile.isFake ? 'Sahte' : botTile.num}). Sıra sende: taş çek.`);
+}
+
+function discardSelectedTile() {
+  if (okeyState.turn !== 'player' || !okeyState.hasDrawn || !okeyState.selectedId) return;
+  const idx = okeyState.rack.findIndex(t => t.id === okeyState.selectedId);
+  if (idx === -1) return;
+
+  const [thrown] = okeyState.rack.splice(idx, 1);
+  okeyState.discardPile.push(thrown);
+  okeyState.selectedId = null;
+  okeyState.hasDrawn = false;
+  okeyState.turn = 'bot';
+  renderOkeyBoard();
+  setOkeyLog(`Taşını attın (${COLOR_LABELS[thrown.color]} ${thrown.isFake ? 'Sahte' : thrown.num}). Bot sırası...`);
+  setTimeout(runBotTurn, 650);
+}
+
+function openOkeyTableModal(tableName, onLeaveCallback) {
+  okeyState.tableName = tableName;
+  okeyState.onLeaveCallback = onLeaveCallback;
+  deal106Hand();
+  document.getElementById('okeyGameModal').style.display = 'flex';
+}
+
+function closeOkeyTableModal() {
+  document.getElementById('okeyGameModal').style.display = 'none';
+  if (typeof okeyState.onLeaveCallback === 'function') {
+    okeyState.onLeaveCallback();
+  }
+}
+
+document.getElementById('drawDeckBtn').addEventListener('click', () => {
+  if (okeyState.turn !== 'player' || okeyState.hasDrawn || okeyState.deck.length === 0) return;
+  const tile = okeyState.deck.pop();
+  okeyState.rack.push(tile);
+  okeyState.hasDrawn = true;
+  renderOkeyBoard();
+  setOkeyLog('Desteden 1 taş çektin. Şimdi 1 taş at.');
+});
+
+document.getElementById('drawDiscardBtn').addEventListener('click', () => {
+  if (okeyState.turn !== 'player' || okeyState.hasDrawn || okeyState.discardPile.length === 0) return;
+  const tile = okeyState.discardPile.pop();
+  okeyState.rack.push(tile);
+  okeyState.hasDrawn = true;
+  renderOkeyBoard();
+  setOkeyLog('Atılan son taşı aldın. Şimdi 1 taş at.');
+});
+
+document.getElementById('discardSelectedBtn').addEventListener('click', discardSelectedTile);
+
+document.getElementById('sortColorBtn').addEventListener('click', () => {
+  okeyState.rack.sort((a, b) =>
+    COLORS.indexOf(a.color) - COLORS.indexOf(b.color) || a.num - b.num
+  );
+  renderOkeyBoard();
+});
+
+document.getElementById('sortNumberBtn').addEventListener('click', () => {
+  okeyState.rack.sort((a, b) =>
+    a.num - b.num || COLORS.indexOf(a.color) - COLORS.indexOf(b.color)
+  );
+  renderOkeyBoard();
+});
+
+document.getElementById('redeealBtn').addEventListener('click', deal106Hand);
+document.getElementById('okeyLeaveBtn').addEventListener('click', closeOkeyTableModal);
+
+/* --- LOBİ & AUTH --- */
 function getActiveNick() {
   return currentUsername || guestNick || '';
 }
@@ -233,6 +543,7 @@ function bindTableEvents(table) {
 
   normalizeEmptySeats(table);
 
+  const tableName = table.querySelector('h3')?.textContent?.trim() || 'MASA';
   const seats = table.querySelectorAll('.seat');
   const status = table.querySelector('.table-status');
   const button = table.querySelector('.sit-button');
@@ -245,6 +556,15 @@ function bindTableEvents(table) {
       button.disabled = !mySeat && occupied === 4;
       button.textContent = mySeat ? 'MASADAN AYRIL' : occupied === 4 ? 'MASA DOLU' : 'MASAYA OTUR';
     }
+  }
+
+  function leaveMySeatToBot() {
+    if (!mySeat) return;
+    mySeat.classList.remove('empty');
+    mySeat.classList.add('bot');
+    mySeat.textContent = '🤖 BOT';
+    mySeat = null;
+    update();
   }
 
   seats.forEach(seat => {
@@ -261,6 +581,7 @@ function bindTableEvents(table) {
       seat.textContent = '👤 ' + nick;
       mySeat = seat;
       update();
+      openOkeyTableModal(tableName, leaveMySeatToBot);
     });
   });
 
@@ -268,10 +589,7 @@ function bindTableEvents(table) {
     button.addEventListener('click', () => {
       const nick = getActiveNick();
       if (mySeat) {
-        mySeat.classList.remove('empty');
-        mySeat.classList.add('bot');
-        mySeat.textContent = '🤖 BOT';
-        mySeat = null;
+        leaveMySeatToBot();
       } else {
         if (!nick) {
           alert('Önce misafir girişi veya üye girişi yapmalısın.');
@@ -282,8 +600,9 @@ function bindTableEvents(table) {
         empty.classList.remove('empty', 'bot');
         empty.textContent = '👤 ' + nick;
         mySeat = empty;
+        update();
+        openOkeyTableModal(tableName, leaveMySeatToBot);
       }
-      update();
     });
   }
 
