@@ -71,17 +71,22 @@ header.lobby-header h1{margin:0;text-shadow:0 0 12px #00d9ff}
 button{padding:9px 14px;margin:4px;border:1px solid #42dfff;border-radius:7px;background:linear-gradient(#1688b9,#075078);color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 
-/* Sol panel kaldırıldı -> geniş masa alanı + beyaz çevrimiçi panel */
-.layout{display:grid;grid-template-columns:1fr 240px;gap:12px;padding:14px;max-width:1400px;margin:auto}
-.panel{background:#102b49;border:1px solid #267ca5;border-radius:10px;padding:12px}
-h2{font-size:16px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:8px;margin-top:0}
+/* Sol panel kaldırıldı; beyaz çevrimiçi çerçeve en alta kadar uzanır, ana lobi onunla aynı hizada biter */
+.layout{display:grid;grid-template-columns:1fr 245px;gap:12px;padding:14px;max-width:1400px;margin:auto;align-items:stretch}
+.lobby-main-col{display:flex;flex-direction:column;gap:12px;min-width:0}
 
-/* Küçültülmüş 3'lü Masa Izgarası */
+/* Beyaz Masa Lobisi Paneli */
+.lobby-tables-panel{
+  background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:12px;
+  flex:1;display:flex;flex-direction:column;
+}
+.lobby-tables-panel h2{font-size:16px;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-top:0}
+
 .table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .game-table{
   background:linear-gradient(160deg,#0c3c5d,#07233b 78%);
-  border:2px solid #35a7d6;border-radius:9px;min-height:166px;padding:9px;text-align:center;
-  box-shadow:inset 0 0 12px rgba(0,180,216,.16),0 4px 10px rgba(0,0,0,.35);
+  border:2px solid #35a7d6;border-radius:9px;min-height:166px;padding:9px;text-align:center;color:#fff;
+  box-shadow:inset 0 0 12px rgba(0,180,216,.16),0 4px 10px rgba(0,0,0,.22);
 }
 .game-table h3{margin:0 0 6px;font-size:13px;color:#7ae8ff}
 .seats{display:grid;grid-template-columns:1fr 1fr;gap:4px}
@@ -96,16 +101,30 @@ h2{font-size:16px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:8
 .table-status{color:#ffe68a;font-size:11px;margin:5px 0 3px}
 .sit-button{padding:6px 10px;font-size:11px;margin:2px 0 0;width:100%}
 
-/* Beyaz Çevrimiçi Oyuncular Paneli */
-.online-panel{background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:12px}
+/* Masa bölümü altında 3 masa daha açacak boşluk */
+.table-expansion-space{
+  flex:1;min-height:190px;margin-top:10px;
+  border:1px dashed #c8deed;border-radius:8px;background:#f7fbfe;
+  display:flex;align-items:center;justify-content:center;
+  color:#5b7d96;font-size:12px;text-align:center;padding:10px;
+}
+
+/* Beyaz Çevrimiçi Oyuncular Paneli (en alta kadar uzanır) */
+.online-panel{
+  background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:12px;
+  display:flex;flex-direction:column;min-height:100%;
+}
 .online-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-bottom:6px}
 .online-count{background:#087caa;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}
+#onlinePlayersList{flex:1}
 .player{padding:7px 4px;border-bottom:1px solid #e7f0f7;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;color:#0b223f;font-weight:600}
 .player:last-child{border-bottom:0}
 .player small{color:#087caa;font-weight:700}
 
-.chat{max-width:1372px;margin:0 auto 15px}
-.chat-messages{background:#071b30;border-radius:7px;min-height:75px;padding:12px;max-height:220px;overflow-y:auto}
+/* Salon Sohbeti (uzayan beyaz çerçevenin sınırında kalır) */
+.chat{background:#102b49;border:1px solid #267ca5;border-radius:10px;padding:12px}
+.chat h2{font-size:16px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:8px;margin-top:0}
+.chat-messages{background:#071b30;border-radius:7px;min-height:75px;padding:12px;max-height:180px;overflow-y:auto}
 .chat-input{display:flex;gap:8px;margin-top:9px}
 .chat-input input{flex:1;min-width:0;padding:11px;border-radius:6px;background:#06172a;color:white;border:1px solid #3286ac}
 footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rgba(4,12,26,.65)}
@@ -185,6 +204,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 @media(max-width:850px){
   .feature-strip{grid-template-columns:repeat(2,1fr)}
   .info-grid,.layout,.table-grid,.table-extras{grid-template-columns:1fr}
+  .online-panel{min-height:auto}
   .rack-area{flex-direction:column;align-items:center}
   .rack-wrap{width:100%}
 }
@@ -285,46 +305,60 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   </div>
 
   <div class="layout">
-    <main class="panel">
-      <h2>🎲 OKEY MASALARI</h2>
-      <div class="table-grid">
-        <div class="game-table" data-table-key="masa-1">
-          <h3>MASA 1</h3>
-          <div class="seats">
-            <div class="seat empty" data-seat="0">OTUR</div>
-            <div class="seat empty" data-seat="1">OTUR</div>
-            <div class="seat empty" data-seat="2">OTUR</div>
-            <div class="seat empty" data-seat="3">OTUR</div>
+    <div class="lobby-main-col">
+      <main class="lobby-tables-panel">
+        <h2>🎲 OKEY MASALARI</h2>
+        <div class="table-grid">
+          <div class="game-table" data-table-key="masa-1">
+            <h3>MASA 1</h3>
+            <div class="seats">
+              <div class="seat empty" data-seat="0">OTUR</div>
+              <div class="seat empty" data-seat="1">OTUR</div>
+              <div class="seat empty" data-seat="2">OTUR</div>
+              <div class="seat empty" data-seat="3">OTUR</div>
+            </div>
+            <div class="table-status"></div>
+            <button class="sit-button">MASAYA OTUR</button>
           </div>
-          <div class="table-status"></div>
-          <button class="sit-button">MASAYA OTUR</button>
-        </div>
 
-        <div class="game-table" data-table-key="masa-2">
-          <h3>MASA 2</h3>
-          <div class="seats">
-            <div class="seat empty" data-seat="0">OTUR</div>
-            <div class="seat empty" data-seat="1">OTUR</div>
-            <div class="seat empty" data-seat="2">OTUR</div>
-            <div class="seat empty" data-seat="3">OTUR</div>
+          <div class="game-table" data-table-key="masa-2">
+            <h3>MASA 2</h3>
+            <div class="seats">
+              <div class="seat empty" data-seat="0">OTUR</div>
+              <div class="seat empty" data-seat="1">OTUR</div>
+              <div class="seat empty" data-seat="2">OTUR</div>
+              <div class="seat empty" data-seat="3">OTUR</div>
+            </div>
+            <div class="table-status"></div>
+            <button class="sit-button">MASAYA OTUR</button>
           </div>
-          <div class="table-status"></div>
-          <button class="sit-button">MASAYA OTUR</button>
-        </div>
 
-        <div class="game-table" data-table-key="masa-3">
-          <h3>MASA 3</h3>
-          <div class="seats">
-            <div class="seat empty" data-seat="0">OTUR</div>
-            <div class="seat empty" data-seat="1">OTUR</div>
-            <div class="seat empty" data-seat="2">OTUR</div>
-            <div class="seat empty" data-seat="3">OTUR</div>
+          <div class="game-table" data-table-key="masa-3">
+            <h3>MASA 3</h3>
+            <div class="seats">
+              <div class="seat empty" data-seat="0">OTUR</div>
+              <div class="seat empty" data-seat="1">OTUR</div>
+              <div class="seat empty" data-seat="2">OTUR</div>
+              <div class="seat empty" data-seat="3">OTUR</div>
+            </div>
+            <div class="table-status"></div>
+            <button class="sit-button">MASAYA OTUR</button>
           </div>
-          <div class="table-status"></div>
-          <button class="sit-button">MASAYA OTUR</button>
         </div>
-      </div>
-    </main>
+        <div class="table-expansion-space" id="tableExpansionSpace">
+          Yeni açılan masalar (Masa 4, 5, 6...) bu alanda sıralanır.
+        </div>
+      </main>
+
+      <section class="chat">
+        <h2>💬 SALON SOHBETİ</h2>
+        <div class="chat-messages" id="chatMessages">İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="Mesajınızı yazın...">
+          <button id="chatSendBtn">GÖNDER</button>
+        </div>
+      </section>
+    </div>
 
     <aside class="online-panel">
       <div class="online-header">
@@ -334,15 +368,6 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
       <div id="onlinePlayersList"><div class="player"><span>👤 Bağlanıyor...</span></div></div>
     </aside>
   </div>
-
-  <section class="panel chat">
-    <h2>💬 SALON SOHBETİ</h2>
-    <div class="chat-messages" id="chatMessages">İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>
-    <div class="chat-input">
-      <input id="chatInput" placeholder="Mesajınızı yazın...">
-      <button id="chatSendBtn">GÖNDER</button>
-    </div>
-  </section>
 
   <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 </div>
@@ -493,6 +518,14 @@ async function loadTopPlayers() {
     li.innerHTML = `<span><span class="rank-badge">${idx + 1}</span>${escapeHtml(p.username || 'Oyuncu')}</span><strong>${Number(p.points || 0).toLocaleString('tr-TR')} puan</strong>`;
     list.appendChild(li);
   });
+}
+
+function updateExpansionSpaceVisibility() {
+  const grid = document.querySelector('.table-grid');
+  const space = document.getElementById('tableExpansionSpace');
+  if (!grid || !space) return;
+  const count = grid.querySelectorAll('.game-table').length;
+  space.style.display = count >= 6 ? 'none' : 'flex';
 }
 
 /* --- SUPABASE REALTIME: LOBİ PRESENCE --- */
@@ -889,10 +922,12 @@ async function loadOnlineTables() {
   const grid = document.querySelector('.table-grid');
   grid.querySelectorAll('[data-online-table-id]').forEach(t => t.remove());
   (data || []).forEach(item => grid.appendChild(createOnlineTableElement(item)));
+  updateExpansionSpaceVisibility();
   if (lobbyApp.style.display === 'block') watchAllTablePresences();
 }
 
 document.querySelectorAll('.game-table').forEach(bindTableEvents);
+updateExpansionSpaceVisibility();
 
 document.getElementById('newTableBtnTop').addEventListener('click', async () => {
   if (!currentUser) { alert('Masa açmak için üye girişi yapmalısın.'); return; }
@@ -901,6 +936,7 @@ document.getElementById('newTableBtnTop').addEventListener('click', async () => 
   const { data: savedTable, error } = await supabaseClient.from('game_tables').insert({ table_name: 'Masa ' + number, created_by: currentUser.id }).select().single();
   if (error) { alert('Masa kaydedilemedi: ' + error.message); return; }
   grid.appendChild(createOnlineTableElement(savedTable));
+  updateExpansionSpaceVisibility();
   watchAllTablePresences();
 });
 
