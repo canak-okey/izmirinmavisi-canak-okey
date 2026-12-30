@@ -202,7 +202,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   display:flex;justify-content:flex-end;align-items:center;gap:8px;
 }
 
-/* Görseldeki 2 katlı ahşap ıstaka + filigran + koyu yan çıtalar */
+/* 2 katlı ahşap ıstaka + filigran + koyu yan çıtalar */
 .rack-arena{
   max-width:880px;margin:0 auto;
   display:grid;grid-template-columns:82px minmax(0,1fr) 82px;
@@ -555,8 +555,9 @@ function showLobby() {
   document.getElementById('welcome').textContent = 'Hoş geldin, ' + getActiveNick();
   updateStatsUI(); joinLobbyPresence(); watchAllTablePresences();
 }
-function showLanding() {
-  leaveTableChannel(); leaveLobbyPresence();
+async function showLanding() {
+  await leaveTableChannel();
+  await leaveLobbyPresence();
   Object.keys(watchedTableChannels).forEach(k => { supabaseClient.removeChannel(watchedTableChannels[k]); delete watchedTableChannels[k]; });
   lobbyApp.style.display = 'none'; landingScreen.style.display = 'flex'; loadTopPlayers();
 }
@@ -590,7 +591,14 @@ function joinLobbyPresence() {
   lobbyPresenceChannel.on('presence', { event: 'sync' }, () => renderOnlinePlayers(lobbyPresenceChannel.presenceState()))
     .subscribe(async s => { if (s === 'SUBSCRIBED') await lobbyPresenceChannel.track({ nick, points: currentPoints, bowl: currentBowl }); });
 }
-function leaveLobbyPresence() { if (lobbyPresenceChannel) { supabaseClient.removeChannel(lobbyPresenceChannel); lobbyPresenceChannel = null; } }
+async function leaveLobbyPresence() {
+  if (lobbyPresenceChannel) {
+    const ch = lobbyPresenceChannel;
+    lobbyPresenceChannel = null;
+    try { await ch.untrack(); } catch (_) {}
+    supabaseClient.removeChannel(ch);
+  }
+}
 
 function renderTableOnlineBox(tableKey) {
   const listEl = document.getElementById('tableOnlinePlayersList');
@@ -655,11 +663,11 @@ function watchAllTablePresences() {
   });
 }
 
-function joinTableRealtime(tableKey, tableName, seatIndex) {
+async function joinTableRealtime(tableKey, tableName, seatIndex) {
   const existing = (tableSeatMaps[tableKey] || {})[seatIndex];
   const nick = getActiveNick() || 'Misafir';
   if (existing && existing.nick !== nick) { setOkeyLog(`${existing.nick} bu sandalyede oturuyor.`); return; }
-  leaveTableChannel();
+  await leaveTableChannel();
   activeTableKey = tableKey; mySeatIndex = seatIndex;
 
   activeTableChannel = supabaseClient.channel('table-' + tableKey, { config: { presence: { key: nick + '-s' + seatIndex } } });
@@ -682,11 +690,24 @@ function joinTableRealtime(tableKey, tableName, seatIndex) {
   renderTableSeatsUI(tableKey);
 }
 
-function leaveTableChannel() {
+async function leaveTableChannel() {
   const prev = activeTableKey;
-  if (activeTableChannel) { supabaseClient.removeChannel(activeTableChannel); activeTableChannel = null; }
-  activeTableKey = null; mySeatIndex = null;
-  if (prev) renderTableSeatsUI(prev);
+  const prevSeat = mySeatIndex;
+  const ch = activeTableChannel;
+
+  activeTableChannel = null;
+  activeTableKey = null;
+  mySeatIndex = null;
+
+  if (prev && prevSeat !== null && tableSeatMaps[prev]) {
+    delete tableSeatMaps[prev][prevSeat];
+    renderTableSeatsUI(prev);
+  }
+
+  if (ch) {
+    try { await ch.untrack(); } catch (_) {}
+    supabaseClient.removeChannel(ch);
+  }
 }
 
 document.getElementById('guestBtn').onclick = () => {
@@ -724,7 +745,7 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
   } finally { submitBtn.disabled = false; }
 });
 
-document.getElementById('logoutBtn').onclick = async () => { await supabaseClient.auth.signOut(); showLanding(); };
+document.getElementById('logoutBtn').onclick = async () => { await supabaseClient.auth.signOut(); await showLanding(); };
 
 /* --- 106 TAŞLI OKEY MOTORU --- */
 const COLORS = ['red', 'black', 'blue', 'yellow'];
@@ -936,7 +957,10 @@ function openOkeyTableModal(tableName) {
   deal106Hand();
   document.getElementById('okeyGameModal').style.display = 'flex';
 }
-document.getElementById('okeyLeaveBtn').addEventListener('click', () => { document.getElementById('okeyGameModal').style.display = 'none'; leaveTableChannel(); });
+document.getElementById('okeyLeaveBtn').addEventListener('click', async () => {
+  document.getElementById('okeyGameModal').style.display = 'none';
+  await leaveTableChannel();
+});
 
 function bindTableEvents(table) {
   if (table.dataset.bound === '1') return; table.dataset.bound = '1';
