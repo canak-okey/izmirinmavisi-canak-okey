@@ -124,74 +124,66 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rgba(4,12,26,.65)}
 
-/* --- 3. KOMPAKT 4 SANDALYELİ MASA + AHŞAP ISTAKA --- */
-#okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:center;padding:6px}
+/* --- 3. YEŞİL ÇUHA ÇANAK OKEY MASASI --- */
+#okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:flex-start;padding:8px;overflow-y:auto}
 .okey-board{
-  width:min(980px,98vw);max-height:96vh;overflow-y:auto;
-  background:radial-gradient(circle at center,#1d8b46,#0f5c2c 70%,#083a1b 100%);
-  border:2px solid #52d182;border-radius:14px;padding:10px 12px;
-  box-shadow:0 0 28px rgba(0,0,0,.65);
+  width:min(980px,98vw);margin:0 auto;
+  background:radial-gradient(circle at center,#249a4c,#12672f 70%,#0a3d1b 100%);
+  border:3px solid #f2c94c;border-radius:16px;padding:10px 12px 14px;
+  box-shadow:0 0 32px rgba(0,0,0,.7);
 }
-.okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:6px;font-size:13px}
+.okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:6px;font-size:12.5px}
 
-.felt-table-stage{
+.felt-stage{
   display:grid;
-  grid-template-columns:132px minmax(0,1fr) 132px;
-  grid-template-rows:auto 116px;
+  grid-template-columns:156px minmax(0,1fr) 156px;
+  grid-template-rows:auto 110px auto;
   gap:6px 8px;
   align-items:center;
   justify-items:center;
-  margin:8px 0;
-  padding:8px;
-  border-radius:12px;
-  background:rgba(0,0,0,.16);
-  border:1px solid rgba(255,255,255,.16);
+  margin:8px 0 6px;
 }
 
-.seat-pod{
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  background:rgba(4,24,12,.76);border:1.5px solid rgba(255,255,255,.26);
-  border-radius:9px;padding:5px 7px;width:100%;max-width:136px;cursor:pointer;
+.seat-card{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(6,24,13,.84);border:2px solid rgba(255,255,255,.32);
+  border-radius:999px;padding:4px 10px;cursor:pointer;min-width:138px;
 }
-.seat-pod.occupied{border-color:#7cf5a8}
-.seat-pod.me{border-color:#ffd43b}
-.seat-top{grid-column:2;grid-row:1}
-.seat-left{grid-column:1;grid-row:2}
-.seat-right{grid-column:3;grid-row:2}
+.seat-card.occupied{border-color:#7cf5a8}
+.seat-card.me{border-color:#ffd43b}
+.seat-badge{width:28px;height:28px;border-radius:50%;background:#125c86;border:1.5px solid #5ce1ff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.seat-nick{font-size:11.5px;font-weight:800;color:#fff;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-pts{font-size:10px;color:#ffe68a}
 
-.seat-avatar-row{display:flex;align-items:center;gap:5px}
-.seat-chair{font-size:14px}
-.seat-nick{font-size:11px;font-weight:800;color:#fff;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat-pts-mini{font-size:9.5px;color:#ffe68a}
+.top-seat-group{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px}
+.left-seat-group{grid-column:1;grid-row:2;display:flex;align-items:center;gap:8px;justify-self:start}
+.right-seat-group{grid-column:3;grid-row:2;display:flex;align-items:center;gap:8px;justify-self:end}
+.center-hub{grid-column:2;grid-row:2;display:flex;align-items:center;gap:10px}
+.bottom-nick-bar{grid-column:2;grid-row:3;display:flex;align-items:center;gap:10px}
 
-.seat-discard-slot{
-  width:42px;height:52px;border-radius:5px;
-  border:1px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);
+.mini-discard{
+  width:36px;height:50px;border-radius:5px;
+  border:1.5px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.22);
   display:flex;align-items:center;justify-content:center;
 }
-.seat-discard-slot.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.24)}
+.mini-discard.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.25)}
 
-.center-table-hub{
-  grid-column:2;grid-row:2;
-  display:flex;justify-content:center;align-items:center;gap:12px;
+.deck-box{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:42px;height:58px;border-radius:6px;
+  background:linear-gradient(180deg,#fffdf6,#e8dcc5);border:2px solid #b9a47f;
+  color:#14171c;font-weight:900;font-size:12px;cursor:grab;
 }
-.okey-box{background:rgba(4,24,12,.78);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:5px 10px;text-align:center}
-.deck-stack{
-  display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
-  width:38px;height:52px;border-radius:5px;
-  background:linear-gradient(180deg,#125c86,#08334f);border:2px solid #5ce1ff;
-  color:#ffe68a;font-weight:900;font-size:13px;cursor:grab;
-}
-.deck-stack.disabled{opacity:.55;cursor:not-allowed}
+.deck-box.disabled{opacity:.55;cursor:not-allowed}
 
 .okey-tile{
   display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
-  width:34px;height:48px;border-radius:5px;
+  width:36px;height:52px;border-radius:5px;
   background:linear-gradient(180deg,#fffdf6,#efe4cf);
   border:1.5px solid #c7b494;box-shadow:0 2px 0 #7a664c;
   font-family:"Arial Black",Arial,sans-serif;font-weight:900;cursor:grab;user-select:none;
 }
-.seat-discard-slot .okey-tile{width:34px;height:46px}
+.mini-discard .okey-tile{width:34px;height:48px}
 .okey-tile.dragging{opacity:.45}
 .okey-tile.okey-mark{outline:2px solid #ffd43b}
 .okey-board.hide-okey-marks .okey-tile.okey-mark{outline:none}
@@ -199,77 +191,86 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   background:repeating-linear-gradient(45deg,#0d4f78,#0d4f78 5px,#08324d 5px,#08324d 10px);
   border-color:#5ce1ff;color:#ffe68a;outline:none;
 }
-.okey-tile .num{font-size:16px;line-height:1}
+.okey-tile .num{font-size:18px;line-height:1}
 .okey-tile .dot{width:4px;height:4px;border-radius:50%;margin-top:3px;background:currentColor;opacity:.75}
 .okey-tile .star{font-size:8px;line-height:1;margin-top:2px;color:#d97706}
 .c-red{color:#c92a2a}.c-black{color:#14171c}.c-blue{color:#1864ab}.c-yellow{color:#c48400}
 
-/* İstaka üst barı: Seri/Çifte + sağ üstte MASADAN KALK */
-.rack-top-bar{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;
-  margin-bottom:4px;padding:0 4px;font-size:12px;
+/* İstakanın sağ üstünde MASADAN KALK */
+.rack-header-row{
+  max-width:880px;margin:0 auto 4px;
+  display:flex;justify-content:flex-end;align-items:center;gap:8px;
 }
-.rack-quick-links{display:flex;align-items:center;gap:12px}
-.rack-quick-links span{color:#ffe68a;cursor:pointer;text-decoration:underline;font-weight:bold}
 
-/* İstaka + Sağa Atılan Taş Kutusu (Alt sandalyede çerçeve yok) */
-.rack-stage-row{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 74px;
-  gap:8px;
-  align-items:center;
+/* Görseldeki 2 katlı ahşap ıstaka + filigran + koyu yan çıtalar */
+.rack-arena{
+  max-width:880px;margin:0 auto;
+  display:grid;grid-template-columns:82px minmax(0,1fr) 82px;
+  gap:6px;align-items:stretch;
+}
+.side-action-btn{
+  margin:0;padding:6px;border-radius:10px;
+  background:linear-gradient(180deg,#fff9e6,#e4cfa2);
+  border:2px solid #7c532b;color:#2b1908;
+  font-size:12px;font-weight:900;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
 }
 .okey-rack{
   position:relative;
   background:
-    repeating-linear-gradient(90deg,rgba(255,235,200,.08) 0,rgba(255,235,200,.08) 12px,rgba(0,0,0,.06) 12px,rgba(0,0,0,.06) 24px),
-    linear-gradient(180deg,#d8a872,#be884e 48%,#9c6833 92%,#744a20);
-  border-top:3px solid #f2d4ab;
-  border-bottom:6px solid #4a2d12;
-  border-left:10px solid #f4ede2;
-  border-right:10px solid #f4ede2;
-  border-radius:10px;
-  padding:7px 8px;
-  box-shadow:inset 0 3px 8px rgba(255,245,220,.3),0 8px 16px rgba(0,0,0,.55);
+    repeating-linear-gradient(90deg,rgba(255,225,175,.07) 0,rgba(255,225,175,.07) 14px,rgba(0,0,0,.07) 14px,rgba(0,0,0,.07) 28px),
+    linear-gradient(180deg,#c98c4b,#a96d32 48%,#86501e 92%,#5d3512);
+  border-top:3px solid #e7bc84;
+  border-bottom:7px solid #3c2009;
+  border-left:11px solid #3b1f0b;
+  border-right:11px solid #3b1f0b;
+  border-radius:8px;
+  padding:6px 8px 8px;
+  box-shadow:inset 0 4px 10px rgba(255,235,195,.22),0 8px 18px rgba(0,0,0,.55);
 }
-.rack-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;min-height:52px;margin-bottom:4px}
+.okey-rack::before{
+  content:attr(data-watermark);
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(26px,4vw,44px);font-weight:900;letter-spacing:2px;
+  color:rgba(42,19,5,.28);pointer-events:none;user-select:none;
+}
+.rack-row{
+  position:relative;z-index:1;
+  display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;
+  gap:2px;min-height:54px;padding:2px;
+  background:rgba(44,22,6,.32);
+  border-bottom:3px solid #4d2b0e;
+  border-radius:4px;margin-bottom:5px;overflow-x:auto;
+}
 .rack-row:last-child{margin-bottom:0}
-.rack-slot{width:34px;height:48px;border-radius:5px;border:1px dashed rgba(255,245,220,.28);background:rgba(0,0,0,.14);display:inline-flex;align-items:center;justify-content:center}
-.rack-slot.rack-gap{width:16px;border:0;background:transparent;pointer-events:none}
+.rack-slot{width:36px;height:52px;flex:0 0 36px;border-radius:5px;border:1px dashed rgba(255,245,220,.28);background:rgba(0,0,0,.14);display:inline-flex;align-items:center;justify-content:center}
+.rack-slot.rack-gap{width:14px;flex:0 0 14px;border:0;background:transparent;pointer-events:none}
 .rack-slot.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.25)}
 
-.right-throw-box{
-  height:112px;
-  background:rgba(4,24,12,.76);
-  border:2px dashed #7cf5a8;
-  border-radius:10px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  font-size:10px;color:#d8f8e3;padding:4px;
-}
-.right-throw-box.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.22)}
-
-.okey-log{margin-top:7px;background:rgba(0,0,0,.38);border-radius:7px;padding:6px 10px;font-size:11.5px;color:#ffe68a;text-align:center}
+.okey-log{margin-top:8px;background:rgba(0,0,0,.38);border-radius:7px;padding:6px 10px;font-size:11.5px;color:#ffe68a;text-align:center}
 
 .table-extras{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:8px;margin-top:8px}
 .table-chat-panel{background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:9px;padding:8px;display:flex;flex-direction:column}
 .table-chat-panel h4{margin:0 0 5px;font-size:12.5px;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:4px}
-.table-chat-log{height:92px;overflow-y:auto;background:#f4f9fd;border:1px solid #cfe2f0;border-radius:6px;padding:5px 7px;font-size:11.5px;margin-bottom:5px}
+.table-chat-log{height:88px;overflow-y:auto;background:#f4f9fd;border:1px solid #cfe2f0;border-radius:6px;padding:5px 7px;font-size:11.5px;margin-bottom:5px}
 .table-chat-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .table-chat-row input{flex:1;min-width:130px;padding:6px;border-radius:6px;border:1px solid #7ab3d1;font-size:11.5px}
 .table-chat-btn{margin:0;padding:6px 9px;font-size:11.5px}
 .table-chat-clear{margin:0;padding:6px 9px;font-size:11.5px;background:linear-gradient(#d9534f,#9b2320);border-color:#ff9b98}
 
-.table-online-box{background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:9px;padding:8px;min-height:152px;display:flex;flex-direction:column}
+.table-online-box{background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:9px;padding:8px;min-height:146px;display:flex;flex-direction:column}
 .table-online-title{font-size:11.5px;font-weight:800;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:4px;margin-bottom:5px}
 #tableOnlinePlayersList{display:flex;flex-direction:column;gap:4px}
 .table-online-item{font-size:11.5px;padding:5px 7px;border:1px solid #e1eef7;border-radius:6px;background:#f9fcff;font-weight:700}
 
 @media(max-width:850px){
   .feature-strip{grid-template-columns:repeat(2,1fr)}
-  .info-grid,.layout,.table-grid,.table-extras,.rack-stage-row{grid-template-columns:1fr}
-  .felt-table-stage{grid-template-columns:1fr;grid-template-rows:auto}
-  .seat-top,.seat-left,.seat-right,.center-table-hub{grid-column:auto;grid-row:auto}
-  .right-throw-box{height:76px;flex-direction:row}
+  .info-grid,.layout,.table-grid,.table-extras{grid-template-columns:1fr}
+  .felt-stage{grid-template-columns:1fr;grid-template-rows:auto}
+  .top-seat-group,.left-seat-group,.right-seat-group,.center-hub,.bottom-nick-bar{grid-column:auto;grid-row:auto;justify-self:center}
+  .rack-arena{grid-template-columns:1fr}
+  .side-action-btn{height:42px;flex-direction:row}
   .online-panel{grid-column:auto;grid-row:auto;height:auto}
   .lobby-tables-panel,.chat{grid-column:auto;grid-row:auto}
 }
@@ -332,8 +333,8 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
         <h3>❓ Nasıl Oynanır?</h3>
         <ul class="guide-list">
           <li>Boş sandalyeye tıkla veya <strong>OTUR</strong> ile masaya geç.</li>
-          <li>Taş atmak için ıstakanın sağındaki <strong>Atılan</strong> kutusuna bırak veya çift tıkla.</li>
-          <li><strong>MASADAN KALK</strong> butonu ıstakanın hemen sağ üstündedir.</li>
+          <li>Taş atmak için kendi önündeki kutuya bırak veya taşa çift tıkla.</li>
+          <li><strong>Çift Diz</strong> solda, <strong>Seri Diz</strong> sağda, <strong>MASADAN KALK</strong> ıstakanın sağ üstündedir.</li>
         </ul>
       </div>
     </div>
@@ -407,7 +408,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 </div>
 
-<!-- ================= 3. KOMPAKT 4 SANDALYELİ MASA İÇİ EKRAN ================= -->
+<!-- ================= 3. MASA İÇİ EKRAN ================= -->
 <div id="okeyGameModal">
   <div class="okey-board" id="okeyBoard">
     <div class="okey-top">
@@ -415,60 +416,67 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
       <label style="font-size:12px;"><input type="checkbox" id="okeyMarkToggle" checked> Okey Çerçevesi</label>
     </div>
 
-    <div class="felt-table-stage">
-      <!-- KARŞIDAKİ (ÜST) SANDALYE -->
-      <div class="seat-pod seat-top" data-seat-pod="0">
-        <div class="seat-avatar-row"><span class="seat-chair">🪑</span><div><div class="seat-nick" id="seatNick0">Boş</div><div class="seat-pts-mini" id="seatPts0">0p</div></div></div>
-        <div class="seat-discard-slot" data-discard-seat="0"><div id="seatDiscard0"></div></div>
+    <div class="felt-stage">
+      <!-- ÜST OYUNCU + SOL/SAĞ ATTIĞI -->
+      <div class="top-seat-group">
+        <div class="mini-discard" data-discard-seat="0"><div id="seatDiscard0"></div></div>
+        <div class="seat-card" data-seat-pod="0">
+          <div class="seat-badge">🪑</div>
+          <div><div class="seat-nick" id="seatNick0">Boş</div><div class="seat-pts" id="seatPts0">OTUR</div></div>
+        </div>
+        <div class="mini-discard" data-discard-seat="0"><div id="seatDiscard0b"></div></div>
       </div>
 
-      <!-- SOL SANDALYE -->
-      <div class="seat-pod seat-left" data-seat-pod="1">
-        <div class="seat-avatar-row"><span class="seat-chair">🪑</span><div><div class="seat-nick" id="seatNick1">Boş</div><div class="seat-pts-mini" id="seatPts1">0p</div></div></div>
-        <div class="seat-discard-slot" data-discard-seat="1"><div id="seatDiscard1"></div></div>
+      <!-- SOL OYUNCU + ATTIĞI -->
+      <div class="left-seat-group">
+        <div class="seat-card" data-seat-pod="1">
+          <div class="seat-badge">🪑</div>
+          <div><div class="seat-nick" id="seatNick1">Boş</div><div class="seat-pts" id="seatPts1">OTUR</div></div>
+        </div>
+        <div class="mini-discard" data-discard-seat="1"><div id="seatDiscard1"></div></div>
       </div>
 
       <!-- ORTA DESTE & OKEY -->
-      <div class="center-table-hub">
-        <div class="okey-box">
-          <div style="font-size:10px;margin-bottom:3px;">Deste</div>
-          <div id="deckDrawPile" class="deck-stack" draggable="true"><span id="deckCount">48</span></div>
-        </div>
-        <div class="okey-box">
-          <div style="font-size:10px;margin-bottom:3px;">Okey</div>
-          <div id="okeyTileBox"></div>
+      <div class="center-hub">
+        <div id="deckDrawPile" class="deck-box" draggable="true"><span id="deckCount">48</span></div>
+        <div id="okeyTileBox"></div>
+      </div>
+
+      <!-- SAĞ OYUNCU + ATTIĞI -->
+      <div class="right-seat-group">
+        <div class="mini-discard" data-discard-seat="2"><div id="seatDiscard2"></div></div>
+        <div class="seat-card" data-seat-pod="2">
+          <div class="seat-badge">🪑</div>
+          <div><div class="seat-nick" id="seatNick2">Boş</div><div class="seat-pts" id="seatPts2">OTUR</div></div>
         </div>
       </div>
 
-      <!-- SAĞ SANDALYE -->
-      <div class="seat-pod seat-right" data-seat-pod="2">
-        <div class="seat-avatar-row"><span class="seat-chair">🪑</span><div><div class="seat-nick" id="seatNick2">Boş</div><div class="seat-pts-mini" id="seatPts2">0p</div></div></div>
-        <div class="seat-discard-slot" data-discard-seat="2"><div id="seatDiscard2"></div></div>
+      <!-- ALT OYUNCU (ÇERÇEVESİZ) + ATTIĞI -->
+      <div class="bottom-nick-bar">
+        <div class="seat-card me" data-seat-pod="3" style="cursor:default;">
+          <div class="seat-badge">🪑</div>
+          <div><div class="seat-nick" id="seatNick3">Oyuncu</div><div class="seat-pts" id="seatPts3">0p</div></div>
+        </div>
+        <div class="mini-discard" id="myDiscardSlot" data-discard-seat="3"><div id="seatDiscard3"></div></div>
       </div>
     </div>
 
-    <!-- İSTAKANIN HEMEN SAĞ ÜSTÜNDE MASADAN KALK -->
-    <div class="rack-top-bar">
-      <div class="rack-quick-links">
-        <span id="quickSeriDiz">Seri Diz</span>
-        <span id="quickCifteDiz">Çifte Diz</span>
-      </div>
-      <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;padding:5px 11px;font-size:11.5px;">MASADAN KALK</button>
+    <!-- İSTAKANIN SAĞ ÜSTÜNDE MASADAN KALK -->
+    <div class="rack-header-row">
+      <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;padding:5px 12px;font-size:11.5px;">MASADAN KALK</button>
     </div>
 
-    <div class="rack-stage-row">
-      <div class="okey-rack" id="okeyRackDropZone">
+    <!-- SOL ÇİFT DİZ + 2 KATLI AHŞAP ISTAKA + SAĞ SERİ DİZ -->
+    <div class="rack-arena">
+      <button type="button" class="side-action-btn" id="quickCifteDiz">🃏<span>Çift Diz</span></button>
+      <div class="okey-rack" id="okeyRackDropZone" data-watermark="Çanak Okey">
         <div class="rack-row" id="rackRowTop"></div>
         <div class="rack-row" id="rackRowBottom"></div>
       </div>
-
-      <div class="right-throw-box" id="rightThrowBox">
-        <span>Atılan</span>
-        <div id="rightThrowTile"></div>
-      </div>
+      <button type="button" class="side-action-btn" id="quickSeriDiz">🔢<span>Seri Diz</span></button>
     </div>
 
-    <div class="okey-log" id="okeyLog">Taş atmak için sağdaki Atılan kutusuna bırak veya taşa çift tıkla.</div>
+    <div class="okey-log" id="okeyLog">Taş atmak için önündeki kutuya bırak veya taşa çift tıkla.</div>
 
     <div class="table-extras">
       <div class="table-chat-panel">
@@ -596,22 +604,16 @@ function renderTableOnlineBox(tableKey) {
 
 function renderSeatPodsUI(tableKey) {
   const seatMap = tableSeatMaps[tableKey] || {};
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const occ = seatMap[i];
-    const pod = document.querySelector(`.seat-pod[data-seat-pod="${i}"]`);
+    const card = document.querySelector(`.seat-card[data-seat-pod="${i}"]`);
     const nickEl = document.getElementById('seatNick' + i);
     const ptsEl = document.getElementById('seatPts' + i);
     const discEl = document.getElementById('seatDiscard' + i);
-    if (nickEl) nickEl.textContent = occ ? occ.nick : 'Boş';
-    if (ptsEl) ptsEl.textContent = occ ? `${Number(occ.points || 0)}p` : 'Otur';
-    if (pod) { pod.classList.toggle('occupied', !!occ); pod.classList.toggle('me', mySeatIndex === i); }
+    if (nickEl) nickEl.textContent = i === 3 ? (occ?.nick || getActiveNick() || 'Oyuncu') : (occ ? occ.nick : 'Boş');
+    if (ptsEl) ptsEl.textContent = occ ? `${Number(occ.points || 0)}p` : (i === 3 ? `${currentPoints}p` : 'OTUR');
+    if (card) { card.classList.toggle('occupied', !!occ); card.classList.toggle('me', mySeatIndex === i); }
     if (discEl) { discEl.innerHTML = ''; const t = okeyState.seatDiscards[i]; if (t) discEl.appendChild(renderTileElement(t)); }
-  }
-  const throwBox = document.getElementById('rightThrowTile');
-  if (throwBox) {
-    throwBox.innerHTML = '';
-    const myTile = okeyState.seatDiscards[mySeatIndex ?? 3];
-    if (myTile) throwBox.appendChild(renderTileElement(myTile));
   }
 }
 
@@ -860,19 +862,20 @@ function discardTileById(tileId) {
   okeyState.hasDrawn = false;
   renderOkeyBoard();
   const sender = getActiveNick() || 'Misafir';
-  setOkeyLog(`${sender} taşı sağa attı.`);
+  setOkeyLog(`${sender} taş attı.`);
   if (activeTableChannel) activeTableChannel.send({ type: 'broadcast', event: 'discard_tile', payload: { sender, seatIndex: sIdx, tile: thrown } });
 }
 
-const rightThrowBox = document.getElementById('rightThrowBox');
-rightThrowBox.addEventListener('dragover', e => { e.preventDefault(); rightThrowBox.classList.add('drag-over'); });
-rightThrowBox.addEventListener('dragleave', () => rightThrowBox.classList.remove('drag-over'));
-rightThrowBox.addEventListener('drop', e => { e.preventDefault(); rightThrowBox.classList.remove('drag-over'); if (draggedTileId !== null) discardTileById(draggedTileId); });
+document.querySelectorAll('.mini-discard').forEach(slot => {
+  slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+  slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+  slot.addEventListener('drop', e => { e.preventDefault(); slot.classList.remove('drag-over'); if (draggedTileId !== null) discardTileById(draggedTileId); });
+});
 
-document.querySelectorAll('.seat-pod').forEach(pod => {
-  pod.addEventListener('click', () => {
-    const idx = Number(pod.dataset.seatPod);
-    if (!getActiveNick() || !activeTableKey || mySeatIndex !== null) return;
+document.querySelectorAll('.seat-card[data-seat-pod]').forEach(card => {
+  card.addEventListener('click', () => {
+    const idx = Number(card.dataset.seatPod);
+    if (idx === 3 || !getActiveNick() || !activeTableKey || mySeatIndex !== null) return;
     if ((tableSeatMaps[activeTableKey] || {})[idx]) return;
     joinTableRealtime(activeTableKey, okeyState.tableName, idx);
   });
