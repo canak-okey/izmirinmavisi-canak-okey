@@ -328,6 +328,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   </header>
 
   <div class="account">
+    <button id="newTableBtnTop">MASA AÇ</button>
     <button id="pointsButton">⭐ PUAN: 0</button>
     <button id="bowlButton">🏆 ÇANAK: 0</button>
     <span id="welcome" style="margin:0 10px;font-weight:bold;color:#ffe68a;"></span>
@@ -455,7 +456,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 </div>
 
-<!-- ================= 3. MASA İÇİ 106 TAŞLI ISTAKA ================= -->
+<!-- ================= 3. MASA İÇİ 106 TAŞLI ISTAKA + SOHBET + AYARLAR ================= -->
 <div id="okeyGameModal">
   <div class="okey-board" id="okeyBoard">
     <div class="okey-top">
@@ -947,7 +948,7 @@ document.getElementById('okeyLeaveBtn').addEventListener('click', () => {
   leaveTableChannel();
 });
 
-/* --- 6 SABİT MASA & LOBİ SOHBETİ --- */
+/* --- MASALAR & MASA AÇ --- */
 function bindTableEvents(table) {
   if (table.dataset.bound === '1') return; table.dataset.bound = '1';
   const tableKey = table.dataset.tableKey;
@@ -983,6 +984,19 @@ function bindTableEvents(table) {
 }
 
 document.querySelectorAll('.game-table').forEach(bindTableEvents);
+
+document.getElementById('newTableBtnTop').addEventListener('click', () => {
+  if (!getActiveNick()) { alert('Masa açmak için giriş yapmalısın.'); return; }
+  const grid = document.querySelector('.table-grid');
+  const number = grid.querySelectorAll('.game-table').length + 1;
+  const table = document.createElement('div');
+  table.className = 'game-table';
+  table.dataset.tableKey = 'masa-' + number;
+  table.innerHTML = `<h3>MASA ${number}</h3><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button>`;
+  grid.appendChild(table);
+  bindTableEvents(table);
+  watchAllTablePresences();
+});
 
 function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function appendChatMessage(sender, text, id = null) {
