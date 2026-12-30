@@ -71,14 +71,23 @@ header.lobby-header h1{margin:0;text-shadow:0 0 12px #00d9ff}
 button{padding:9px 14px;margin:4px;border:1px solid #42dfff;border-radius:7px;background:linear-gradient(#1688b9,#075078);color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 
-/* Sol panel kaldırıldı; beyaz çevrimiçi çerçeve en alta kadar uzanır, ana lobi onunla aynı hizada biter */
-.layout{display:grid;grid-template-columns:1fr 245px;gap:12px;padding:14px;max-width:1400px;margin:auto;align-items:stretch}
-.lobby-main-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+/* Sol panel kaldırıldı; beyaz çevrimiçi çerçeve en alta iner, sohbet/mesaj tam onun sınırında kesilir */
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 245px;
+  grid-template-rows:auto 1fr;
+  gap:12px;
+  padding:14px;
+  max-width:1400px;
+  margin:auto;
+  align-items:stretch;
+}
 
 /* Beyaz Masa Lobisi Paneli */
 .lobby-tables-panel{
+  grid-column:1;grid-row:1;
   background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:12px;
-  flex:1;display:flex;flex-direction:column;
+  display:flex;flex-direction:column;min-height:460px;
 }
 .lobby-tables-panel h2{font-size:16px;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-top:0}
 
@@ -101,9 +110,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .table-status{color:#ffe68a;font-size:11px;margin:5px 0 3px}
 .sit-button{padding:6px 10px;font-size:11px;margin:2px 0 0;width:100%}
 
-/* Masa bölümü altında 3 masa daha açacak boşluk */
 .table-expansion-space{
-  flex:1;min-height:190px;margin-top:10px;
+  flex:1;min-height:170px;margin-top:10px;
   border:1px dashed #c8deed;border-radius:8px;background:#f7fbfe;
   display:flex;align-items:center;justify-content:center;
   color:#5b7d96;font-size:12px;text-align:center;padding:10px;
@@ -111,22 +119,50 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 /* Beyaz Çevrimiçi Oyuncular Paneli (en alta kadar uzanır) */
 .online-panel{
+  grid-column:2;grid-row:1 / span 2;
   background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:12px;
-  display:flex;flex-direction:column;min-height:100%;
+  display:flex;flex-direction:column;height:100%;
 }
-.online-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-bottom:6px}
+.online-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-bottom:8px}
 .online-count{background:#087caa;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}
-#onlinePlayersList{flex:1}
-.player{padding:7px 4px;border-bottom:1px solid #e7f0f7;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;color:#0b223f;font-weight:600}
-.player:last-child{border-bottom:0}
+#onlinePlayersList{display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto}
+.player{
+  padding:7px 8px;border:1px solid #cfe2f0;border-radius:6px;background:#f9fcff;
+  font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;color:#0b223f;font-weight:600;
+}
 .player small{color:#087caa;font-weight:700}
 
-/* Salon Sohbeti (uzayan beyaz çerçevenin sınırında kalır) */
-.chat{background:#102b49;border:1px solid #267ca5;border-radius:10px;padding:12px}
-.chat h2{font-size:16px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:8px;margin-top:0}
-.chat-messages{background:#071b30;border-radius:7px;min-height:75px;padding:12px;max-height:180px;overflow-y:auto}
-.chat-input{display:flex;gap:8px;margin-top:9px}
-.chat-input input{flex:1;min-width:0;padding:11px;border-radius:6px;background:#06172a;color:white;border:1px solid #3286ac}
+/* Beyaz Salon Sohbeti & Mesaj Bölümü (çevrimiçi panel sınırında kesilir) */
+.chat{
+  grid-column:1;grid-row:2;
+  background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:12px;
+  display:flex;flex-direction:column;min-width:0;position:relative;
+}
+.chat h2{font-size:16px;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-top:0}
+.chat-messages{
+  background:#f4f9fd;border:1px solid #cfe2f0;color:#0b223f;border-radius:7px;
+  min-height:95px;padding:10px;max-height:190px;overflow-y:auto;flex:1;font-size:13px;
+}
+.chat-input{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
+.chat-input input{flex:1;min-width:160px;padding:10px;border-radius:6px;background:#ffffff;color:#0b223f;border:1px solid #7ab3d1;font-size:13px}
+.chat-tool-btn{margin:0;padding:9px 11px;font-size:12px}
+.chat-clear-btn{margin:0;padding:9px 11px;font-size:12px;background:linear-gradient(#d9534f,#9b2320);border-color:#ff9b98}
+
+.chat-popovers{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.emoji-picker{
+  display:none;flex-wrap:wrap;gap:4px;background:#eef6fc;border:1px solid #9ec9e2;
+  border-radius:7px;padding:6px;
+}
+.emoji-picker.open{display:flex}
+.emoji-btn{margin:0;padding:4px 7px;font-size:15px;background:#fff;color:#0b223f;border:1px solid #c5deee}
+
+.ismarlama-menu{
+  display:none;flex-wrap:wrap;gap:5px;background:#eef6fc;border:1px solid #9ec9e2;
+  border-radius:7px;padding:6px;
+}
+.ismarlama-menu.open{display:flex}
+.ismarlama-item{margin:0;padding:5px 9px;font-size:12px;background:#087caa;color:#fff;border:1px solid #36d9ff}
+
 footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rgba(4,12,26,.65)}
 
 /* --- 3. MASA İÇİ 106 TAŞLI ISTAKA + SOHBET + AYARLAR --- */
@@ -204,7 +240,8 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 @media(max-width:850px){
   .feature-strip{grid-template-columns:repeat(2,1fr)}
   .info-grid,.layout,.table-grid,.table-extras{grid-template-columns:1fr}
-  .online-panel{min-height:auto}
+  .online-panel{grid-column:auto;grid-row:auto;height:auto}
+  .lobby-tables-panel,.chat{grid-column:auto;grid-row:auto}
   .rack-area{flex-direction:column;align-items:center}
   .rack-wrap{width:100%}
 }
@@ -305,60 +342,49 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   </div>
 
   <div class="layout">
-    <div class="lobby-main-col">
-      <main class="lobby-tables-panel">
-        <h2>🎲 OKEY MASALARI</h2>
-        <div class="table-grid">
-          <div class="game-table" data-table-key="masa-1">
-            <h3>MASA 1</h3>
-            <div class="seats">
-              <div class="seat empty" data-seat="0">OTUR</div>
-              <div class="seat empty" data-seat="1">OTUR</div>
-              <div class="seat empty" data-seat="2">OTUR</div>
-              <div class="seat empty" data-seat="3">OTUR</div>
-            </div>
-            <div class="table-status"></div>
-            <button class="sit-button">MASAYA OTUR</button>
+    <main class="lobby-tables-panel">
+      <h2>🎲 OKEY MASALARI</h2>
+      <div class="table-grid">
+        <div class="game-table" data-table-key="masa-1">
+          <h3>MASA 1</h3>
+          <div class="seats">
+            <div class="seat empty" data-seat="0">OTUR</div>
+            <div class="seat empty" data-seat="1">OTUR</div>
+            <div class="seat empty" data-seat="2">OTUR</div>
+            <div class="seat empty" data-seat="3">OTUR</div>
           </div>
+          <div class="table-status"></div>
+          <button class="sit-button">MASAYA OTUR</button>
+        </div>
 
-          <div class="game-table" data-table-key="masa-2">
-            <h3>MASA 2</h3>
-            <div class="seats">
-              <div class="seat empty" data-seat="0">OTUR</div>
-              <div class="seat empty" data-seat="1">OTUR</div>
-              <div class="seat empty" data-seat="2">OTUR</div>
-              <div class="seat empty" data-seat="3">OTUR</div>
-            </div>
-            <div class="table-status"></div>
-            <button class="sit-button">MASAYA OTUR</button>
+        <div class="game-table" data-table-key="masa-2">
+          <h3>MASA 2</h3>
+          <div class="seats">
+            <div class="seat empty" data-seat="0">OTUR</div>
+            <div class="seat empty" data-seat="1">OTUR</div>
+            <div class="seat empty" data-seat="2">OTUR</div>
+            <div class="seat empty" data-seat="3">OTUR</div>
           </div>
+          <div class="table-status"></div>
+          <button class="sit-button">MASAYA OTUR</button>
+        </div>
 
-          <div class="game-table" data-table-key="masa-3">
-            <h3>MASA 3</h3>
-            <div class="seats">
-              <div class="seat empty" data-seat="0">OTUR</div>
-              <div class="seat empty" data-seat="1">OTUR</div>
-              <div class="seat empty" data-seat="2">OTUR</div>
-              <div class="seat empty" data-seat="3">OTUR</div>
-            </div>
-            <div class="table-status"></div>
-            <button class="sit-button">MASAYA OTUR</button>
+        <div class="game-table" data-table-key="masa-3">
+          <h3>MASA 3</h3>
+          <div class="seats">
+            <div class="seat empty" data-seat="0">OTUR</div>
+            <div class="seat empty" data-seat="1">OTUR</div>
+            <div class="seat empty" data-seat="2">OTUR</div>
+            <div class="seat empty" data-seat="3">OTUR</div>
           </div>
+          <div class="table-status"></div>
+          <button class="sit-button">MASAYA OTUR</button>
         </div>
-        <div class="table-expansion-space" id="tableExpansionSpace">
-          Yeni açılan masalar (Masa 4, 5, 6...) bu alanda sıralanır.
-        </div>
-      </main>
-
-      <section class="chat">
-        <h2>💬 SALON SOHBETİ</h2>
-        <div class="chat-messages" id="chatMessages">İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>
-        <div class="chat-input">
-          <input id="chatInput" placeholder="Mesajınızı yazın...">
-          <button id="chatSendBtn">GÖNDER</button>
-        </div>
-      </section>
-    </div>
+      </div>
+      <div class="table-expansion-space" id="tableExpansionSpace">
+        Yeni açılan masalar bu alanda çoğalır.
+      </div>
+    </main>
 
     <aside class="online-panel">
       <div class="online-header">
@@ -367,6 +393,36 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
       </div>
       <div id="onlinePlayersList"><div class="player"><span>👤 Bağlanıyor...</span></div></div>
     </aside>
+
+    <section class="chat">
+      <h2>💬 SALON SOHBETİ</h2>
+      <div class="chat-messages" id="chatMessages">İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>
+      <div class="chat-input">
+        <input id="chatInput" placeholder="Mesajınızı yazın...">
+        <button id="chatSendBtn" class="chat-tool-btn">GÖNDER</button>
+        <button type="button" id="emojiToggleBtn" class="chat-tool-btn">Emojiler</button>
+        <button type="button" id="ismarlamaToggleBtn" class="chat-tool-btn">Ismarlama</button>
+        <button type="button" id="chatClearBtn" class="chat-clear-btn">Temizle</button>
+      </div>
+      <div class="chat-popovers">
+        <div class="emoji-picker" id="emojiPicker">
+          <button type="button" class="emoji-btn">🌊</button>
+          <button type="button" class="emoji-btn">🎲</button>
+          <button type="button" class="emoji-btn">🏆</button>
+          <button type="button" class="emoji-btn">☕</button>
+          <button type="button" class="emoji-btn">🎶</button>
+          <button type="button" class="emoji-btn">❤️</button>
+          <button type="button" class="emoji-btn">😂</button>
+          <button type="button" class="emoji-btn">👏</button>
+        </div>
+        <div class="ismarlama-menu" id="ismarlamaMenu">
+          <button type="button" class="ismarlama-item" data-msg="Salona çay ısmarlıyorum ☕">Çay ısmarla</button>
+          <button type="button" class="ismarlama-item" data-msg="İzmir Kordon havası esti 🌊">Kordon havası</button>
+          <button type="button" class="ismarlama-item" data-msg="Okey masasına buyurun 🎲">Masaya davet</button>
+          <button type="button" class="ismarlama-item" data-msg="Herkese bol şanslar 🏆">Bol şans</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
@@ -974,8 +1030,43 @@ function subscribeLobbyChat() {
   }).subscribe();
 }
 
+/* --- EMOJİLER, ISMARLAMA MENÜSÜ VE TEMİZLE --- */
+const emojiPicker = document.getElementById('emojiPicker');
+const ismarlamaMenu = document.getElementById('ismarlamaMenu');
+const chatInputEl = document.getElementById('chatInput');
+
+document.getElementById('emojiToggleBtn').addEventListener('click', () => {
+  emojiPicker.classList.toggle('open');
+  ismarlamaMenu.classList.remove('open');
+});
+document.getElementById('ismarlamaToggleBtn').addEventListener('click', () => {
+  ismarlamaMenu.classList.toggle('open');
+  emojiPicker.classList.remove('open');
+});
+document.querySelectorAll('.emoji-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    chatInputEl.value += btn.textContent;
+    chatInputEl.focus();
+  });
+});
+document.querySelectorAll('.ismarlama-item').forEach(item => {
+  item.addEventListener('click', () => {
+    chatInputEl.value = item.dataset.msg || '';
+    ismarlamaMenu.classList.remove('open');
+    chatInputEl.focus();
+  });
+});
+document.getElementById('chatClearBtn').addEventListener('click', () => {
+  if (chatInputEl.value.trim()) {
+    chatInputEl.value = '';
+    chatInputEl.focus();
+    return;
+  }
+  document.getElementById('chatMessages').innerHTML = '';
+});
+
 document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
-document.getElementById('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChatMessage(); });
+chatInputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChatMessage(); });
 
 loadTopPlayers(); loadLobbyMessages(); subscribeLobbyChat(); loadOnlineTables();
 </script>
