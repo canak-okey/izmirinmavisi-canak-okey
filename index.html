@@ -10,17 +10,14 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#06152d,#102b50,#07172d);color:white}
 
-/* --- İLK GİRİŞ / AÇILIŞ EKRANI (Arka plan görselini değiştirmek için #landingScreen içindeki background satırını düzenle) --- */
+/* --- 1. AÇILIŞ / GİRİŞ EKRANI --- */
 #landingScreen{
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
+  min-height:100vh;display:flex;flex-direction:column;
   background:
     linear-gradient(180deg,rgba(4,16,36,.72),rgba(6,24,48,.90)),
     radial-gradient(circle at 75% 30%,rgba(0,180,216,.35),transparent 52%),
     linear-gradient(160deg,#08203e,#0b3c5d,#041326);
-  background-size:cover;
-  background-position:center;
+  background-size:cover;background-position:center;
 }
 .topbar{background:rgba(6,18,36,.92);border-bottom:1px solid rgba(92,225,255,.28);padding:12px 20px}
 .topbar-inner{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
@@ -37,11 +34,8 @@ body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#06
 .hero-badge{display:inline-block;background:rgba(0,180,216,.2);border:1px solid #48cae4;color:#90e0ef;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:12px}
 
 .login-card{
-  width:100%;max-width:400px;
-  background:rgba(10,30,56,.9);
-  border:1px solid #3ea8d4;border-radius:14px;padding:24px;
-  box-shadow:0 16px 40px rgba(0,0,0,.5);
-  backdrop-filter:blur(6px);
+  width:100%;max-width:400px;background:rgba(10,30,56,.9);border:1px solid #3ea8d4;
+  border-radius:14px;padding:24px;box-shadow:0 16px 40px rgba(0,0,0,.5);backdrop-filter:blur(6px);
 }
 .login-card h2{margin:0 0 4px;font-size:22px;text-align:center;color:#73e6ff;border:0;padding:0}
 .login-card .sub{margin:0 0 16px;text-align:center;font-size:13px;color:#b8d8eb}
@@ -67,62 +61,76 @@ body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#06
 .top-list li:last-child{border-bottom:0}
 .rank-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#0e6d99;color:#fff;font-weight:bold;font-size:11px;margin-right:8px}
 .guide-list{margin:0;padding-left:18px;font-size:14px;line-height:1.75;color:#dceef9}
-.cta-strip{margin-top:18px;background:rgba(7,46,35,.9);border:1px solid #48e58d;border-radius:10px;padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.cta-strip{margin-top:18px;background:rgba(8,52,82,.92);border:1px solid #48cae4;border-radius:10px;padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 
-/* --- LOBİ VE OYUN EKRANI (Girişten sonra açılır) --- */
+/* --- 2. LOBİ EKRANI --- */
 #lobbyApp{display:none}
-header.lobby-header{text-align:center;padding:18px;background:#087caa;border-bottom:2px solid #36d9ff}
+header.lobby-header{text-align:center;padding:16px;background:#087caa;border-bottom:2px solid #36d9ff}
 header.lobby-header h1{margin:0;text-shadow:0 0 12px #00d9ff}
-.account{text-align:center;padding:12px;background:#0b203b}
-button{padding:10px 16px;margin:4px;border:1px solid #42dfff;border-radius:7px;background:linear-gradient(#1688b9,#075078);color:white;font-weight:bold;cursor:pointer}
+.account{text-align:center;padding:10px 12px 6px;background:#0b203b}
+.rooms-bar{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
+  padding:6px 12px 12px;background:#091b33;border-bottom:1px solid rgba(66,223,255,.22);
+}
+.rooms-bar .room-top{padding:7px 12px;font-size:12px;margin:0;background:linear-gradient(#124b70,#092c47)}
+.rooms-bar .room-top.active{background:linear-gradient(#1796c9,#09597f);box-shadow:0 0 10px rgba(54,217,255,.4)}
+
+button{padding:9px 14px;margin:4px;border:1px solid #42dfff;border-radius:7px;background:linear-gradient(#1688b9,#075078);color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-.layout{display:grid;grid-template-columns:190px 1fr 210px;gap:12px;padding:14px;max-width:1400px;margin:auto}
+
+.layout{display:grid;grid-template-columns:185px 1fr 220px;gap:12px;padding:14px;max-width:1400px;margin:auto}
 .panel{background:#102b49;border:1px solid #267ca5;border-radius:10px;padding:12px}
-h2{font-size:17px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:9px}
-.room{display:block;width:100%;text-align:left}
-.table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+h2{font-size:16px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:8px;margin-top:0}
+.room{display:block;width:100%;text-align:left;font-size:13px;padding:8px 10px;margin:4px 0}
+.room.active{background:linear-gradient(#1897ca,#095b82)}
+
+.table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .game-table{
-  background:radial-gradient(ellipse,#26945c,#07502f);
-  border:5px solid #8a5b2b;border-radius:5px;min-height:230px;padding:15px;text-align:center;
-  box-shadow:inset 0 0 18px #003b21,0 0 12px #00a86b;
+  background:linear-gradient(160deg,#0c3c5d,#07233b 78%);
+  border:2px solid #35a7d6;border-radius:9px;min-height:184px;padding:11px;text-align:center;
+  box-shadow:inset 0 0 14px rgba(0,180,216,.18),0 4px 12px rgba(0,0,0,.35);
 }
-.seats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.game-table h3{margin:0 0 7px;font-size:14px;color:#7ae8ff}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .seat{
-  background:linear-gradient(145deg,#126044,#073b2a);
-  border:2px solid #a4e9c2;border-radius:5px;padding:12px 5px;
-  font-size:13px;font-weight:bold;color:white;text-align:center;box-shadow:0 0 8px #00a86b;
+  background:linear-gradient(145deg,#114e75,#082d47);
+  border:1px solid #5ac8fa;border-radius:5px;padding:7px 4px;
+  font-size:11px;font-weight:bold;color:white;text-align:center;line-height:1.3;
 }
-.seat.empty{background:linear-gradient(145deg,#1d8a4e,#0e542e);color:#fff;border:2px solid #48e58d;cursor:pointer}
-.seat.empty:hover{background:linear-gradient(145deg,#25a85f,#126b3b)}
+.seat.empty{background:linear-gradient(145deg,#0d749c,#084c6b);color:#e6fbff;border:1px solid #48cae4;cursor:pointer}
+.seat.empty:hover{background:linear-gradient(145deg,#1493c2,#0b6187)}
 .seat.bot{color:#ffe68a;border-color:#e3bd55}
-.table-status{color:#ffe68a;font-size:12px;margin:8px}
-.player{padding:9px 5px;border-bottom:1px solid #28506d;font-size:13px}
+.seat-pts{display:block;font-size:10px;opacity:.85;color:#bceeff;font-weight:normal}
+.table-status{color:#ffe68a;font-size:11px;margin:6px 0 4px}
+.sit-button{padding:7px 12px;font-size:12px;margin:2px 0 0}
+
+.player{padding:8px 5px;border-bottom:1px solid #28506d;font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.player small{color:#90e0ef}
 .chat{max-width:1372px;margin:0 auto 15px}
 .chat-messages{background:#071b30;border-radius:7px;min-height:75px;padding:12px;max-height:220px;overflow-y:auto}
 .chat-input{display:flex;gap:8px;margin-top:9px}
 .chat-input input{flex:1;min-width:0;padding:11px;border-radius:6px;background:#06172a;color:white;border:1px solid #3286ac}
 footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rgba(4,12,26,.65)}
 
-/* --- MASA İÇİ 106 TAŞLI AHŞAP ISTAKA --- */
-#okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:center;padding:12px}
+/* --- 3. MASA İÇİ 106 TAŞLI ISTAKA + SOHBET + AYARLAR --- */
+#okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:center;padding:10px}
 .okey-board{
-  width:min(1080px,98vw);max-height:94vh;overflow-y:auto;
-  background:radial-gradient(circle at top,#166b47,#073b27 72%);
-  border:5px solid #96632d;border-radius:14px;padding:16px;
-  box-shadow:0 0 32px rgba(0,0,0,.75);
+  width:min(1140px,98vw);max-height:95vh;overflow-y:auto;
+  background:radial-gradient(circle at top,#0e4569,#061e33 75%);
+  border:3px solid #48cae4;border-radius:14px;padding:14px;
+  box-shadow:0 0 34px rgba(0,180,216,.35);
 }
-.okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:10px}
-.okey-center{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px;margin:14px 0}
-.okey-box{background:rgba(5,25,18,.78);border:1px solid #57d69b;border-radius:10px;padding:10px 16px;text-align:center;min-width:130px}
+.okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:8px}
+.live-seats-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.live-seat-chip{background:rgba(6,27,48,.85);border:1px solid #3ea8d4;border-radius:6px;padding:4px 9px;font-size:12px;color:#e6fbff}
+.okey-center{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:12px 0}
+.okey-box{background:rgba(6,27,48,.82);border:1px solid #3ea8d4;border-radius:10px;padding:8px 14px;text-align:center;min-width:120px}
 .deck-stack{
   display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
-  width:52px;height:68px;border-radius:7px;
-  background:linear-gradient(180deg,#fffdf6,#e0d3bc);
-  border:2px solid #c7b494;box-shadow:0 5px 0 #7a664c,0 6px 12px rgba(0,0,0,.45);
-  color:#1d3b2d;font-weight:900;font-size:15px;cursor:pointer;user-select:none;
+  width:50px;height:66px;border-radius:7px;background:linear-gradient(180deg,#fffdf6,#e0d3bc);
+  border:2px solid #c7b494;box-shadow:0 4px 0 #7a664c;color:#1d3b2d;font-weight:900;font-size:15px;cursor:pointer;
 }
-.deck-stack:hover{transform:translateY(-2px);border-color:#00e5ff}
-.deck-stack.disabled{opacity:.55;cursor:not-allowed;transform:none}
+.deck-stack.disabled{opacity:.55;cursor:not-allowed}
 
 .okey-tile{
   display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
@@ -136,42 +144,46 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 .okey-tile.dragging{opacity:.45;transform:scale(.95)}
 .okey-tile.drag-over{outline:2px dashed #00e5ff}
 .okey-tile.okey-mark{outline:2px solid #ffd43b;box-shadow:0 4px 0 #7a664c,0 0 12px rgba(255,212,59,.85)}
+.okey-board.hide-okey-marks .okey-tile.okey-mark{outline:none;box-shadow:0 4px 0 #7a664c,0 5px 10px rgba(0,0,0,.45)}
 .okey-tile .num{font-size:24px;line-height:1;letter-spacing:-0.5px}
 .okey-tile .dot{width:6px;height:6px;border-radius:50%;margin-top:5px;background:currentColor;opacity:.75}
 .okey-tile .star{font-size:11px;line-height:1;margin-top:4px;color:#d97706}
-.c-red{color:#c92a2a}
-.c-black{color:#14171c}
-.c-blue{color:#1864ab}
-.c-yellow{color:#c48400}
+.c-red{color:#c92a2a}.c-black{color:#14171c}.c-blue{color:#1864ab}.c-yellow{color:#c48400}
 
-.rack-area{display:flex;align-items:flex-end;gap:12px;margin-top:8px}
+.rack-area{display:flex;align-items:flex-end;gap:12px;margin-top:6px}
 .rack-wrap{flex:1;min-width:0}
 .rack-quick-links{display:flex;align-items:center;gap:12px;margin-bottom:4px;padding-left:6px;font-size:12px}
 .rack-quick-links span{color:#ffe68a;cursor:pointer;text-decoration:underline;font-weight:bold}
-.rack-quick-links span:hover{color:#ffffff}
 .okey-rack{
   background:linear-gradient(180deg,#8c5726,#4f2e10);
-  border:3px solid #d49b50;border-radius:10px;padding:12px 10px;min-height:176px;
+  border:3px solid #d49b50;border-radius:10px;padding:11px 10px;min-height:172px;
   box-shadow:inset 0 6px 14px rgba(0,0,0,.6),0 8px 18px rgba(0,0,0,.5);
 }
 .rack-row{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-  gap:4px;min-height:74px;padding:6px 4px;border-bottom:4px solid #381f09;margin-bottom:6px;
+  gap:4px;min-height:72px;padding:5px 4px;border-bottom:4px solid #381f09;margin-bottom:6px;
 }
 .rack-row:last-child{margin-bottom:0}
 .discard-corner{
-  width:92px;height:96px;flex-shrink:0;background:rgba(5,25,18,.82);
-  border:2px dashed #57d69b;border-radius:10px;
-  display:flex;flex-direction:column;justify-content:center;align-items:center;
-  text-align:center;font-size:11px;color:#b2f2bb;padding:4px;
+  width:92px;height:96px;flex-shrink:0;background:rgba(5,27,48,.85);
+  border:2px dashed #48cae4;border-radius:10px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;color:#b8ecff;padding:4px;
 }
-.discard-corner.drag-over{border-color:#00e5ff;background:rgba(0,180,216,.22)}
-.discard-corner .label{font-size:10px;margin-bottom:4px;opacity:.9}
-.okey-log{margin-top:10px;background:rgba(0,0,0,.35);border-radius:8px;padding:8px 12px;font-size:13px;color:#ffe68a;text-align:center}
+.discard-corner.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.15)}
+.okey-log{margin-top:9px;background:rgba(0,0,0,.35);border-radius:8px;padding:7px 12px;font-size:12px;color:#ffe68a;text-align:center}
+
+.table-extras{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:10px}
+.table-subpanel{background:rgba(5,22,40,.85);border:1px solid #2b7ea6;border-radius:10px;padding:10px}
+.table-subpanel h4{margin:0 0 6px;font-size:13px;color:#73e6ff}
+.table-chat-log{height:82px;overflow-y:auto;background:#041221;border-radius:6px;padding:6px 8px;font-size:12px;margin-bottom:6px}
+.table-chat-row{display:flex;gap:6px}
+.table-chat-row input{flex:1;padding:7px;border-radius:6px;border:1px solid #2d769b;background:#06172a;color:#fff;font-size:12px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px}
+.setting-row select,.setting-row input[type="checkbox"]{accent-color:#36d9ff}
 
 @media(max-width:850px){
   .feature-strip{grid-template-columns:repeat(2,1fr)}
-  .info-grid,.layout,.table-grid{grid-template-columns:1fr}
+  .info-grid,.layout,.table-grid,.table-extras{grid-template-columns:1fr}
   .rack-area{flex-direction:column;align-items:center}
   .rack-wrap{width:100%}
 }
@@ -211,22 +223,13 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
       </div>
 
       <form id="authForm">
-        <div class="field">
-          <input id="nickInput" placeholder="Kullanıcı adı" autocomplete="username">
-        </div>
-        <div class="field" id="emailField" style="display:none;">
-          <input id="emailInput" type="email" placeholder="E-posta adresi" autocomplete="email">
-        </div>
-        <div class="field">
-          <input id="passwordInput" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password">
-        </div>
+        <div class="field"><input id="nickInput" placeholder="Kullanıcı adı" autocomplete="username"></div>
+        <div class="field" id="emailField" style="display:none;"><input id="emailInput" type="email" placeholder="E-posta adresi" autocomplete="email"></div>
+        <div class="field"><input id="passwordInput" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password"></div>
         <button type="submit" class="submit-btn" id="submitBtn">GİRİŞ YAP</button>
       </form>
 
-      <div class="guest-box">
-        <button type="button" class="guest-btn" id="guestBtn">MİSAFİR GİRİŞİ</button>
-      </div>
-
+      <div class="guest-box"><button type="button" class="guest-btn" id="guestBtn">MİSAFİR GİRİŞİ</button></div>
       <div class="auth-status" id="authStatus"></div>
     </section>
   </div>
@@ -242,17 +245,14 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
     <div class="info-grid">
       <div class="info-box">
         <h3>🏆 En İyi Oyuncular (Top 10)</h3>
-        <ul class="top-list" id="topPlayersList">
-          <li><span>Yükleniyor...</span></li>
-        </ul>
+        <ul class="top-list" id="topPlayersList"><li><span>Yükleniyor...</span></li></ul>
       </div>
-
       <div class="info-box">
         <h3>❓ Çanak Okey Nasıl Oynanır?</h3>
         <ul class="guide-list">
           <li>106 taşla oynanır; açılan <strong>gösterge taşının</strong> bir üstü (13 → 1) o elin <strong>Okey</strong> taşıdır.</li>
-          <li>Sıran geldiğinde ortadaki <strong>desteye tıklayıp</strong> taş çek, taşlarını sürükle-bırak ile ıstakanda düzenle.</li>
-          <li>Taş atmak için taşı sağdaki <strong>Atılan Taş</strong> karesine sürükle veya üzerine çift tıkla.</li>
+          <li>Sıran geldiğinde ortadaki <strong>desteye tıklayıp</strong> taş çek, taşlarını sürükle-bırak ile düzenle.</li>
+          <li>Taş atmak için taşı sağdaki <strong>Atılan Taş</strong> karesine sürükle veya çift tıkla.</li>
           <li>Sol üstteki <strong>Seri Diz</strong> ve <strong>Çifte Diz</strong> ile taşlarını tek tıkla toparla.</li>
           <li>El sonunda Okey ile biten oyuncu çanakta biriken puanı kırar!</li>
         </ul>
@@ -268,7 +268,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 </div>
 
-<!-- ================= 2. LOBİ EKRANI (Giriş sonrası) ================= -->
+<!-- ================= 2. LOBİ EKRANI ================= -->
 <div id="lobbyApp">
   <header class="lobby-header">
     <h1>🌊 İZMİRİNMAVİSİ 🌊</h1>
@@ -283,62 +283,70 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
     <button id="logoutBtn" style="background:#e00000;border-color:#ff8787;">ÇIKIŞ YAP</button>
   </div>
 
+  <div class="rooms-bar" id="topRoomsBar">
+    <button type="button" class="room-top active" data-room="Genel Salon">🌟 Genel Salon</button>
+    <button type="button" class="room-top" data-room="Çanak Okey">🎯 Çanak Okey</button>
+    <button type="button" class="room-top" data-room="Serbest Oyun">🎲 Serbest Oyun</button>
+    <button type="button" class="room-top" data-room="Özel Masalar">💎 Özel Masalar</button>
+    <button type="button" class="room-top" data-room="Turnuva Salonu">🏆 Turnuva Salonu</button>
+  </div>
+
   <div class="layout">
     <aside class="panel">
       <h2>🏠 OYUN SALONLARI</h2>
-      <button class="room">🌟 Genel Salon</button>
-      <button class="room">🎯 Çanak Okey</button>
-      <button class="room">🎲 Serbest Oyun</button>
-      <button class="room">💎 Özel Masalar</button>
-      <button class="room">🏆 Turnuva Salonu</button>
+      <button type="button" class="room active" data-room="Genel Salon">🌟 Genel Salon</button>
+      <button type="button" class="room" data-room="Çanak Okey">🎯 Çanak Okey</button>
+      <button type="button" class="room" data-room="Serbest Oyun">🎲 Serbest Oyun</button>
+      <button type="button" class="room" data-room="Özel Masalar">💎 Özel Masalar</button>
+      <button type="button" class="room" data-room="Turnuva Salonu">🏆 Turnuva Salonu</button>
     </aside>
 
     <main class="panel">
-      <h2>🎲 OKEY MASALARI</h2>
+      <h2 id="activeRoomHeading">🎲 OKEY MASALARI • Genel Salon</h2>
       <div class="table-grid">
-        <div class="game-table">
+        <div class="game-table" data-table-key="masa-1">
           <h3>MASA 1</h3>
           <div class="seats">
-            <div class="seat">👤 MaviDeniz</div>
-            <div class="seat empty">OTUR</div>
-            <div class="seat">👤 Ege35</div>
-            <div class="seat empty">OTUR</div>
+            <div class="seat empty" data-seat="0">OTUR</div>
+            <div class="seat empty" data-seat="1">OTUR</div>
+            <div class="seat empty" data-seat="2">OTUR</div>
+            <div class="seat empty" data-seat="3">OTUR</div>
           </div>
           <div class="table-status"></div>
           <button class="sit-button">MASAYA OTUR</button>
         </div>
 
-        <div class="game-table">
+        <div class="game-table" data-table-key="masa-2">
           <h3>MASA 2</h3>
           <div class="seats">
-            <div class="seat empty">OTUR</div>
-            <div class="seat">👤 DenizKızı</div>
-            <div class="seat empty">OTUR</div>
-            <div class="seat empty">OTUR</div>
+            <div class="seat empty" data-seat="0">OTUR</div>
+            <div class="seat empty" data-seat="1">OTUR</div>
+            <div class="seat empty" data-seat="2">OTUR</div>
+            <div class="seat empty" data-seat="3">OTUR</div>
           </div>
           <div class="table-status"></div>
           <button class="sit-button">MASAYA OTUR</button>
         </div>
 
-        <div class="game-table">
+        <div class="game-table" data-table-key="masa-3">
           <h3>MASA 3</h3>
           <div class="seats">
-            <div class="seat">👤 İzmirli</div>
-            <div class="seat">👤 Güneş</div>
-            <div class="seat">👤 Martı</div>
-            <div class="seat">👤 Mavi</div>
+            <div class="seat empty" data-seat="0">OTUR</div>
+            <div class="seat empty" data-seat="1">OTUR</div>
+            <div class="seat empty" data-seat="2">OTUR</div>
+            <div class="seat empty" data-seat="3">OTUR</div>
           </div>
           <div class="table-status"></div>
-          <button class="sit-button" disabled>MASA DOLU</button>
+          <button class="sit-button">MASAYA OTUR</button>
         </div>
 
-        <div class="game-table">
+        <div class="game-table" data-table-key="masa-4">
           <h3>MASA 4</h3>
           <div class="seats">
-            <div class="seat empty">OTUR</div>
-            <div class="seat empty">OTUR</div>
-            <div class="seat empty">OTUR</div>
-            <div class="seat empty">OTUR</div>
+            <div class="seat empty" data-seat="0">OTUR</div>
+            <div class="seat empty" data-seat="1">OTUR</div>
+            <div class="seat empty" data-seat="2">OTUR</div>
+            <div class="seat empty" data-seat="3">OTUR</div>
           </div>
           <div class="table-status"></div>
           <button class="sit-button">MASAYA OTUR</button>
@@ -348,13 +356,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
     <aside class="panel">
       <h2>🟢 ÇEVRİMİÇİ OYUNCULAR</h2>
-      <div class="player">🟢 MaviDeniz</div>
-      <div class="player">🟢 Ege35</div>
-      <div class="player">🟢 DenizKızı</div>
-      <div class="player">🟢 İzmirli</div>
-      <div class="player">🟢 Güneş</div>
-      <div class="player">🟢 Martı</div>
-      <div class="player">🟢 Mavi</div>
+      <div id="onlinePlayersList"><div class="player"><span>Bağlanıyor...</span></div></div>
     </aside>
   </div>
 
@@ -372,29 +374,18 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
 <!-- ================= 3. MASA İÇİ 106 TAŞLI ISTAKA ================= -->
 <div id="okeyGameModal">
-  <div class="okey-board">
+  <div class="okey-board" id="okeyBoard">
     <div class="okey-top">
-      <div>
-        <strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">Sıra sende</span>
-      </div>
-      <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;">MASADAN KALK</button>
+      <div><strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">Sıra sende</span></div>
+      <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;">MASADAN KALK</button>
     </div>
 
+    <div class="live-seats-bar" id="liveTableSeatsBar"></div>
+
     <div class="okey-center">
-      <div class="okey-box">
-        <div style="font-size:12px;margin-bottom:4px;">Gösterge</div>
-        <div id="indicatorTileBox"></div>
-      </div>
-      <div class="okey-box">
-        <div style="font-size:12px;margin-bottom:4px;">Deste (Tıkla & Çek)</div>
-        <div id="deckDrawPile" class="deck-stack" title="Desteden taş çek">
-          <span id="deckCount">48</span>
-        </div>
-      </div>
-      <div class="okey-box">
-        <div style="font-size:12px;margin-bottom:4px;">Okey Taşı</div>
-        <div id="okeyTileBox"></div>
-      </div>
+      <div class="okey-box"><div style="font-size:11px;margin-bottom:4px;">Gösterge</div><div id="indicatorTileBox"></div></div>
+      <div class="okey-box"><div style="font-size:11px;margin-bottom:4px;">Deste</div><div id="deckDrawPile" class="deck-stack"><span id="deckCount">48</span></div></div>
+      <div class="okey-box"><div style="font-size:11px;margin-bottom:4px;">Okey Taşı</div><div id="okeyTileBox"></div></div>
     </div>
 
     <div class="rack-area">
@@ -408,14 +399,47 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
           <div class="rack-row" id="rackRowBottom"></div>
         </div>
       </div>
-
-      <div class="discard-corner" id="discardDropZone" title="Atmak istediğin taşı buraya sürükle">
-        <div class="label">Atılan Taş</div>
+      <div class="discard-corner" id="discardDropZone">
+        <div style="font-size:10px;margin-bottom:4px;">Atılan Taş</div>
         <div id="discardTileBox"><span style="font-size:10px;opacity:.65;">Boş</span></div>
       </div>
     </div>
 
-    <div class="okey-log" id="okeyLog">Taşları sürükleyerek yerini değiştir. Atmak için sağdaki kareye sürükle veya çift tıkla.</div>
+    <div class="okey-log" id="okeyLog">Taşları sürükle-bırak ile düzenle. Atmak için sağdaki kareye sürükle veya çift tıkla.</div>
+
+    <div class="table-extras">
+      <div class="table-subpanel">
+        <h4>💬 Masa Sohbet Lobisi</h4>
+        <div class="table-chat-log" id="tableChatLog"></div>
+        <div class="table-chat-row">
+          <input id="tableChatInput" placeholder="Masadakilere yaz...">
+          <button type="button" id="tableChatSend" style="margin:0;padding:7px 11px;">Gönder</button>
+        </div>
+      </div>
+
+      <div class="table-subpanel">
+        <h4>⚙️ Masa Ayarları</h4>
+        <div class="setting-row">
+          <span>Bot Hamle Hızı</span>
+          <select id="botSpeedSelect">
+            <option value="400">Hızlı</option>
+            <option value="650" selected>Normal</option>
+            <option value="1200">Yavaş</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Okey Çerçevesi</span>
+          <input type="checkbox" id="okeyMarkToggle" checked>
+        </div>
+        <div class="setting-row" style="margin-bottom:0;">
+          <span>Oyun Modu</span>
+          <select id="tableModeSelect">
+            <option value="canak">Çanak Okey</option>
+            <option value="klasik">Klasik</option>
+          </select>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -424,10 +448,13 @@ const SUPABASE_URL = 'https://effeuhkzwamxhgmnhflk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let currentUser = null;
-let currentUsername = null;
-let guestNick = '';
-let authMode = 'login';
+let currentUser = null, currentUsername = null, currentPoints = 0, currentBowl = 0;
+let guestNick = '', authMode = 'login', activeRoom = 'Genel Salon';
+let lobbyPresenceChannel = null;
+let activeTableChannel = null;
+let activeTableKey = null;
+let mySeatIndex = null;
+const tableSeatMaps = {};
 const renderedMessageIds = new Set();
 
 const landingScreen = document.getElementById('landingScreen');
@@ -446,42 +473,46 @@ function setAuthMode(next) {
   submitBtn.textContent = authMode === 'register' ? 'KAYIT OL' : 'GİRİŞ YAP';
   authStatus.textContent = '';
 }
-
 tabLogin.onclick = () => setAuthMode('login');
 tabRegister.onclick = () => setAuthMode('register');
 document.getElementById('topLoginBtn').onclick = () => { setAuthMode('login'); document.getElementById('nickInput').focus(); };
 document.getElementById('topRegisterBtn').onclick = () => { setAuthMode('register'); document.getElementById('nickInput').focus(); };
 document.getElementById('ctaFocusLogin').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); document.getElementById('nickInput').focus(); };
 
-function getActiveNick() {
-  return currentUsername || guestNick || '';
+function getActiveNick() { return currentUsername || guestNick || ''; }
+
+function updateStatsUI() {
+  document.getElementById('pointsButton').textContent = '⭐ PUAN: ' + currentPoints;
+  document.getElementById('bowlButton').textContent = '🏆 ÇANAK: ' + currentBowl;
 }
 
 function showLobby() {
   landingScreen.style.display = 'none';
   lobbyApp.style.display = 'block';
   document.getElementById('welcome').textContent = 'Hoş geldin, ' + getActiveNick();
+  updateStatsUI();
+  joinLobbyPresence();
 }
 
 function showLanding() {
+  leaveTableChannel();
+  leaveLobbyPresence();
   lobbyApp.style.display = 'none';
   landingScreen.style.display = 'flex';
   loadTopPlayers();
 }
 
+function setActiveRoom(roomName) {
+  activeRoom = roomName;
+  document.getElementById('activeRoomHeading').textContent = '🎲 OKEY MASALARI • ' + roomName;
+  document.querySelectorAll('[data-room]').forEach(btn => btn.classList.toggle('active', btn.dataset.room === roomName));
+}
+document.querySelectorAll('[data-room]').forEach(btn => btn.addEventListener('click', () => setActiveRoom(btn.dataset.room)));
+
 async function loadTopPlayers() {
   const list = document.getElementById('topPlayersList');
-  const { data, error } = await supabaseClient
-    .from('players')
-    .select('username, points, bowl')
-    .order('points', { ascending: false })
-    .limit(10);
-
-  if (error || !data || data.length === 0) {
-    list.innerHTML = '<li><span>Henüz sıralama verisi yok.</span></li>';
-    return;
-  }
-
+  const { data, error } = await supabaseClient.from('players').select('username, points, bowl').order('points', { ascending: false }).limit(10);
+  if (error || !data || !data.length) { list.innerHTML = '<li><span>Henüz sıralama verisi yok.</span></li>'; return; }
   list.innerHTML = '';
   data.forEach((p, idx) => {
     const li = document.createElement('li');
@@ -490,17 +521,162 @@ async function loadTopPlayers() {
   });
 }
 
+/* --- SUPABASE REALTIME: LOBİ PRESENCE --- */
+function renderOnlinePlayers(state) {
+  const box = document.getElementById('onlinePlayersList');
+  const entries = [];
+  Object.values(state || {}).forEach(list => {
+    (list || []).forEach(item => {
+      if (item?.nick) entries.push(item);
+    });
+  });
+  if (!entries.length) { box.innerHTML = '<div class="player"><span>Kimse çevrimiçi değil</span></div>'; return; }
+  const unique = new Map();
+  entries.forEach(e => unique.set(e.nick, e));
+  box.innerHTML = '';
+  [...unique.values()].forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'player';
+    div.innerHTML = `<span>🟢 ${escapeHtml(p.nick)}</span><small>${Number(p.points || 0)}p</small>`;
+    box.appendChild(div);
+  });
+}
+
+function joinLobbyPresence() {
+  leaveLobbyPresence();
+  const nick = getActiveNick() || 'Misafir';
+  lobbyPresenceChannel = supabaseClient.channel('lobby-presence-room', {
+    config: { presence: { key: nick + '-' + Math.random().toString(36).slice(2, 7) } }
+  });
+  lobbyPresenceChannel
+    .on('presence', { event: 'sync' }, () => renderOnlinePlayers(lobbyPresenceChannel.presenceState()))
+    .subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await lobbyPresenceChannel.track({ nick, points: currentPoints, bowl: currentBowl, room: activeRoom });
+      }
+    });
+}
+
+function leaveLobbyPresence() {
+  if (lobbyPresenceChannel) {
+    supabaseClient.removeChannel(lobbyPresenceChannel);
+    lobbyPresenceChannel = null;
+  }
+}
+
+/* --- SUPABASE REALTIME: MASA PRESENCE + BROADCAST --- */
+function renderTableSeatsUI(tableKey) {
+  const tableEl = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
+  if (!tableEl) return;
+  const seatMap = tableSeatMaps[tableKey] || {};
+  const seats = tableEl.querySelectorAll('.seat');
+  let occupied = 0;
+
+  seats.forEach((seat, idx) => {
+    const occupant = seatMap[idx];
+    if (occupant) {
+      occupied++;
+      seat.classList.remove('empty', 'bot');
+      seat.innerHTML = `👤 ${escapeHtml(occupant.nick)}<span class="seat-pts">${Number(occupant.points || 0)} puan</span>`;
+    } else {
+      seat.classList.remove('bot');
+      seat.classList.add('empty');
+      seat.textContent = 'OTUR';
+    }
+  });
+
+  const statusEl = tableEl.querySelector('.table-status');
+  const btnEl = tableEl.querySelector('.sit-button');
+  const iAmSeatedHere = activeTableKey === tableKey && mySeatIndex !== null;
+  if (statusEl) statusEl.textContent = `🟢 ${occupied} / 4 Oyuncu`;
+  if (btnEl) {
+    btnEl.disabled = !iAmSeatedHere && occupied >= 4;
+    btnEl.textContent = iAmSeatedHere ? 'MASADAN AYRIL' : occupied >= 4 ? 'MASA DOLU' : 'MASAYA OTUR';
+  }
+
+  if (activeTableKey === tableKey) {
+    const bar = document.getElementById('liveTableSeatsBar');
+    bar.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const occ = seatMap[i];
+      const chip = document.createElement('div');
+      chip.className = 'live-seat-chip';
+      chip.textContent = occ ? `Koltuk ${i + 1}: ${occ.nick} (${occ.points || 0}p)` : `Koltuk ${i + 1}: Boş`;
+      bar.appendChild(chip);
+    }
+  }
+}
+
+function syncTableSeatsFromPresence(tableKey, state) {
+  const nextMap = {};
+  Object.values(state || {}).forEach(list => {
+    (list || []).forEach(p => {
+      if (typeof p?.seatIndex === 'number' && p.seatIndex >= 0 && p.seatIndex < 4) {
+        nextMap[p.seatIndex] = { nick: p.nick, points: p.points || 0, bowl: p.bowl || 0 };
+      }
+    });
+  });
+  tableSeatMaps[tableKey] = nextMap;
+  renderTableSeatsUI(tableKey);
+}
+
+function joinTableRealtime(tableKey, tableName, seatIndex) {
+  leaveTableChannel();
+  activeTableKey = tableKey;
+  mySeatIndex = seatIndex;
+  const nick = getActiveNick() || 'Misafir';
+
+  activeTableChannel = supabaseClient.channel('table-' + tableKey, {
+    config: { presence: { key: nick + '-s' + seatIndex } }
+  });
+
+  activeTableChannel
+    .on('presence', { event: 'sync' }, () => syncTableSeatsFromPresence(tableKey, activeTableChannel.presenceState()))
+    .on('broadcast', { event: 'discard_tile' }, ({ payload }) => {
+      if (!payload || payload.sender === nick) return;
+      okeyState.discardPile.push(payload.tile);
+      okeyState.turn = 'player';
+      okeyState.hasDrawn = false;
+      renderOkeyBoard();
+      setOkeyLog(`${payload.sender} taş attı! Sıra sende.`);
+    })
+    .on('broadcast', { event: 'table_chat' }, ({ payload }) => {
+      if (!payload || payload.sender === nick) return;
+      appendTableChat(payload.sender, payload.text);
+    })
+    .subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await activeTableChannel.track({
+          nick,
+          points: currentPoints,
+          bowl: currentBowl,
+          seatIndex
+        });
+      }
+    });
+
+  openOkeyTableModal(tableName);
+  renderTableSeatsUI(tableKey);
+}
+
+function leaveTableChannel() {
+  const prevKey = activeTableKey;
+  if (activeTableChannel) {
+    supabaseClient.removeChannel(activeTableChannel);
+    activeTableChannel = null;
+  }
+  activeTableKey = null;
+  mySeatIndex = null;
+  if (prevKey) {
+    tableSeatMaps[prevKey] = {};
+    renderTableSeatsUI(prevKey);
+  }
+}
+
 document.getElementById('guestBtn').onclick = () => {
   const nick = (document.getElementById('nickInput').value || prompt('Misafir nickinizi yazın:') || '').trim();
-  if (!nick) {
-    authStatus.textContent = 'Misafir girişi için bir nick yazın.';
-    return;
-  }
-  guestNick = nick;
-  currentUser = null;
-  currentUsername = null;
-  document.getElementById('pointsButton').textContent = '⭐ PUAN: 0';
-  document.getElementById('bowlButton').textContent = '🏆 ÇANAK: 0';
+  if (!nick) { authStatus.textContent = 'Misafir girişi için bir nick yazın.'; return; }
+  guestNick = nick; currentUser = null; currentUsername = null; currentPoints = 0; currentBowl = 0;
   showLobby();
 };
 
@@ -509,399 +685,233 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
   const nick = document.getElementById('nickInput').value.trim();
   const email = document.getElementById('emailInput').value.trim();
   const password = document.getElementById('passwordInput').value;
-
-  if (!nick || password.length < 6 || (authMode === 'register' && !email)) {
-    authStatus.textContent = 'Bilgileri eksiksiz girin (şifre en az 6 karakter).';
-    return;
-  }
-
-  submitBtn.disabled = true;
-  authStatus.textContent = 'İşlem yapılıyor...';
-
+  if (!nick || password.length < 6 || (authMode === 'register' && !email)) { authStatus.textContent = 'Bilgileri eksiksiz girin (şifre en az 6 karakter).'; return; }
+  submitBtn.disabled = true; authStatus.textContent = 'İşlem yapılıyor...';
   try {
     if (authMode === 'register') {
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) { authStatus.textContent = error.message; return; }
-      if (!data.user || !data.session) {
-        authStatus.textContent = 'Kayıt oluşturuldu. E-posta onayından sonra giriş yapın.';
-        return;
-      }
-      const { error: profileError } = await supabaseClient
-        .from('players')
-        .insert({ id: data.user.id, username: nick, email });
+      if (!data.user || !data.session) { authStatus.textContent = 'Kayıt oluşturuldu. E-posta onayından sonra giriş yapın.'; return; }
+      const { error: profileError } = await supabaseClient.from('players').insert({ id: data.user.id, username: nick, email });
       if (profileError) { authStatus.textContent = profileError.message; return; }
-
-      currentUser = data.user;
-      currentUsername = nick;
-      guestNick = '';
-      showLobby();
+      currentUser = data.user; currentUsername = nick; guestNick = ''; currentPoints = 0; currentBowl = 0; showLobby();
     } else {
-      const { data, error } = await supabaseClient.functions.invoke('smooth-service', {
-        body: { nick, password }
-      });
+      const { data, error } = await supabaseClient.functions.invoke('smooth-service', { body: { nick, password } });
       if (error) { authStatus.textContent = error.message; return; }
       if (data?.error) { authStatus.textContent = data.error; return; }
-
-      if (data?.session) {
-        const { error: sessionError } = await supabaseClient.auth.setSession(data.session);
-        if (sessionError) { authStatus.textContent = sessionError.message; return; }
-      }
-
+      if (data?.session) await supabaseClient.auth.setSession(data.session);
       const userObj = data?.session?.user || data?.user || null;
-      currentUser = userObj;
-      guestNick = '';
-
+      currentUser = userObj; guestNick = '';
       if (userObj?.id) {
-        const { data: profile } = await supabaseClient
-          .from('players')
-          .select('username, points, bowl')
-          .eq('id', userObj.id)
-          .maybeSingle();
-
+        const { data: profile } = await supabaseClient.from('players').select('username, points, bowl').eq('id', userObj.id).maybeSingle();
         currentUsername = profile?.username || nick;
-        if (profile) {
-          document.getElementById('pointsButton').textContent = '⭐ PUAN: ' + (profile.points ?? 0);
-          document.getElementById('bowlButton').textContent = '🏆 ÇANAK: ' + (profile.bowl ?? 0);
-        }
-      } else {
-        currentUsername = nick;
-      }
-
+        currentPoints = profile?.points ?? 0;
+        currentBowl = profile?.bowl ?? 0;
+      } else currentUsername = nick;
       showLobby();
     }
-  } finally {
-    submitBtn.disabled = false;
-  }
+  } finally { submitBtn.disabled = false; }
 });
 
 document.getElementById('logoutBtn').onclick = async () => {
   await supabaseClient.auth.signOut();
-  currentUser = null;
-  currentUsername = null;
-  guestNick = '';
-  document.getElementById('pointsButton').textContent = '⭐ PUAN: 0';
-  document.getElementById('bowlButton').textContent = '🏆 ÇANAK: 0';
+  currentUser = null; currentUsername = null; guestNick = ''; currentPoints = 0; currentBowl = 0;
   showLanding();
 };
 
-/* --- 106 TAŞLI KLASİK OKEY MOTORU --- */
+/* --- 106 TAŞLI OKEY MOTORU --- */
 const COLORS = ['red', 'black', 'blue', 'yellow'];
 let draggedTileId = null;
-
-let okeyState = {
-  tableName: '',
-  onLeaveCallback: null,
-  deck: [],
-  discardPile: [],
-  indicator: null,
-  okeySpec: null,
-  rack: [],
-  turn: 'player',
-  hasDrawn: false
-};
+let okeyState = { tableName: '', deck: [], discardPile: [], indicator: null, okeySpec: null, rack: [], turn: 'player', hasDrawn: false };
 
 function create106Deck() {
-  const tiles = [];
-  let id = 1;
-  for (let copy = 0; copy < 2; copy++) {
-    for (const color of COLORS) {
-      for (let num = 1; num <= 13; num++) {
-        tiles.push({ id: id++, color, num, isFake: false });
-      }
-    }
-  }
-  tiles.push({ id: id++, color: 'yellow', num: 0, isFake: true });
-  tiles.push({ id: id++, color: 'yellow', num: 0, isFake: true });
+  const tiles = []; let id = 1;
+  for (let copy = 0; copy < 2; copy++) for (const color of COLORS) for (let num = 1; num <= 13; num++) tiles.push({ id: id++, color, num, isFake: false });
+  tiles.push({ id: id++, color: 'yellow', num: 0, isFake: true }, { id: id++, color: 'yellow', num: 0, isFake: true });
   return tiles;
 }
-
-function shuffleTiles(arr) {
-  const copy = arr.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function isOkeyTile(tile) {
-  if (!tile || !okeyState.okeySpec) return false;
-  return !tile.isFake && tile.color === okeyState.okeySpec.color && tile.num === okeyState.okeySpec.num;
-}
+function shuffleTiles(arr) { const c = arr.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+function isOkeyTile(t) { return !!(t && okeyState.okeySpec && !t.isFake && t.color === okeyState.okeySpec.color && t.num === okeyState.okeySpec.num); }
 
 function renderTileElement(tile, options = {}) {
   const el = document.createElement('div');
   el.className = 'okey-tile c-' + (tile.color || 'black');
   if (isOkeyTile(tile)) el.classList.add('okey-mark');
-
   const numText = tile.isFake ? '★' : String(tile.num);
-  const bottomMark = tile.isFake
-    ? '<span class="star">✦</span>'
-    : (isOkeyTile(tile) ? '<span class="star">★</span>' : '<span class="dot"></span>');
-
+  const bottomMark = tile.isFake ? '<span class="star">✦</span>' : (isOkeyTile(tile) ? '<span class="star">★</span>' : '<span class="dot"></span>');
   el.innerHTML = `<span class="num">${numText}</span>${bottomMark}`;
-
   if (options.draggable) {
     el.draggable = true;
     el.addEventListener('dragstart', () => { draggedTileId = tile.id; el.classList.add('dragging'); });
     el.addEventListener('dragend', () => { draggedTileId = null; el.classList.remove('dragging'); });
     el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drag-over'); });
-    el.addEventListener('dragleave', () => { el.classList.remove('drag-over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
     el.addEventListener('drop', (e) => {
-      e.preventDefault();
-      el.classList.remove('drag-over');
+      e.preventDefault(); el.classList.remove('drag-over');
       if (draggedTileId === null || draggedTileId === tile.id) return;
-      const fromIdx = okeyState.rack.findIndex(t => t.id === draggedTileId);
-      const toIdx = okeyState.rack.findIndex(t => t.id === tile.id);
-      if (fromIdx === -1 || toIdx === -1) return;
-      const [moved] = okeyState.rack.splice(fromIdx, 1);
-      okeyState.rack.splice(toIdx, 0, moved);
-      renderOkeyBoard();
+      const f = okeyState.rack.findIndex(t => t.id === draggedTileId), r = okeyState.rack.findIndex(t => t.id === tile.id);
+      if (f === -1 || r === -1) return;
+      const [m] = okeyState.rack.splice(f, 1); okeyState.rack.splice(r, 0, m); renderOkeyBoard();
     });
     el.addEventListener('dblclick', () => discardTileById(tile.id));
   }
   return el;
 }
 
-function setOkeyLog(msg) {
-  document.getElementById('okeyLog').textContent = msg;
+function setOkeyLog(msg) { document.getElementById('okeyLog').textContent = msg; }
+function appendTableChat(sender, text) {
+  const log = document.getElementById('tableChatLog');
+  const row = document.createElement('div');
+  row.innerHTML = `<strong>${escapeHtml(sender)}:</strong> ${escapeHtml(text)}`;
+  log.appendChild(row); log.scrollTop = log.scrollHeight;
 }
 
 function deal106Hand() {
   const deck = shuffleTiles(create106Deck());
   const indicator = deck.pop();
   const nextNum = indicator.isFake ? 1 : (indicator.num === 13 ? 1 : indicator.num + 1);
-  const okeySpec = { color: indicator.color, num: nextNum };
-
-  const rack = deck.splice(0, 15);
-  deck.splice(0, 42);
-
-  okeyState.deck = deck;
-  okeyState.discardPile = [];
-  okeyState.indicator = indicator;
-  okeyState.okeySpec = okeySpec;
-  okeyState.rack = rack;
-  okeyState.turn = 'player';
-  okeyState.hasDrawn = true;
-
+  okeyState.deck = deck; okeyState.indicator = indicator; okeyState.okeySpec = { color: indicator.color, num: nextNum };
+  okeyState.rack = deck.splice(0, 15); deck.splice(0, 42);
+  okeyState.discardPile = []; okeyState.turn = 'player'; okeyState.hasDrawn = true;
   renderOkeyBoard();
   setOkeyLog('106 taş dağıtıldı. Sıra sende: 1 taşı sağdaki kareye sürükle veya çift tıkla.');
 }
 
 function renderOkeyBoard() {
-  document.getElementById('okeyTableTitle').textContent = '🎲 ' + okeyState.tableName;
+  const modeLabel = document.getElementById('tableModeSelect').value === 'canak' ? 'Çanak' : 'Klasik';
+  document.getElementById('okeyTableTitle').textContent = `🎲 ${okeyState.tableName} (${modeLabel})`;
   document.getElementById('deckCount').textContent = String(okeyState.deck.length);
-  document.getElementById('okeyTurnInfo').textContent =
-    okeyState.turn === 'player'
-      ? (okeyState.hasDrawn ? 'Sıra sende (Taş at)' : 'Sıra sende (Desteden taş çek)')
-      : 'Bot oynuyor...';
+  document.getElementById('okeyTurnInfo').textContent = okeyState.turn === 'player' ? (okeyState.hasDrawn ? 'Sıra sende (Taş at)' : 'Sıra sende (Desteden çek)') : 'Masa sırası bekleniyor...';
+  document.getElementById('deckDrawPile').classList.toggle('disabled', !(okeyState.turn === 'player' && !okeyState.hasDrawn && okeyState.deck.length > 0));
 
-  const canDraw = okeyState.turn === 'player' && !okeyState.hasDrawn && okeyState.deck.length > 0;
-  document.getElementById('deckDrawPile').classList.toggle('disabled', !canDraw);
-
-  const indBox = document.getElementById('indicatorTileBox');
-  indBox.innerHTML = '';
+  const indBox = document.getElementById('indicatorTileBox'); indBox.innerHTML = '';
   if (okeyState.indicator) indBox.appendChild(renderTileElement(okeyState.indicator));
-
-  const okeyBox = document.getElementById('okeyTileBox');
-  okeyBox.innerHTML = '';
-  if (okeyState.okeySpec) {
-    okeyBox.appendChild(renderTileElement({ color: okeyState.okeySpec.color, num: okeyState.okeySpec.num, isFake: false }));
-  }
-
-  const disBox = document.getElementById('discardTileBox');
-  disBox.innerHTML = '';
+  const okeyBox = document.getElementById('okeyTileBox'); okeyBox.innerHTML = '';
+  if (okeyState.okeySpec) okeyBox.appendChild(renderTileElement({ color: okeyState.okeySpec.color, num: okeyState.okeySpec.num, isFake: false }));
+  const disBox = document.getElementById('discardTileBox'); disBox.innerHTML = '';
   const topDiscard = okeyState.discardPile[okeyState.discardPile.length - 1];
-  if (topDiscard) disBox.appendChild(renderTileElement(topDiscard));
-  else disBox.innerHTML = '<span style="font-size:10px;opacity:.65;">Boş</span>';
+  disBox.appendChild(topDiscard ? renderTileElement(topDiscard) : Object.assign(document.createElement('span'), { textContent: 'Boş', style: 'font-size:10px;opacity:.65' }));
 
-  const topRow = document.getElementById('rackRowTop');
-  const botRow = document.getElementById('rackRowBottom');
-  topRow.innerHTML = '';
-  botRow.innerHTML = '';
-
-  const splitIndex = Math.ceil(okeyState.rack.length / 2);
-  okeyState.rack.forEach((tile, idx) => {
-    const el = renderTileElement(tile, { draggable: true });
-    if (idx < splitIndex) topRow.appendChild(el);
-    else botRow.appendChild(el);
-  });
-}
-
-function runBotTurn() {
-  if (okeyState.deck.length === 0) {
-    setOkeyLog('Deste bitti!');
-    okeyState.turn = 'player';
-    renderOkeyBoard();
-    return;
-  }
-  const botTile = okeyState.deck.pop();
-  okeyState.discardPile.push(botTile);
-  okeyState.turn = 'player';
-  okeyState.hasDrawn = false;
-  renderOkeyBoard();
-  setOkeyLog('Bot taş attı. Sıra sende: ortadaki desteye tıklayıp taş çek.');
+  const topRow = document.getElementById('rackRowTop'), botRow = document.getElementById('rackRowBottom');
+  topRow.innerHTML = ''; botRow.innerHTML = '';
+  const split = Math.ceil(okeyState.rack.length / 2);
+  okeyState.rack.forEach((tile, idx) => (idx < split ? topRow : botRow).appendChild(renderTileElement(tile, { draggable: true })));
 }
 
 function discardTileById(tileId) {
   if (okeyState.turn !== 'player' || !okeyState.hasDrawn) return;
   const idx = okeyState.rack.findIndex(t => t.id === tileId);
   if (idx === -1) return;
-
   const [thrown] = okeyState.rack.splice(idx, 1);
-  okeyState.discardPile.push(thrown);
-  okeyState.hasDrawn = false;
-  okeyState.turn = 'bot';
+  okeyState.discardPile.push(thrown); okeyState.hasDrawn = false; okeyState.turn = 'waiting';
   renderOkeyBoard();
-  setOkeyLog('Taşını attın. Bot oynuyor...');
-  setTimeout(runBotTurn, 650);
+  setOkeyLog('Taşını attın, masadakilere iletildi.');
+  if (activeTableChannel) {
+    activeTableChannel.send({
+      type: 'broadcast',
+      event: 'discard_tile',
+      payload: { sender: getActiveNick() || 'Misafir', tile: thrown }
+    });
+  }
 }
 
 document.getElementById('deckDrawPile').addEventListener('click', () => {
-  if (okeyState.turn !== 'player' || okeyState.hasDrawn || okeyState.deck.length === 0) return;
-  const tile = okeyState.deck.pop();
-  okeyState.rack.push(tile);
-  okeyState.hasDrawn = true;
-  renderOkeyBoard();
-  setOkeyLog('Desteden taş çektin. Şimdi 1 taş at.');
+  if (okeyState.turn !== 'player' || okeyState.hasDrawn || !okeyState.deck.length) return;
+  okeyState.rack.push(okeyState.deck.pop()); okeyState.hasDrawn = true;
+  renderOkeyBoard(); setOkeyLog('Desteden taş çektin. Şimdi 1 taş at.');
 });
 
 const discardDropZone = document.getElementById('discardDropZone');
 discardDropZone.addEventListener('dragover', (e) => { e.preventDefault(); discardDropZone.classList.add('drag-over'); });
-discardDropZone.addEventListener('dragleave', () => { discardDropZone.classList.remove('drag-over'); });
-discardDropZone.addEventListener('drop', (e) => {
-  e.preventDefault();
-  discardDropZone.classList.remove('drag-over');
-  if (draggedTileId !== null) discardTileById(draggedTileId);
-});
+discardDropZone.addEventListener('dragleave', () => discardDropZone.classList.remove('drag-over'));
+discardDropZone.addEventListener('drop', (e) => { e.preventDefault(); discardDropZone.classList.remove('drag-over'); if (draggedTileId !== null) discardTileById(draggedTileId); });
 
-document.getElementById('quickSeriDiz').addEventListener('click', () => {
-  okeyState.rack.sort((a, b) => COLORS.indexOf(a.color) - COLORS.indexOf(b.color) || a.num - b.num);
-  renderOkeyBoard();
-});
-
+document.getElementById('quickSeriDiz').addEventListener('click', () => { okeyState.rack.sort((a, b) => COLORS.indexOf(a.color) - COLORS.indexOf(b.color) || a.num - b.num); renderOkeyBoard(); });
 document.getElementById('quickCifteDiz').addEventListener('click', () => {
   const counts = {};
-  okeyState.rack.forEach(t => {
-    const key = t.isFake ? 'FAKE' : `${t.color}-${t.num}`;
-    counts[key] = (counts[key] || 0) + 1;
-  });
+  okeyState.rack.forEach(t => { const k = t.isFake ? 'FAKE' : `${t.color}-${t.num}`; counts[k] = (counts[k] || 0) + 1; });
   okeyState.rack.sort((a, b) => {
-    const ka = a.isFake ? 'FAKE' : `${a.color}-${a.num}`;
-    const kb = b.isFake ? 'FAKE' : `${b.color}-${b.num}`;
+    const ka = a.isFake ? 'FAKE' : `${a.color}-${a.num}`, kb = b.isFake ? 'FAKE' : `${b.color}-${b.num}`;
     return (counts[kb] - counts[ka]) || (a.num - b.num) || (COLORS.indexOf(a.color) - COLORS.indexOf(b.color));
   });
   renderOkeyBoard();
 });
 
-function openOkeyTableModal(tableName, onLeaveCallback) {
+document.getElementById('okeyMarkToggle').addEventListener('change', (e) => {
+  document.getElementById('okeyBoard').classList.toggle('hide-okey-marks', !e.target.checked);
+});
+document.getElementById('tableModeSelect').addEventListener('change', renderOkeyBoard);
+
+function sendTableChat() {
+  const inp = document.getElementById('tableChatInput'), txt = inp.value.trim();
+  if (!txt) return;
+  const sender = getActiveNick() || 'Misafir';
+  appendTableChat(sender, txt);
+  if (activeTableChannel) {
+    activeTableChannel.send({ type: 'broadcast', event: 'table_chat', payload: { sender, text: txt } });
+  }
+  inp.value = '';
+}
+document.getElementById('tableChatSend').addEventListener('click', sendTableChat);
+document.getElementById('tableChatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendTableChat(); });
+
+function openOkeyTableModal(tableName) {
   okeyState.tableName = tableName;
-  okeyState.onLeaveCallback = onLeaveCallback;
+  document.getElementById('tableChatLog').innerHTML = '<div><em>Masaya hoş geldin.</em></div>';
   deal106Hand();
   document.getElementById('okeyGameModal').style.display = 'flex';
 }
-
 document.getElementById('okeyLeaveBtn').addEventListener('click', () => {
   document.getElementById('okeyGameModal').style.display = 'none';
-  if (typeof okeyState.onLeaveCallback === 'function') okeyState.onLeaveCallback();
+  leaveTableChannel();
 });
 
-/* --- MASALAR & SOHBET --- */
-function normalizeEmptySeats(root = document) {
-  root.querySelectorAll('.seat').forEach(seat => {
-    if (seat.textContent.includes('Boş Koltuk') || seat.classList.contains('empty')) {
-      seat.classList.add('empty');
-      seat.textContent = 'OTUR';
-    }
-  });
-}
-
+/* --- MASALAR & LOBİ SOHBETİ --- */
 function bindTableEvents(table) {
-  if (table.dataset.bound === '1') return;
-  table.dataset.bound = '1';
-
-  normalizeEmptySeats(table);
+  if (table.dataset.bound === '1') return; table.dataset.bound = '1';
+  const tableKey = table.dataset.tableKey;
   const tableName = table.querySelector('h3')?.textContent?.trim() || 'MASA';
   const seats = table.querySelectorAll('.seat');
-  const status = table.querySelector('.table-status');
   const button = table.querySelector('.sit-button');
-  let mySeat = null;
 
-  function update() {
-    const occupied = [...seats].filter(s => !s.classList.contains('empty')).length;
-    if (status) status.textContent = '🟢 ' + occupied + ' / 4 Oyuncu';
-    if (button) {
-      button.disabled = !mySeat && occupied === 4;
-      button.textContent = mySeat ? 'MASADAN AYRIL' : occupied === 4 ? 'MASA DOLU' : 'MASAYA OTUR';
-    }
-  }
-
-  function leaveMySeatToBot() {
-    if (!mySeat) return;
-    mySeat.classList.remove('empty');
-    mySeat.classList.add('bot');
-    mySeat.textContent = '🤖 BOT';
-    mySeat = null;
-    update();
-  }
-
-  seats.forEach(seat => {
+  seats.forEach((seat, idx) => {
     seat.addEventListener('click', () => {
-      const nick = getActiveNick();
-      if (!seat.classList.contains('empty') || !nick || mySeat) return;
-      seat.classList.remove('empty', 'bot');
-      seat.textContent = '👤 ' + nick;
-      mySeat = seat;
-      update();
-      openOkeyTableModal(tableName, leaveMySeatToBot);
+      if (!getActiveNick()) return;
+      if (activeTableKey === tableKey && mySeatIndex !== null) return;
+      const seatMap = tableSeatMaps[tableKey] || {};
+      if (seatMap[idx]) return;
+      joinTableRealtime(tableKey, tableName, idx);
     });
   });
 
   if (button) {
     button.addEventListener('click', () => {
-      const nick = getActiveNick();
-      if (mySeat) {
-        leaveMySeatToBot();
-      } else {
-        if (!nick) return;
-        const empty = [...seats].find(s => s.classList.contains('empty'));
-        if (!empty) return;
-        empty.classList.remove('empty', 'bot');
-        empty.textContent = '👤 ' + nick;
-        mySeat = empty;
-        update();
-        openOkeyTableModal(tableName, leaveMySeatToBot);
+      if (!getActiveNick()) return;
+      if (activeTableKey === tableKey && mySeatIndex !== null) {
+        document.getElementById('okeyLeaveBtn').click();
+        return;
       }
+      const seatMap = tableSeatMaps[tableKey] || {};
+      const freeIdx = [0, 1, 2, 3].find(i => !seatMap[i]);
+      if (freeIdx === undefined) return;
+      joinTableRealtime(tableKey, tableName, freeIdx);
     });
   }
 
-  update();
+  renderTableSeatsUI(tableKey);
 }
 
 function createOnlineTableElement(item) {
   const table = document.createElement('div');
   table.className = 'game-table';
   table.dataset.onlineTableId = item.id;
-  table.innerHTML = `
-    <h3>${item.table_name}</h3>
-    <div class="seats">
-      <div class="seat empty">OTUR</div>
-      <div class="seat empty">OTUR</div>
-      <div class="seat empty">OTUR</div>
-      <div class="seat empty">OTUR</div>
-    </div>
-    <div class="table-status">🟢 0 / 4 Oyuncu</div>
-    <button class="sit-button">MASAYA OTUR</button>
-  `;
-  bindTableEvents(table);
-  return table;
+  table.dataset.tableKey = 'db-' + item.id;
+  table.innerHTML = `<h3>${escapeHtml(item.table_name)}</h3><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status">🟢 0 / 4 Oyuncu</div><button class="sit-button">MASAYA OTUR</button>`;
+  bindTableEvents(table); return table;
 }
 
 async function loadOnlineTables() {
-  const { data, error } = await supabaseClient
-    .from('game_tables')
-    .select('*')
-    .order('id', { ascending: true });
+  const { data, error } = await supabaseClient.from('game_tables').select('*').order('id', { ascending: true });
   if (error) return;
   const grid = document.querySelector('.table-grid');
   grid.querySelectorAll('[data-online-table-id]').forEach(t => t.remove());
@@ -911,43 +921,25 @@ async function loadOnlineTables() {
 document.querySelectorAll('.game-table').forEach(bindTableEvents);
 
 document.getElementById('newTableBtnTop').addEventListener('click', async () => {
-  if (!currentUser) {
-    alert('Masa açmak için üye girişi yapmalısın.');
-    return;
-  }
+  if (!currentUser) { alert('Masa açmak için üye girişi yapmalısın.'); return; }
   const grid = document.querySelector('.table-grid');
   const number = grid.querySelectorAll('.game-table').length + 1;
-  const { data: savedTable, error } = await supabaseClient
-    .from('game_tables')
-    .insert({ table_name: 'Masa ' + number, created_by: currentUser.id })
-    .select()
-    .single();
+  const { data: savedTable, error } = await supabaseClient.from('game_tables').insert({ table_name: 'Masa ' + number, created_by: currentUser.id }).select().single();
   if (error) { alert('Masa kaydedilemedi: ' + error.message); return; }
   grid.appendChild(createOnlineTableElement(savedTable));
 });
 
-function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
+function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function appendChatMessage(sender, text, id = null) {
-  if (id !== null && id !== undefined) {
-    if (renderedMessageIds.has(id)) return;
-    renderedMessageIds.add(id);
-  }
+  if (id !== null && id !== undefined) { if (renderedMessageIds.has(id)) return; renderedMessageIds.add(id); }
   const box = document.getElementById('chatMessages');
   const line = document.createElement('div');
   line.innerHTML = `<strong>[${escapeHtml(sender)}]:</strong> ${escapeHtml(text)}`;
-  box.appendChild(line);
-  box.scrollTop = box.scrollHeight;
+  box.appendChild(line); box.scrollTop = box.scrollHeight;
 }
 
 async function loadLobbyMessages() {
-  const { data, error } = await supabaseClient
-    .from('lobby_messages')
-    .select('id, sender, message, created_at')
-    .order('id', { ascending: true })
-    .limit(50);
+  const { data, error } = await supabaseClient.from('lobby_messages').select('id, sender, message, created_at').order('id', { ascending: true }).limit(50);
   if (error) return;
   const box = document.getElementById('chatMessages');
   box.innerHTML = "<div>İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>";
@@ -955,41 +947,26 @@ async function loadLobbyMessages() {
 }
 
 async function sendChatMessage() {
-  const input = document.getElementById('chatInput');
-  const sendBtn = document.getElementById('chatSendBtn');
-  const text = input.value.trim();
+  const input = document.getElementById('chatInput'), sendBtn = document.getElementById('chatSendBtn'), text = input.value.trim();
   if (!text) return;
-  const sender = getActiveNick() || 'Misafir';
   sendBtn.disabled = true;
   try {
-    const { error } = await supabaseClient.from('lobby_messages').insert({ sender, message: text });
+    const { error } = await supabaseClient.from('lobby_messages').insert({ sender: getActiveNick() || 'Misafir', message: text });
     if (error) { alert('Mesaj gönderilemedi: ' + error.message); return; }
     input.value = '';
-  } finally {
-    sendBtn.disabled = false;
-  }
+  } finally { sendBtn.disabled = false; }
 }
 
 function subscribeLobbyChat() {
-  supabaseClient
-    .channel('lobby-chat-room')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'lobby_messages' }, payload => {
-      const row = payload.new;
-      if (row) appendChatMessage(row.sender, row.message, row.id);
-    })
-    .subscribe();
+  supabaseClient.channel('lobby-chat-room').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'lobby_messages' }, payload => {
+    const row = payload.new; if (row) appendChatMessage(row.sender, row.message, row.id);
+  }).subscribe();
 }
 
 document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
-document.getElementById('chatInput').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') sendChatMessage();
-});
+document.getElementById('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChatMessage(); });
 
-loadTopPlayers();
-normalizeEmptySeats();
-loadLobbyMessages();
-subscribeLobbyChat();
-loadOnlineTables();
+loadTopPlayers(); loadLobbyMessages(); subscribeLobbyChat(); loadOnlineTables();
 </script>
 </body>
 </html>
