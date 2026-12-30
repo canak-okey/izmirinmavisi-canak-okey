@@ -370,7 +370,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
         <ul class="guide-list">
           <li><strong>MASA AÇ</strong> ile puan, bot, sohbet ve izleyiciyi ayarla.</li>
           <li>Taş atmak için önündeki kutuya bırak veya taşa çift tıkla.</li>
-          <li>Bot Açık masalarda taş attığında diğer sandalyeler otomatik oynar.</li>
+          <li>Bot Açık masalarda taş attığında diğer sandalyeler otomatik oynar; <strong>BİTİR</strong> ile eli kapatabilirsin.</li>
         </ul>
       </div>
     </div>
@@ -545,6 +545,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
     </div>
 
     <div class="rack-header-row">
+      <button id="okeyFinishBtn" style="background:#198754;border-color:#7cf5a8;margin:0;padding:5px 12px;font-size:11.5px;">BİTİR / EL AÇ</button>
       <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;padding:5px 12px;font-size:11.5px;">MASADAN KALK</button>
     </div>
 
@@ -602,9 +603,17 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null, currentUsername = null, currentPoints = 0, currentBowl = 0;
 let guestNick = '', authMode = 'login';
 let lobbyPresenceChannel = null, activeTableChannel = null, activeTableKey = null, mySeatIndex = null;
-const tableSeatMaps = {}, tableConfigs = {}, watchedTableChannels = {}, renderedMessageIds = new Set();
+const tableSeatMaps = {}, watchedTableChannels = {}, renderedMessageIds = new Set();
 
 const DEFAULT_CFG = { points: 200000, bot: true, chat: true, spectator: true };
+const tableConfigs = {
+  'masa-1': { points: 10000, bot: true, chat: true, spectator: true },
+  'masa-2': { points: 50000, bot: true, chat: true, spectator: true },
+  'masa-3': { points: 200000, bot: true, chat: true, spectator: true },
+  'masa-4': { points: 500000, bot: true, chat: true, spectator: true },
+  'masa-5': { points: 1000000, bot: true, chat: true, spectator: true },
+  'masa-6': { points: 5000000, bot: true, chat: true, spectator: true }
+};
 const draftTableCfg = { points: 200000, bot: true, chat: true, spectator: true };
 let botTurnTimer = null;
 
@@ -799,6 +808,9 @@ async function joinTableRealtime(tableKey, tableName, seatIndex) {
   await leaveTableChannel();
   activeTableKey = tableKey; mySeatIndex = seatIndex;
 
+  tableSeatMaps[tableKey] = tableSeatMaps[tableKey] || {};
+  tableSeatMaps[tableKey][seatIndex] = { nick, points: currentPoints, bowl: currentBowl };
+
   activeTableChannel = supabaseClient.channel('table-' + tableKey, { config: { presence: { key: nick + '-s' + seatIndex } } });
   activeTableChannel
     .on('presence', { event: 'sync' }, () => syncTableSeatsFromPresence(tableKey, activeTableChannel.presenceState()))
@@ -844,7 +856,7 @@ async function leaveTableChannel() {
   }
 }
 
-/* --- BOT SIRA AKIŞI (1. ADIM) --- */
+/* --- BOT SIRA AKIŞI --- */
 function scheduleBotTurns(startSeat = 0) {
   clearBotTurns();
   if (!activeTableKey) return;
@@ -861,7 +873,6 @@ function scheduleBotTurns(startSeat = 0) {
     const idx = (startSeat + offset) % 4;
     if (botSeats.includes(idx)) queue.push(idx);
   }
-  if (!queue.length) return;
 
   let step = 0;
   function runNextBot() {
@@ -874,7 +885,7 @@ function scheduleBotTurns(startSeat = 0) {
     }
     const botIdx = queue[step++];
     if (!okeyState.deck.length) {
-      setOkeyLog('Deste bitti! El sonu — yeni el için masadan kalkıp tekrar oturabilirsin.');
+      setOkeyLog('Deste bitti! El sonu — BİTİR / EL AÇ ile eli kapatabilirsin.');
       return;
     }
     const drawn = okeyState.deck.pop();
@@ -882,10 +893,10 @@ function scheduleBotTurns(startSeat = 0) {
     okeyState.seatDiscards[botIdx] = thrown;
     renderOkeyBoard();
     setOkeyLog(`Bot ${botIdx + 1} taş çekti ve attı.`);
-    botTurnTimer = setTimeout(runNextBot, 650);
+    botTurnTimer = setTimeout(runNextBot, 600);
   }
 
-  botTurnTimer = setTimeout(runNextBot, 550);
+  botTurnTimer = setTimeout(runNextBot, 450);
 }
 
 /* --- MASA AÇMA AYAR PENCERESİ MANTIĞI --- */
@@ -1139,6 +1150,22 @@ function discardTileById(tileId) {
   if (activeTableChannel) activeTableChannel.send({ type: 'broadcast', event: 'discard_tile', payload: { sender, seatIndex: sIdx, tile: thrown } });
   scheduleBotTurns((sIdx + 1) % 4);
 }
+
+document.getElementById('okeyFinishBtn').addEventListener('click', async () => {
+  clearBotTurns();
+  const cfg = activeTableKey ? getTableCfg(activeTableKey) : DEFAULT_CFG;
+  const earned = Number(cfg.points || 10000);
+  currentPoints += earned;
+  currentBowl += 1;
+  updateStatsUI();
+  setOkeyLog(`Tebrikler! Eli kapattın: +${earned.toLocaleString('tr-TR')} puan ve +1 çanak. Yeni el dağıtılıyor...`);
+  if (currentUser?.id) {
+    try {
+      await supabaseClient.from('players').update({ points: currentPoints, bowl: currentBowl }).eq('id', currentUser.id);
+    } catch (_) {}
+  }
+  setTimeout(() => { deal106Hand(); setOkeyLog('Yeni el başladı! Desteyi çek.'); }, 1400);
+});
 
 document.querySelectorAll('.mini-discard').forEach(slot => {
   slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
