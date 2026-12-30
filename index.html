@@ -167,7 +167,6 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 .live-seats-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .live-seat-chip{background:rgba(6,27,48,.85);border:1px solid #3ea8d4;border-radius:6px;padding:4px 9px;font-size:12px;color:#e6fbff}
 
-/* Üst orta deste/okey + sağ üstte Masa Ayarları & Atılan Taş */
 .okey-header-grid{
   display:grid;
   grid-template-columns:minmax(0,1fr) 260px;
@@ -229,7 +228,6 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 .rack-quick-links{display:flex;align-items:center;gap:12px;margin-bottom:4px;padding-left:6px;font-size:12px}
 .rack-quick-links span{color:#ffe68a;cursor:pointer;text-decoration:underline;font-weight:bold}
 
-/* Gerçek Tahta Istaka + Ayrılabilir Yuvalar */
 .okey-rack{
   background:
     repeating-linear-gradient(90deg,rgba(255,220,165,.06) 0,rgba(255,220,165,.06) 14px,rgba(0,0,0,.08) 14px,rgba(0,0,0,.08) 28px),
@@ -262,7 +260,6 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
 .okey-log{margin-top:9px;background:rgba(0,0,0,.35);border-radius:8px;padding:7px 12px;font-size:12px;color:#ffe68a;text-align:center}
 
-/* Alt satır: Beyaz Masa Sohbeti + 4 Nick Sığan Aşağı Büyütülmüş Oyuncular Kutusu */
 .table-extras{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;margin-top:10px;align-items:stretch}
 .table-chat-panel{background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:10px;display:flex;flex-direction:column}
 .table-chat-panel h4{margin:0 0 6px;font-size:13px;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:5px}
@@ -746,7 +743,7 @@ function renderTableOnlineBox(tableKey) {
     const occ = seatMap[i];
     rows.push(
       occ
-        ? `<div class="table-online-item">👤 ${escapeHtml(occ.nick)}</div>`
+        ? `<div class="table-online-item">🪑 ${escapeHtml(occ.nick)}</div>`
         : `<div class="table-online-item" style="opacity:.55;">— Boş Koltuk ${i + 1}</div>`
     );
   }
@@ -765,7 +762,7 @@ function renderTableSeatsUI(tableKey) {
     if (occupant) {
       occupied++;
       seat.classList.remove('empty');
-      seat.innerHTML = `👤 ${escapeHtml(occupant.nick)}<span class="seat-pts">${Number(occupant.points || 0)}p</span>`;
+      seat.innerHTML = `🪑 ${escapeHtml(occupant.nick)}<span class="seat-pts">${Number(occupant.points || 0)}p</span>`;
     } else {
       seat.classList.add('empty');
       seat.textContent = 'OTUR';
@@ -788,7 +785,8 @@ function renderTableSeatsUI(tableKey) {
       const occ = seatMap[i];
       const chip = document.createElement('div');
       chip.className = 'live-seat-chip';
-      chip.textContent = occ ? `Koltuk ${i + 1}: ${occ.nick}` : `Koltuk ${i + 1}: Boş`;
+      chip.style.borderColor = occ ? '#5ce1ff' : '#3ea8d4';
+      chip.textContent = occ ? `🪑 Koltuk ${i + 1}: ${occ.nick}` : `🪑 Koltuk ${i + 1}: Boş`;
       bar.appendChild(chip);
     }
     renderTableOnlineBox(tableKey);
@@ -823,10 +821,16 @@ function watchAllTablePresences() {
 }
 
 function joinTableRealtime(tableKey, tableName, seatIndex) {
+  const existing = (tableSeatMaps[tableKey] || {})[seatIndex];
+  const nick = getActiveNick() || 'Misafir';
+  if (existing && existing.nick !== nick) {
+    setOkeyLog(`${existing.nick} bu sandalyede oturuyor, başka sandalye seç.`);
+    return;
+  }
+
   leaveTableChannel();
   activeTableKey = tableKey;
   mySeatIndex = seatIndex;
-  const nick = getActiveNick() || 'Misafir';
 
   activeTableChannel = supabaseClient.channel('table-' + tableKey, {
     config: { presence: { key: nick + '-s' + seatIndex } }
@@ -835,11 +839,14 @@ function joinTableRealtime(tableKey, tableName, seatIndex) {
   activeTableChannel
     .on('presence', { event: 'sync' }, () => syncTableSeatsFromPresence(tableKey, activeTableChannel.presenceState()))
     .on('broadcast', { event: 'discard_tile' }, ({ payload }) => {
-      if (!payload || payload.sender === nick) return;
+      if (!payload || !payload.tile) return;
       okeyState.discardPile.push(payload.tile);
-      okeyState.turn = 'player'; okeyState.hasDrawn = false;
+      if (payload.sender !== nick) {
+        okeyState.turn = 'player';
+        okeyState.hasDrawn = false;
+        setOkeyLog(`${payload.sender} taş attı! Desteyi tutup ıstakaya çek.`);
+      }
       renderOkeyBoard();
-      setOkeyLog(`${payload.sender} taş attı! Desteyi tutup ıstakaya çek.`);
     })
     .on('broadcast', { event: 'table_chat' }, ({ payload }) => {
       if (!payload || payload.sender === nick) return;
@@ -1212,7 +1219,6 @@ document.getElementById('okeyMarkToggle').addEventListener('change', (e) => {
 });
 document.getElementById('tableModeSelect').addEventListener('change', renderOkeyBoard);
 
-/* --- MASA SOHBET LOBİSİ: GÖNDER, EMOJİLER, ISMARLAMA, TEMİZLE --- */
 const tableChatInputEl = document.getElementById('tableChatInput');
 const tableEmojiPicker = document.getElementById('tableEmojiPicker');
 const tableIsmarlamaMenu = document.getElementById('tableIsmarlamaMenu');
@@ -1272,7 +1278,6 @@ document.getElementById('okeyLeaveBtn').addEventListener('click', () => {
   leaveTableChannel();
 });
 
-/* --- MASALAR & MASA AÇ --- */
 function bindTableEvents(table) {
   if (table.dataset.bound === '1') return; table.dataset.bound = '1';
   const tableKey = table.dataset.tableKey;
@@ -1356,7 +1361,6 @@ function subscribeLobbyChat() {
   }).subscribe();
 }
 
-/* --- SALON EMOJİLER, ISMARLAMA MENÜSÜ VE TEMİZLE --- */
 const emojiPicker = document.getElementById('emojiPicker');
 const ismarlamaMenu = document.getElementById('ismarlamaMenu');
 const chatInputEl = document.getElementById('chatInput');
