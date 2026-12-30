@@ -167,10 +167,10 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 .live-seats-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .live-seat-chip{background:rgba(6,27,48,.85);border:1px solid #3ea8d4;border-radius:6px;padding:4px 9px;font-size:12px;color:#e6fbff}
 
-/* Üst orta deste/okey + sağ üstte Masa Ayarları & MASADAN KALK */
+/* Üst orta deste/okey + sağ üstte Masa Ayarları & Atılan Taş */
 .okey-header-grid{
   display:grid;
-  grid-template-columns:minmax(0,1fr) 250px;
+  grid-template-columns:minmax(0,1fr) 260px;
   gap:12px;
   align-items:start;
   margin:12px 0;
@@ -187,12 +187,19 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 .deck-stack.drag-over{outline:2px dashed #ffd43b}
 .deck-stack.disabled{opacity:.55;cursor:not-allowed}
 
-.top-right-controls{display:flex;flex-direction:column;gap:7px}
+.top-right-controls{display:flex;flex-direction:column;gap:8px}
 .table-settings-panel{background:rgba(5,22,40,.92);border:1px solid #2b7ea6;border-radius:10px;padding:9px 10px}
 .table-settings-panel h4{margin:0 0 6px;font-size:12px;color:#73e6ff;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:4px}
 .setting-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:5px}
 .setting-row:last-child{margin-bottom:0}
 .setting-row select,.setting-row input[type="checkbox"]{accent-color:#36d9ff}
+
+.discard-corner{
+  width:100%;height:96px;background:rgba(5,27,48,.9);
+  border:2px dashed #48cae4;border-radius:10px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;color:#b8ecff;padding:4px;
+}
+.discard-corner.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.15)}
 
 .okey-tile{
   display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
@@ -217,8 +224,8 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 .okey-tile .star{font-size:10px;line-height:1;margin-top:3px;color:#d97706}
 .c-red{color:#c92a2a}.c-black{color:#14171c}.c-blue{color:#1864ab}.c-yellow{color:#c48400}
 
-.rack-area{display:flex;align-items:flex-end;gap:12px;margin-top:6px}
-.rack-wrap{flex:1;min-width:0}
+.rack-area{margin-top:6px}
+.rack-wrap{width:100%}
 .rack-quick-links{display:flex;align-items:center;gap:12px;margin-bottom:4px;padding-left:6px;font-size:12px}
 .rack-quick-links span{color:#ffe68a;cursor:pointer;text-decoration:underline;font-weight:bold}
 
@@ -249,16 +256,10 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   display:inline-flex;align-items:center;justify-content:center;
 }
 .rack-slot.rack-gap{
-  width:18px;border:0;background:transparent;pointer-events:none;
+  width:22px;border:0;background:transparent;pointer-events:none;
 }
 .rack-slot.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.22)}
 
-.discard-corner{
-  width:92px;height:96px;flex-shrink:0;background:rgba(5,27,48,.85);
-  border:2px dashed #48cae4;border-radius:10px;
-  display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;color:#b8ecff;padding:4px;
-}
-.discard-corner.drag-over{border-color:#ffd43b;background:rgba(255,212,59,.15)}
 .okey-log{margin-top:9px;background:rgba(0,0,0,.35);border-radius:8px;padding:7px 12px;font-size:12px;color:#ffe68a;text-align:center}
 
 /* Alt satır: Beyaz Masa Sohbeti + Küçük Masadaki Nickler Kutusu */
@@ -288,8 +289,6 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   .info-grid,.layout,.table-grid,.okey-header-grid,.table-extras{grid-template-columns:1fr}
   .online-panel{grid-column:auto;grid-row:auto;height:auto}
   .lobby-tables-panel,.chat{grid-column:auto;grid-row:auto}
-  .rack-area{flex-direction:column;align-items:center}
-  .rack-wrap{width:100%}
 }
 </style>
 
@@ -356,8 +355,8 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
         <ul class="guide-list">
           <li>Sıran geldiğinde ortadaki <strong>desteyi tutup ıstakaya çek</strong> veya tıkla.</li>
           <li><strong>Seri Diz</strong> ardışık 3'lü/4'lü/5'li serileri ayırıp aralarına boşluk bırakır.</li>
-          <li>Taş atmak için taşı sağdaki <strong>Atılan Taş</strong> karesine sürükle veya çift tıkla.</li>
-          <li>El sonunda Okey ile biten oyuncu çanakta biriken puanı kırar!</li>
+          <li><strong>Çifte Diz</strong> çift taşları 2'şerli gruplar halinde ayırır.</li>
+          <li>Taş atmak için taşı sağ üstteki <strong>Atılan Taş</strong> kutusuna sürükle veya çift tıkla.</li>
         </ul>
       </div>
     </div>
@@ -512,6 +511,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   <div class="okey-board" id="okeyBoard">
     <div class="okey-top" id="okeyTopBar">
       <div><strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">Sıra sende</span></div>
+      <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;">MASADAN KALK</button>
     </div>
 
     <div class="live-seats-bar" id="liveTableSeatsBar"></div>
@@ -551,7 +551,11 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
             </select>
           </div>
         </div>
-        <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;width:100%;">MASADAN KALK</button>
+
+        <div class="discard-corner" id="discardDropZone">
+          <div style="font-size:10px;margin-bottom:4px;">Atılan Taş</div>
+          <div id="discardTileBox"><span style="font-size:10px;opacity:.65;">Boş</span></div>
+        </div>
       </div>
     </div>
 
@@ -566,13 +570,9 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
           <div class="rack-row" id="rackRowBottom"></div>
         </div>
       </div>
-      <div class="discard-corner" id="discardDropZone">
-        <div style="font-size:10px;margin-bottom:4px;">Atılan Taş</div>
-        <div id="discardTileBox"><span style="font-size:10px;opacity:.65;">Boş</span></div>
-      </div>
     </div>
 
-    <div class="okey-log" id="okeyLog">Desteyi tutup ıstakaya çekerek taş al. Seri Diz 3'lü/4'lü/5'li serileri ayırır.</div>
+    <div class="okey-log" id="okeyLog">Desteyi tutup ıstakaya çekerek taş al. Seri Diz ve Çifte Diz grupları boşluklu ayırır.</div>
 
     <div class="table-extras">
       <div class="table-chat-panel">
@@ -887,9 +887,9 @@ document.getElementById('logoutBtn').onclick = async () => {
   showLanding();
 };
 
-/* --- 106 TAŞLI OKEY MOTORU (SERİ AYIRMA + BOŞLUKLU TAHTA ISTAKA) --- */
+/* --- 106 TAŞLI OKEY MOTORU (SERİ & ÇİFTE AYIRMA + BOŞLUKLU TAHTA ISTAKA) --- */
 const COLORS = ['red', 'black', 'blue', 'yellow'];
-const RACK_SLOT_COUNT = 28;
+const RACK_SLOT_COUNT = 32;
 let draggedTileId = null;
 let draggingFromDeck = false;
 let okeyState = {
@@ -967,7 +967,7 @@ function deal106Hand() {
   okeyState.turn = 'player';
   okeyState.hasDrawn = false;
   renderOkeyBoard();
-  setOkeyLog('106 taş dağıtıldı. Desteyi tutup ıstakaya çek; Seri Diz ile 3\'lü/4\'lü/5\'li serileri ayır.');
+  setOkeyLog('106 taş dağıtıldı. Desteyi tutup ıstakaya çek; Seri Diz ve Çifte Diz grupları ayırır.');
 }
 
 function drawFromDeckToRack(targetSlotIdx = null) {
@@ -992,6 +992,28 @@ function moveTileToSlot(tileId, targetSlotIdx) {
   const occupant = okeyState.slots[targetSlotIdx];
   okeyState.slots[targetSlotIdx] = moving;
   okeyState.slots[fromIdx] = occupant || null;
+  renderOkeyBoard();
+}
+
+function applyGroupsToRack(groups) {
+  okeyState.slots = Array(RACK_SLOT_COUNT).fill(null);
+  okeyState.gaps = new Set();
+  let cursor = 0;
+  const half = Math.floor(RACK_SLOT_COUNT / 2);
+
+  groups.forEach((grp, gIdx) => {
+    if (!grp.length) return;
+    if (cursor < half && cursor + grp.length > half) cursor = half;
+    grp.forEach((tile) => {
+      if (cursor < RACK_SLOT_COUNT) {
+        okeyState.slots[cursor] = tile;
+        cursor++;
+      }
+    });
+    if (gIdx < groups.length - 1 && cursor > 0 && cursor < RACK_SLOT_COUNT && cursor !== half) {
+      okeyState.gaps.add(cursor - 1);
+    }
+  });
   renderOkeyBoard();
 }
 
@@ -1084,7 +1106,7 @@ discardDropZone.addEventListener('dragover', (e) => { e.preventDefault(); discar
 discardDropZone.addEventListener('dragleave', () => discardDropZone.classList.remove('drag-over'));
 discardDropZone.addEventListener('drop', (e) => { e.preventDefault(); discardDropZone.classList.remove('drag-over'); if (draggedTileId !== null) discardTileById(draggedTileId); });
 
-/* Seri Diz: Ardışık (1-2-3-4-5 vb.) serileri ayırıp aralarına boşluk koyar */
+/* Seri Diz: Ardışık (3+) serileri ayrı bloklara bölüp aralarına boşluk koyar */
 document.getElementById('quickSeriDiz').addEventListener('click', () => {
   const tiles = getRackTiles();
   const used = new Set();
@@ -1127,40 +1149,35 @@ document.getElementById('quickSeriDiz').addEventListener('click', () => {
   const groups = [...runs];
   if (leftovers.length) groups.push(leftovers);
 
-  okeyState.slots = Array(RACK_SLOT_COUNT).fill(null);
-  okeyState.gaps = new Set();
-
-  let cursor = 0;
-  const half = Math.floor(RACK_SLOT_COUNT / 2);
-  groups.forEach((grp, gIdx) => {
-    if (cursor < half && cursor + grp.length > half) cursor = half;
-    grp.forEach((tile) => {
-      if (cursor < RACK_SLOT_COUNT) {
-        okeyState.slots[cursor] = tile;
-        cursor++;
-      }
-    });
-    if (gIdx < groups.length - 1 && cursor > 0 && cursor < RACK_SLOT_COUNT) {
-      okeyState.gaps.add(cursor - 1);
-    }
-  });
-
-  renderOkeyBoard();
-  setOkeyLog(runs.length ? `${runs.length} adet seri (3'lü/4'lü/5'li) ayrıldı ve boşluklandı.` : 'Ardışık 3\'lü seri bulunamadı; taşlar renge göre dizildi.');
+  applyGroupsToRack(groups);
+  setOkeyLog(runs.length ? `${runs.length} seri ayrı bloklara bölündü.` : 'Ardışık 3\'lü seri bulunamadı; taşlar ayrı grupta toplandı.');
 });
 
+/* Çifte Diz: Çiftleri 2'şerli ayırır ve her çiftin arasına boşluk koyar */
 document.getElementById('quickCifteDiz').addEventListener('click', () => {
-  const counts = {};
-  const all = getRackTiles();
-  all.forEach(t => { const k = t.isFake ? 'FAKE' : `${t.color}-${t.num}`; counts[k] = (counts[k] || 0) + 1; });
-  const tiles = all.sort((a, b) => {
-    const ka = a.isFake ? 'FAKE' : `${a.color}-${a.num}`, kb = b.isFake ? 'FAKE' : `${b.color}-${b.num}`;
-    return (counts[kb] - counts[ka]) || (a.num - b.num) || (COLORS.indexOf(a.color) - COLORS.indexOf(b.color));
+  const tiles = getRackTiles();
+  const buckets = new Map();
+  tiles.forEach(t => {
+    const key = isOkeyTile(t) ? 'OKEY' : (t.isFake ? 'FAKE' : `${t.color}-${t.num}`);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(t);
   });
-  okeyState.slots = Array(RACK_SLOT_COUNT).fill(null);
-  okeyState.gaps = new Set();
-  tiles.forEach((t, i) => { if (i < RACK_SLOT_COUNT) okeyState.slots[i] = t; });
-  renderOkeyBoard();
+
+  const pairs = [];
+  const singles = [];
+
+  buckets.forEach((arr) => {
+    while (arr.length >= 2) {
+      pairs.push([arr.shift(), arr.shift()]);
+    }
+    if (arr.length === 1) singles.push(arr[0]);
+  });
+
+  const groups = [...pairs];
+  if (singles.length) groups.push(singles);
+
+  applyGroupsToRack(groups);
+  setOkeyLog(pairs.length ? `${pairs.length} çift ayrı ayrı bloklandı.` : 'Çift taş bulunamadı.');
 });
 
 document.getElementById('okeyMarkToggle').addEventListener('change', (e) => {
