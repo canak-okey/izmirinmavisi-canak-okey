@@ -199,6 +199,7 @@ let currentUser = null;
 let currentUsername = null;
 let guestNick = '';
 let currentMode = 'register';
+const renderedMessageIds = new Set();
 
 const modal = document.getElementById('accountModal');
 const nickInput = document.getElementById('accountNick');
@@ -218,8 +219,9 @@ function updateAuthUI() {
 }
 
 function normalizeEmptySeats(root = document) {
-  root.querySelectorAll('.seat.empty').forEach(seat => {
-    if (!seat.textContent || seat.textContent.includes('Boş Koltuk')) {
+  root.querySelectorAll('.seat').forEach(seat => {
+    if (seat.textContent.includes('Boş Koltuk') || seat.classList.contains('empty')) {
+      seat.classList.add('empty');
       seat.textContent = 'OTUR';
     }
   });
@@ -465,21 +467,79 @@ document.getElementById('newTableBtnTop').addEventListener('click', async () => 
   grid.appendChild(createOnlineTableElement(savedTable));
 });
 
-function appendChatMessage(sender, text) {
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function appendChatMessage(sender, text, id = null) {
+  if (id !== null && id !== undefined) {
+    if (renderedMessageIds.has(id)) return;
+    renderedMessageIds.add(id);
+  }
   const box = document.getElementById('chatMessages');
   const line = document.createElement('div');
-  line.textContent = `[${sender}]: ${text}`;
+  line.innerHTML = `<strong>[${escapeHtml(sender)}]:</strong> ${escapeHtml(text)}`;
   box.appendChild(line);
   box.scrollTop = box.scrollHeight;
 }
 
-function sendChatMessage() {
+async function loadLobbyMessages() {
+  const { data, error } = await supabaseClient
+    .from('lobby_messages')
+    .select('id, sender, message, created_at')
+    .order('id', { ascending: true })
+    .limit(50);
+
+  if (error) {
+    console.error('Sohbet yükleme hatası:', error);
+    return;
+  }
+
+  const box = document.getElementById('chatMessages');
+  box.innerHTML = "<div>İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>";
+  (data || []).forEach(row => appendChatMessage(row.sender, row.message, row.id));
+}
+
+async function sendChatMessage() {
   const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('chatSendBtn');
   const text = input.value.trim();
   if (!text) return;
+
   const sender = getActiveNick() || 'Misafir';
-  appendChatMessage(sender, text);
-  input.value = '';
+  sendBtn.disabled = true;
+
+  try {
+    const { error } = await supabaseClient
+      .from('lobby_messages')
+      .insert({ sender, message: text });
+
+    if (error) {
+      alert('Mesaj gönderilemedi: ' + error.message);
+      return;
+    }
+    input.value = '';
+  } finally {
+    sendBtn.disabled = false;
+  }
+}
+
+function subscribeLobbyChat() {
+  supabaseClient
+    .channel('lobby-chat-room')
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'lobby_messages' },
+      payload => {
+        const row = payload.new;
+        if (row) appendChatMessage(row.sender, row.message, row.id);
+      }
+    )
+    .subscribe();
 }
 
 document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
@@ -488,6 +548,8 @@ document.getElementById('chatInput').addEventListener('keydown', (e) => {
 });
 
 normalizeEmptySeats();
+loadLobbyMessages();
+subscribeLobbyChat();
 loadOnlineTables();
 </script>
 </body>
