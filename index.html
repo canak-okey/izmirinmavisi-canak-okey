@@ -62,7 +62,7 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 .modal-box input{width:100%;padding:11px;margin:7px 0;box-sizing:border-box;border-radius:6px;border:1px solid #3286ac;background:#06172a;color:white}
 .modal-box button{width:100%;margin:6px 0}
 
-/* Masa İçi 106 Taşlı Istaka Ekranı */
+/* Masa İçi 106 Taşlı Ahşap Istaka Ekranı */
 #okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:center;padding:12px}
 .okey-board{
   width:min(1040px,98vw);
@@ -77,27 +77,39 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 .okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:10px}
 .okey-center{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px;margin:14px 0}
 .okey-box{background:rgba(5,25,18,.78);border:1px solid #57d69b;border-radius:10px;padding:10px;text-align:center}
+
+/* Yeni Kalın Rakamlı, Renk Yazısız Fildişi Taşlar */
 .okey-tile{
   display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
-  width:46px;height:64px;margin:3px;border-radius:7px;
-  background:linear-gradient(180deg,#fffdf7,#e8dfd0);
-  border:2px solid #b8a890;box-shadow:0 3px 0 #7b6b57,0 4px 8px rgba(0,0,0,.4);
-  font-weight:bold;cursor:pointer;user-select:none;transition:transform .12s,box-shadow .12s;
+  width:46px;height:66px;margin:0;border-radius:7px;
+  background:linear-gradient(180deg,#fffdf6,#efe4cf);
+  border:2px solid #c7b494;box-shadow:0 4px 0 #7a664c,0 5px 10px rgba(0,0,0,.45);
+  font-family:"Arial Black","Trebuchet MS",Arial,sans-serif;
+  font-weight:900;cursor:pointer;user-select:none;
+  transition:transform .12s,box-shadow .12s;
 }
-.okey-tile.selected{transform:translateY(-9px);border-color:#00e5ff;box-shadow:0 0 12px #00e5ff}
-.okey-tile.okey-mark{outline:2px solid #ffd43b}
-.okey-tile .num{font-size:19px;line-height:1.05}
-.okey-tile .sub{font-size:10px;opacity:.8}
+.okey-tile.selected{transform:translateY(-9px);border-color:#00e5ff;box-shadow:0 0 14px #00e5ff}
+.okey-tile.okey-mark{outline:2px solid #ffd43b;box-shadow:0 4px 0 #7a664c,0 0 12px rgba(255,212,59,.85)}
+.okey-tile .num{font-size:24px;line-height:1;letter-spacing:-0.5px}
+.okey-tile .dot{width:6px;height:6px;border-radius:50%;margin-top:5px;background:currentColor;opacity:.75}
+.okey-tile .star{font-size:11px;line-height:1;margin-top:4px;color:#d97706}
 .c-red{color:#c92a2a}
-.c-black{color:#181b20}
+.c-black{color:#14171c}
 .c-blue{color:#1864ab}
-.c-yellow{color:#b67b00}
+.c-yellow{color:#c48400}
+
 .okey-rack{
-  background:linear-gradient(180deg,#7c4d21,#4a2c10);
-  border:3px solid #c9924b;border-radius:10px;padding:10px;min-height:166px;
-  box-shadow:inset 0 4px 12px rgba(0,0,0,.55);
+  background:linear-gradient(180deg,#8c5726,#4f2e10);
+  border:3px solid #d49b50;border-radius:10px;padding:12px 10px;min-height:176px;
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.6),0 8px 18px rgba(0,0,0,.5);
 }
-.rack-row{display:flex;flex-wrap:wrap;justify-content:center;min-height:72px;padding:4px 0}
+.rack-row{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:4px;min-height:74px;padding:6px 4px;
+  border-bottom:4px solid #381f09;
+  margin-bottom:6px;
+}
+.rack-row:last-child{margin-bottom:0}
 .okey-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .okey-log{margin-top:10px;background:rgba(0,0,0,.35);border-radius:8px;padding:8px 12px;font-size:13px;color:#ffe68a;text-align:center}
 
@@ -307,7 +319,7 @@ let okeyState = {
   okeySpec: null,
   rack: [],
   selectedId: null,
-  turn: 'player', // 'player' | 'bot'
+  turn: 'player',
   hasDrawn: false
 };
 
@@ -347,8 +359,11 @@ function renderTileElement(tile, options = {}) {
   if (isOkeyTile(tile)) el.classList.add('okey-mark');
 
   const numText = tile.isFake ? '★' : String(tile.num);
-  const subText = tile.isFake ? 'SAHTE' : (isOkeyTile(tile) ? 'OKEY' : COLOR_LABELS[tile.color]);
-  el.innerHTML = `<span class="num">${numText}</span><span class="sub">${subText}</span>`;
+  const bottomMark = tile.isFake
+    ? '<span class="star">✦</span>'
+    : (isOkeyTile(tile) ? '<span class="star">★</span>' : '<span class="dot"></span>');
+
+  el.innerHTML = `<span class="num">${numText}</span>${bottomMark}`;
 
   if (options.onClick) el.addEventListener('click', options.onClick);
   if (options.onDblClick) el.addEventListener('dblclick', options.onDblClick);
@@ -366,7 +381,7 @@ function deal106Hand() {
   const okeySpec = { color: indicator.color, num: nextNum };
 
   const rack = deck.splice(0, 15);
-  deck.splice(0, 42); // 3 botun 14'er taşı (57 elde + 1 gösterge = 58, kalan 48 destede)
+  deck.splice(0, 42); // 3 botun 14'er taşı
 
   okeyState.deck = deck;
   okeyState.discardPile = [];
@@ -375,7 +390,7 @@ function deal106Hand() {
   okeyState.rack = rack;
   okeyState.selectedId = null;
   okeyState.turn = 'player';
-  okeyState.hasDrawn = true; // 15 taşla başladığı için ilk hamlede 1 taş atar
+  okeyState.hasDrawn = true;
 
   renderOkeyBoard();
   setOkeyLog('106 taş dağıtıldı (15 taş sende, 48 taş destede). Sıra sende: 1 taş at.');
