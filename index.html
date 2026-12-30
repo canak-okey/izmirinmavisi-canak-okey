@@ -67,45 +67,43 @@ body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#06
 #lobbyApp{display:none}
 header.lobby-header{text-align:center;padding:16px;background:#087caa;border-bottom:2px solid #36d9ff}
 header.lobby-header h1{margin:0;text-shadow:0 0 12px #00d9ff}
-.account{text-align:center;padding:10px 12px 6px;background:#0b203b}
-.rooms-bar{
-  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
-  padding:6px 12px 12px;background:#091b33;border-bottom:1px solid rgba(66,223,255,.22);
-}
-.rooms-bar .room-top{padding:7px 12px;font-size:12px;margin:0;background:linear-gradient(#124b70,#092c47)}
-.rooms-bar .room-top.active{background:linear-gradient(#1796c9,#09597f);box-shadow:0 0 10px rgba(54,217,255,.4)}
-
+.account{text-align:center;padding:10px 12px;background:#0b203b;border-bottom:1px solid rgba(66,223,255,.22)}
 button{padding:9px 14px;margin:4px;border:1px solid #42dfff;border-radius:7px;background:linear-gradient(#1688b9,#075078);color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 
-.layout{display:grid;grid-template-columns:185px 1fr 220px;gap:12px;padding:14px;max-width:1400px;margin:auto}
+/* Sol panel kaldırıldı -> geniş masa alanı + beyaz çevrimiçi panel */
+.layout{display:grid;grid-template-columns:1fr 240px;gap:12px;padding:14px;max-width:1400px;margin:auto}
 .panel{background:#102b49;border:1px solid #267ca5;border-radius:10px;padding:12px}
 h2{font-size:16px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:8px;margin-top:0}
-.room{display:block;width:100%;text-align:left;font-size:13px;padding:8px 10px;margin:4px 0}
-.room.active{background:linear-gradient(#1897ca,#095b82)}
 
-.table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+/* Küçültülmüş 3'lü Masa Izgarası */
+.table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .game-table{
   background:linear-gradient(160deg,#0c3c5d,#07233b 78%);
-  border:2px solid #35a7d6;border-radius:9px;min-height:184px;padding:11px;text-align:center;
-  box-shadow:inset 0 0 14px rgba(0,180,216,.18),0 4px 12px rgba(0,0,0,.35);
+  border:2px solid #35a7d6;border-radius:9px;min-height:166px;padding:9px;text-align:center;
+  box-shadow:inset 0 0 12px rgba(0,180,216,.16),0 4px 10px rgba(0,0,0,.35);
 }
-.game-table h3{margin:0 0 7px;font-size:14px;color:#7ae8ff}
-.seats{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.game-table h3{margin:0 0 6px;font-size:13px;color:#7ae8ff}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .seat{
   background:linear-gradient(145deg,#114e75,#082d47);
-  border:1px solid #5ac8fa;border-radius:5px;padding:7px 4px;
-  font-size:11px;font-weight:bold;color:white;text-align:center;line-height:1.3;
+  border:1px solid #5ac8fa;border-radius:5px;padding:6px 3px;
+  font-size:11px;font-weight:bold;color:white;text-align:center;line-height:1.25;
 }
 .seat.empty{background:linear-gradient(145deg,#0d749c,#084c6b);color:#e6fbff;border:1px solid #48cae4;cursor:pointer}
 .seat.empty:hover{background:linear-gradient(145deg,#1493c2,#0b6187)}
-.seat.bot{color:#ffe68a;border-color:#e3bd55}
-.seat-pts{display:block;font-size:10px;opacity:.85;color:#bceeff;font-weight:normal}
-.table-status{color:#ffe68a;font-size:11px;margin:6px 0 4px}
-.sit-button{padding:7px 12px;font-size:12px;margin:2px 0 0}
+.seat-pts{display:block;font-size:9px;opacity:.88;color:#bceeff;font-weight:normal}
+.table-status{color:#ffe68a;font-size:11px;margin:5px 0 3px}
+.sit-button{padding:6px 10px;font-size:11px;margin:2px 0 0;width:100%}
 
-.player{padding:8px 5px;border-bottom:1px solid #28506d;font-size:13px;display:flex;justify-content:space-between;gap:6px}
-.player small{color:#90e0ef}
+/* Beyaz Çevrimiçi Oyuncular Paneli */
+.online-panel{background:#ffffff;color:#0b223f;border:2px solid #35a7d6;border-radius:10px;padding:12px}
+.online-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-bottom:6px}
+.online-count{background:#087caa;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}
+.player{padding:7px 4px;border-bottom:1px solid #e7f0f7;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;color:#0b223f;font-weight:600}
+.player:last-child{border-bottom:0}
+.player small{color:#087caa;font-weight:700}
+
 .chat{max-width:1372px;margin:0 auto 15px}
 .chat-messages{background:#071b30;border-radius:7px;min-height:75px;padding:12px;max-height:220px;overflow-y:auto}
 .chat-input{display:flex;gap:8px;margin-top:9px}
@@ -181,6 +179,9 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 .setting-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px}
 .setting-row select,.setting-row input[type="checkbox"]{accent-color:#36d9ff}
 
+@media(max-width:1020px){
+  .table-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:850px){
   .feature-strip{grid-template-columns:repeat(2,1fr)}
   .info-grid,.layout,.table-grid,.table-extras{grid-template-columns:1fr}
@@ -283,26 +284,9 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
     <button id="logoutBtn" style="background:#e00000;border-color:#ff8787;">ÇIKIŞ YAP</button>
   </div>
 
-  <div class="rooms-bar" id="topRoomsBar">
-    <button type="button" class="room-top active" data-room="Genel Salon">🌟 Genel Salon</button>
-    <button type="button" class="room-top" data-room="Çanak Okey">🎯 Çanak Okey</button>
-    <button type="button" class="room-top" data-room="Serbest Oyun">🎲 Serbest Oyun</button>
-    <button type="button" class="room-top" data-room="Özel Masalar">💎 Özel Masalar</button>
-    <button type="button" class="room-top" data-room="Turnuva Salonu">🏆 Turnuva Salonu</button>
-  </div>
-
   <div class="layout">
-    <aside class="panel">
-      <h2>🏠 OYUN SALONLARI</h2>
-      <button type="button" class="room active" data-room="Genel Salon">🌟 Genel Salon</button>
-      <button type="button" class="room" data-room="Çanak Okey">🎯 Çanak Okey</button>
-      <button type="button" class="room" data-room="Serbest Oyun">🎲 Serbest Oyun</button>
-      <button type="button" class="room" data-room="Özel Masalar">💎 Özel Masalar</button>
-      <button type="button" class="room" data-room="Turnuva Salonu">🏆 Turnuva Salonu</button>
-    </aside>
-
     <main class="panel">
-      <h2 id="activeRoomHeading">🎲 OKEY MASALARI • Genel Salon</h2>
+      <h2>🎲 OKEY MASALARI</h2>
       <div class="table-grid">
         <div class="game-table" data-table-key="masa-1">
           <h3>MASA 1</h3>
@@ -339,24 +323,15 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
           <div class="table-status"></div>
           <button class="sit-button">MASAYA OTUR</button>
         </div>
-
-        <div class="game-table" data-table-key="masa-4">
-          <h3>MASA 4</h3>
-          <div class="seats">
-            <div class="seat empty" data-seat="0">OTUR</div>
-            <div class="seat empty" data-seat="1">OTUR</div>
-            <div class="seat empty" data-seat="2">OTUR</div>
-            <div class="seat empty" data-seat="3">OTUR</div>
-          </div>
-          <div class="table-status"></div>
-          <button class="sit-button">MASAYA OTUR</button>
-        </div>
       </div>
     </main>
 
-    <aside class="panel">
-      <h2>🟢 ÇEVRİMİÇİ OYUNCULAR</h2>
-      <div id="onlinePlayersList"><div class="player"><span>Bağlanıyor...</span></div></div>
+    <aside class="online-panel">
+      <div class="online-header">
+        <span>Çevrimiçi</span>
+        <span class="online-count" id="onlineCountBadge">0</span>
+      </div>
+      <div id="onlinePlayersList"><div class="player"><span>👤 Bağlanıyor...</span></div></div>
     </aside>
   </div>
 
@@ -449,12 +424,13 @@ const SUPABASE_KEY = 'sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null, currentUsername = null, currentPoints = 0, currentBowl = 0;
-let guestNick = '', authMode = 'login', activeRoom = 'Genel Salon';
+let guestNick = '', authMode = 'login';
 let lobbyPresenceChannel = null;
 let activeTableChannel = null;
 let activeTableKey = null;
 let mySeatIndex = null;
 const tableSeatMaps = {};
+const watchedTableChannels = {};
 const renderedMessageIds = new Set();
 
 const landingScreen = document.getElementById('landingScreen');
@@ -492,22 +468,20 @@ function showLobby() {
   document.getElementById('welcome').textContent = 'Hoş geldin, ' + getActiveNick();
   updateStatsUI();
   joinLobbyPresence();
+  watchAllTablePresences();
 }
 
 function showLanding() {
   leaveTableChannel();
   leaveLobbyPresence();
+  Object.keys(watchedTableChannels).forEach(k => {
+    supabaseClient.removeChannel(watchedTableChannels[k]);
+    delete watchedTableChannels[k];
+  });
   lobbyApp.style.display = 'none';
   landingScreen.style.display = 'flex';
   loadTopPlayers();
 }
-
-function setActiveRoom(roomName) {
-  activeRoom = roomName;
-  document.getElementById('activeRoomHeading').textContent = '🎲 OKEY MASALARI • ' + roomName;
-  document.querySelectorAll('[data-room]').forEach(btn => btn.classList.toggle('active', btn.dataset.room === roomName));
-}
-document.querySelectorAll('[data-room]').forEach(btn => btn.addEventListener('click', () => setActiveRoom(btn.dataset.room)));
 
 async function loadTopPlayers() {
   const list = document.getElementById('topPlayersList');
@@ -524,20 +498,21 @@ async function loadTopPlayers() {
 /* --- SUPABASE REALTIME: LOBİ PRESENCE --- */
 function renderOnlinePlayers(state) {
   const box = document.getElementById('onlinePlayersList');
+  const badge = document.getElementById('onlineCountBadge');
   const entries = [];
   Object.values(state || {}).forEach(list => {
-    (list || []).forEach(item => {
-      if (item?.nick) entries.push(item);
-    });
+    (list || []).forEach(item => { if (item?.nick) entries.push(item); });
   });
-  if (!entries.length) { box.innerHTML = '<div class="player"><span>Kimse çevrimiçi değil</span></div>'; return; }
   const unique = new Map();
   entries.forEach(e => unique.set(e.nick, e));
+  const users = [...unique.values()];
+  badge.textContent = String(users.length);
+  if (!users.length) { box.innerHTML = '<div class="player"><span>👤 Kimse çevrimiçi değil</span></div>'; return; }
   box.innerHTML = '';
-  [...unique.values()].forEach(p => {
+  users.forEach(p => {
     const div = document.createElement('div');
     div.className = 'player';
-    div.innerHTML = `<span>🟢 ${escapeHtml(p.nick)}</span><small>${Number(p.points || 0)}p</small>`;
+    div.innerHTML = `<span>👤 ${escapeHtml(p.nick)}</span><small>${Number(p.points || 0)}p</small>`;
     box.appendChild(div);
   });
 }
@@ -552,7 +527,7 @@ function joinLobbyPresence() {
     .on('presence', { event: 'sync' }, () => renderOnlinePlayers(lobbyPresenceChannel.presenceState()))
     .subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
-        await lobbyPresenceChannel.track({ nick, points: currentPoints, bowl: currentBowl, room: activeRoom });
+        await lobbyPresenceChannel.track({ nick, points: currentPoints, bowl: currentBowl });
       }
     });
 }
@@ -564,7 +539,7 @@ function leaveLobbyPresence() {
   }
 }
 
-/* --- SUPABASE REALTIME: MASA PRESENCE + BROADCAST --- */
+/* --- SUPABASE REALTIME: MASA KOLTUK GÖRÜNÜRLÜĞÜ --- */
 function renderTableSeatsUI(tableKey) {
   const tableEl = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
   if (!tableEl) return;
@@ -576,10 +551,9 @@ function renderTableSeatsUI(tableKey) {
     const occupant = seatMap[idx];
     if (occupant) {
       occupied++;
-      seat.classList.remove('empty', 'bot');
+      seat.classList.remove('empty');
       seat.innerHTML = `👤 ${escapeHtml(occupant.nick)}<span class="seat-pts">${Number(occupant.points || 0)} puan</span>`;
     } else {
-      seat.classList.remove('bot');
       seat.classList.add('empty');
       seat.textContent = 'OTUR';
     }
@@ -588,7 +562,7 @@ function renderTableSeatsUI(tableKey) {
   const statusEl = tableEl.querySelector('.table-status');
   const btnEl = tableEl.querySelector('.sit-button');
   const iAmSeatedHere = activeTableKey === tableKey && mySeatIndex !== null;
-  if (statusEl) statusEl.textContent = `🟢 ${occupied} / 4 Oyuncu`;
+  if (statusEl) statusEl.textContent = `${occupied} / 4 Oyuncu`;
   if (btnEl) {
     btnEl.disabled = !iAmSeatedHere && occupied >= 4;
     btnEl.textContent = iAmSeatedHere ? 'MASADAN AYRIL' : occupied >= 4 ? 'MASA DOLU' : 'MASAYA OTUR';
@@ -620,6 +594,20 @@ function syncTableSeatsFromPresence(tableKey, state) {
   renderTableSeatsUI(tableKey);
 }
 
+function watchAllTablePresences() {
+  document.querySelectorAll('.game-table').forEach(table => {
+    const tableKey = table.dataset.tableKey;
+    if (!tableKey || watchedTableChannels[tableKey]) return;
+    const ch = supabaseClient.channel('watch-' + tableKey);
+    ch.on('presence', { event: 'sync' }, () => {
+      if (activeTableKey !== tableKey) {
+        syncTableSeatsFromPresence(tableKey, ch.presenceState());
+      }
+    }).subscribe();
+    watchedTableChannels[tableKey] = ch;
+  });
+}
+
 function joinTableRealtime(tableKey, tableName, seatIndex) {
   leaveTableChannel();
   activeTableKey = tableKey;
@@ -635,8 +623,7 @@ function joinTableRealtime(tableKey, tableName, seatIndex) {
     .on('broadcast', { event: 'discard_tile' }, ({ payload }) => {
       if (!payload || payload.sender === nick) return;
       okeyState.discardPile.push(payload.tile);
-      okeyState.turn = 'player';
-      okeyState.hasDrawn = false;
+      okeyState.turn = 'player'; okeyState.hasDrawn = false;
       renderOkeyBoard();
       setOkeyLog(`${payload.sender} taş attı! Sıra sende.`);
     })
@@ -646,12 +633,7 @@ function joinTableRealtime(tableKey, tableName, seatIndex) {
     })
     .subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
-        await activeTableChannel.track({
-          nick,
-          points: currentPoints,
-          bowl: currentBowl,
-          seatIndex
-        });
+        await activeTableChannel.track({ nick, points: currentPoints, bowl: currentBowl, seatIndex });
       }
     });
 
@@ -667,10 +649,7 @@ function leaveTableChannel() {
   }
   activeTableKey = null;
   mySeatIndex = null;
-  if (prevKey) {
-    tableSeatMaps[prevKey] = {};
-    renderTableSeatsUI(prevKey);
-  }
+  if (prevKey) renderTableSeatsUI(prevKey);
 }
 
 document.getElementById('guestBtn').onclick = () => {
@@ -807,11 +786,7 @@ function discardTileById(tileId) {
   renderOkeyBoard();
   setOkeyLog('Taşını attın, masadakilere iletildi.');
   if (activeTableChannel) {
-    activeTableChannel.send({
-      type: 'broadcast',
-      event: 'discard_tile',
-      payload: { sender: getActiveNick() || 'Misafir', tile: thrown }
-    });
+    activeTableChannel.send({ type: 'broadcast', event: 'discard_tile', payload: { sender: getActiveNick() || 'Misafir', tile: thrown } });
   }
 }
 
@@ -847,9 +822,7 @@ function sendTableChat() {
   if (!txt) return;
   const sender = getActiveNick() || 'Misafir';
   appendTableChat(sender, txt);
-  if (activeTableChannel) {
-    activeTableChannel.send({ type: 'broadcast', event: 'table_chat', payload: { sender, text: txt } });
-  }
+  if (activeTableChannel) activeTableChannel.send({ type: 'broadcast', event: 'table_chat', payload: { sender, text: txt } });
   inp.value = '';
 }
 document.getElementById('tableChatSend').addEventListener('click', sendTableChat);
@@ -906,7 +879,7 @@ function createOnlineTableElement(item) {
   table.className = 'game-table';
   table.dataset.onlineTableId = item.id;
   table.dataset.tableKey = 'db-' + item.id;
-  table.innerHTML = `<h3>${escapeHtml(item.table_name)}</h3><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status">🟢 0 / 4 Oyuncu</div><button class="sit-button">MASAYA OTUR</button>`;
+  table.innerHTML = `<h3>${escapeHtml(item.table_name)}</h3><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status">0 / 4 Oyuncu</div><button class="sit-button">MASAYA OTUR</button>`;
   bindTableEvents(table); return table;
 }
 
@@ -916,6 +889,7 @@ async function loadOnlineTables() {
   const grid = document.querySelector('.table-grid');
   grid.querySelectorAll('[data-online-table-id]').forEach(t => t.remove());
   (data || []).forEach(item => grid.appendChild(createOnlineTableElement(item)));
+  if (lobbyApp.style.display === 'block') watchAllTablePresences();
 }
 
 document.querySelectorAll('.game-table').forEach(bindTableEvents);
@@ -927,6 +901,7 @@ document.getElementById('newTableBtnTop').addEventListener('click', async () => 
   const { data: savedTable, error } = await supabaseClient.from('game_tables').insert({ table_name: 'Masa ' + number, created_by: currentUser.id }).select().single();
   if (error) { alert('Masa kaydedilemedi: ' + error.message); return; }
   grid.appendChild(createOnlineTableElement(savedTable));
+  watchAllTablePresences();
 });
 
 function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
