@@ -3,15 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b223f">
 <title>İZMİRİNMAVİSİ Çanak Okey</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:linear-gradient(135deg,#06152d,#102b50,#07172d);color:white}
-header{text-align:center;padding:20px;background:#087caa;border-bottom:2px solid #36d9ff}
-header h1{margin:0;text-shadow:0 0 12px #00d9ff}
-.account{text-align:center;padding:15px;background:#0b203b}
-button{padding:11px 17px;margin:5px;border:1px solid #42dfff;border-radius:7px;background:linear-gradient(#1688b9,#075078);color:white;font-weight:bold;cursor:pointer}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#06152d,#102b50,#07172d);color:white}
+
+/* --- İLK GİRİŞ / AÇILIŞ EKRANI (Arka plan görselini değiştirmek için #landingScreen içindeki background satırını düzenle) --- */
+#landingScreen{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:
+    linear-gradient(180deg,rgba(4,16,36,.72),rgba(6,24,48,.90)),
+    radial-gradient(circle at 75% 30%,rgba(0,180,216,.35),transparent 52%),
+    linear-gradient(160deg,#08203e,#0b3c5d,#041326);
+  background-size:cover;
+  background-position:center;
+}
+.topbar{background:rgba(6,18,36,.92);border-bottom:1px solid rgba(92,225,255,.28);padding:12px 20px}
+.topbar-inner{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:20px;font-weight:900;letter-spacing:.5px;color:#6be3ff}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.top-btn{border:0;border-radius:7px;padding:9px 15px;font-weight:700;cursor:pointer;color:#fff;margin:0}
+.top-btn.login{background:#0b7fab}
+.top-btn.register{background:#198754}
+
+.hero-wrap{max-width:1200px;width:100%;margin:auto;padding:28px 16px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.hero-copy{flex:1;min-width:260px;max-width:560px}
+.hero-copy h1{margin:0 0 10px;font-size:clamp(28px,4vw,44px);line-height:1.1;text-shadow:0 0 18px rgba(0,217,255,.45)}
+.hero-copy p{margin:0 0 16px;font-size:15px;line-height:1.6;color:#d6eefc}
+.hero-badge{display:inline-block;background:rgba(0,180,216,.2);border:1px solid #48cae4;color:#90e0ef;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:12px}
+
+.login-card{
+  width:100%;max-width:400px;
+  background:rgba(10,30,56,.9);
+  border:1px solid #3ea8d4;border-radius:14px;padding:24px;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+  backdrop-filter:blur(6px);
+}
+.login-card h2{margin:0 0 4px;font-size:22px;text-align:center;color:#73e6ff;border:0;padding:0}
+.login-card .sub{margin:0 0 16px;text-align:center;font-size:13px;color:#b8d8eb}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tab{background:#09172b;border:1px solid #2b6485;color:#cde7f5;padding:9px;border-radius:7px;font-weight:700;cursor:pointer;margin:0}
+.tab.active{background:#0c78a6;border-color:#5ce1ff;color:#fff}
+.field{margin-bottom:10px}
+.field input{width:100%;padding:12px;border-radius:8px;border:1px solid #2e7599;background:#071324;color:#fff;font-size:14px}
+.submit-btn{width:100%;padding:12px;border-radius:8px;background:linear-gradient(180deg,#1693c7,#08587e);border:1px solid #5ce1ff;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin:2px 0 0}
+.guest-box{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}
+.guest-btn{width:100%;padding:11px;border-radius:8px;background:linear-gradient(180deg,#9b6832,#613c15);border:1px solid #e0ad62;color:#fff;font-weight:700;cursor:pointer;margin:0}
+.auth-status{margin-top:10px;min-height:18px;font-size:13px;text-align:center;color:#ffe68a}
+
+.landing-sections{max-width:1200px;width:100%;margin:0 auto;padding:12px 16px 32px}
+.feature-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 22px}
+.feature-card{background:rgba(12,38,68,.88);border:1px solid #2c82ab;border-radius:10px;padding:16px 12px;text-align:center;font-weight:bold;font-size:14px}
+.feature-card span{display:block;font-size:24px;margin-bottom:6px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.info-box{background:rgba(12,34,60,.9);border:1px solid #287da6;border-radius:12px;padding:18px}
+.info-box h3{margin:0 0 12px;font-size:17px;color:#63ddff;border-bottom:1px solid #245775;padding-bottom:8px}
+.top-list{list-style:none;margin:0;padding:0}
+.top-list li{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.top-list li:last-child{border-bottom:0}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#0e6d99;color:#fff;font-weight:bold;font-size:11px;margin-right:8px}
+.guide-list{margin:0;padding-left:18px;font-size:14px;line-height:1.75;color:#dceef9}
+.cta-strip{margin-top:18px;background:rgba(7,46,35,.9);border:1px solid #48e58d;border-radius:10px;padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+
+/* --- LOBİ VE OYUN EKRANI (Girişten sonra açılır) --- */
+#lobbyApp{display:none}
+header.lobby-header{text-align:center;padding:18px;background:#087caa;border-bottom:2px solid #36d9ff}
+header.lobby-header h1{margin:0;text-shadow:0 0 12px #00d9ff}
+.account{text-align:center;padding:12px;background:#0b203b}
+button{padding:10px 16px;margin:4px;border:1px solid #42dfff;border-radius:7px;background:linear-gradient(#1688b9,#075078);color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .layout{display:grid;grid-template-columns:190px 1fr 210px;gap:12px;padding:14px;max-width:1400px;margin:auto}
 .panel{background:#102b49;border:1px solid #267ca5;border-radius:10px;padding:12px}
@@ -20,35 +83,17 @@ h2{font-size:17px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:9
 .table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .game-table{
   background:radial-gradient(ellipse,#26945c,#07502f);
-  border:5px solid #8a5b2b;
-  border-radius:5px;
-  min-height:230px;
-  padding:15px;
-  text-align:center;
+  border:5px solid #8a5b2b;border-radius:5px;min-height:230px;padding:15px;text-align:center;
   box-shadow:inset 0 0 18px #003b21,0 0 12px #00a86b;
 }
 .seats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .seat{
   background:linear-gradient(145deg,#126044,#073b2a);
-  border:2px solid #a4e9c2;
-  border-radius:5px;
-  padding:12px 5px;
-  font-size:13px;
-  font-weight:bold;
-  color:white;
-  text-align:center;
-  box-shadow:0 0 8px #00a86b;
+  border:2px solid #a4e9c2;border-radius:5px;padding:12px 5px;
+  font-size:13px;font-weight:bold;color:white;text-align:center;box-shadow:0 0 8px #00a86b;
 }
-.seat.empty{
-  background:linear-gradient(145deg,#1d8a4e,#0e542e);
-  color:#ffffff;
-  border:2px solid #48e58d;
-  box-shadow:0 0 8px rgba(72,229,141,0.45);
-  cursor:pointer;
-}
-.seat.empty:hover{
-  background:linear-gradient(145deg,#25a85f,#126b3b);
-}
+.seat.empty{background:linear-gradient(145deg,#1d8a4e,#0e542e);color:#fff;border:2px solid #48e58d;cursor:pointer}
+.seat.empty:hover{background:linear-gradient(145deg,#25a85f,#126b3b)}
 .seat.bot{color:#ffe68a;border-color:#e3bd55}
 .table-status{color:#ffe68a;font-size:12px;margin:8px}
 .player{padding:9px 5px;border-bottom:1px solid #28506d;font-size:13px}
@@ -56,22 +101,14 @@ h2{font-size:17px;color:#63ddff;border-bottom:1px solid #286080;padding-bottom:9
 .chat-messages{background:#071b30;border-radius:7px;min-height:75px;padding:12px;max-height:220px;overflow-y:auto}
 .chat-input{display:flex;gap:8px;margin-top:9px}
 .chat-input input{flex:1;min-width:0;padding:11px;border-radius:6px;background:#06172a;color:white;border:1px solid #3286ac}
-footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
-#accountModal{display:none;position:fixed;inset:0;background:#000b;z-index:9999;justify-content:center;align-items:center}
-.modal-box{background:#102b50;padding:25px;border-radius:15px;width:320px;max-width:90%;color:white;border:1px solid #42dfff}
-.modal-box input{width:100%;padding:11px;margin:7px 0;box-sizing:border-box;border-radius:6px;border:1px solid #3286ac;background:#06172a;color:white}
-.modal-box button{width:100%;margin:6px 0}
+footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rgba(4,12,26,.65)}
 
-/* Masa İçi 106 Taşlı Ahşap Istaka Ekranı */
+/* --- MASA İÇİ 106 TAŞLI AHŞAP ISTAKA --- */
 #okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:center;padding:12px}
 .okey-board{
-  width:min(1080px,98vw);
-  max-height:94vh;
-  overflow-y:auto;
+  width:min(1080px,98vw);max-height:94vh;overflow-y:auto;
   background:radial-gradient(circle at top,#166b47,#073b27 72%);
-  border:5px solid #96632d;
-  border-radius:14px;
-  padding:16px;
+  border:5px solid #96632d;border-radius:14px;padding:16px;
   box-shadow:0 0 32px rgba(0,0,0,.75);
 }
 .okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:10px}
@@ -87,15 +124,13 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 .deck-stack:hover{transform:translateY(-2px);border-color:#00e5ff}
 .deck-stack.disabled{opacity:.55;cursor:not-allowed;transform:none}
 
-/* Kalın Rakamlı, Renk Yazısız Fildişi Taşlar */
 .okey-tile{
   display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
   width:46px;height:66px;margin:0;border-radius:7px;
   background:linear-gradient(180deg,#fffdf6,#efe4cf);
   border:2px solid #c7b494;box-shadow:0 4px 0 #7a664c,0 5px 10px rgba(0,0,0,.45);
   font-family:"Arial Black","Trebuchet MS",Arial,sans-serif;
-  font-weight:900;cursor:grab;user-select:none;
-  transition:transform .12s,box-shadow .12s;
+  font-weight:900;cursor:grab;user-select:none;transition:transform .12s,box-shadow .12s;
 }
 .okey-tile:active{cursor:grabbing}
 .okey-tile.dragging{opacity:.45;transform:scale(.95)}
@@ -109,16 +144,10 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 .c-blue{color:#1864ab}
 .c-yellow{color:#c48400}
 
-/* Istaka + Sağda Küçük Atılan Taş Karesi */
 .rack-area{display:flex;align-items:flex-end;gap:12px;margin-top:8px}
 .rack-wrap{flex:1;min-width:0}
-.rack-quick-links{
-  display:flex;align-items:center;gap:10px;
-  margin-bottom:4px;padding-left:6px;font-size:12px;
-}
-.rack-quick-links span{
-  color:#ffe68a;cursor:pointer;text-decoration:underline;font-weight:bold;
-}
+.rack-quick-links{display:flex;align-items:center;gap:12px;margin-bottom:4px;padding-left:6px;font-size:12px}
+.rack-quick-links span{color:#ffe68a;cursor:pointer;text-decoration:underline;font-weight:bold}
 .rack-quick-links span:hover{color:#ffffff}
 .okey-rack{
   background:linear-gradient(180deg,#8c5726,#4f2e10);
@@ -127,26 +156,22 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 }
 .rack-row{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-  gap:4px;min-height:74px;padding:6px 4px;
-  border-bottom:4px solid #381f09;
-  margin-bottom:6px;
+  gap:4px;min-height:74px;padding:6px 4px;border-bottom:4px solid #381f09;margin-bottom:6px;
 }
 .rack-row:last-child{margin-bottom:0}
 .discard-corner{
-  width:92px;height:96px;flex-shrink:0;
-  background:rgba(5,25,18,.82);
+  width:92px;height:96px;flex-shrink:0;background:rgba(5,25,18,.82);
   border:2px dashed #57d69b;border-radius:10px;
   display:flex;flex-direction:column;justify-content:center;align-items:center;
   text-align:center;font-size:11px;color:#b2f2bb;padding:4px;
-  transition:border-color .15s,background .15s;
 }
 .discard-corner.drag-over{border-color:#00e5ff;background:rgba(0,180,216,.22)}
 .discard-corner .label{font-size:10px;margin-bottom:4px;opacity:.9}
 .okey-log{margin-top:10px;background:rgba(0,0,0,.35);border-radius:8px;padding:8px 12px;font-size:13px;color:#ffe68a;text-align:center}
 
 @media(max-width:850px){
-  .layout{grid-template-columns:1fr}
-  .table-grid{grid-template-columns:1fr}
+  .feature-strip{grid-template-columns:repeat(2,1fr)}
+  .info-grid,.layout,.table-grid{grid-template-columns:1fr}
   .rack-area{flex-direction:column;align-items:center}
   .rack-wrap{width:100%}
 }
@@ -157,192 +182,407 @@ footer{text-align:center;padding:15px;color:#8bbbd5;font-size:12px}
 
 <body>
 
-<header>
-<h1>🌊 İZMİRİNMAVİSİ 🌊</h1>
-<p>Çanak Okey • Dostluğun ve Eğlencenin Adresi</p>
-</header>
+<!-- ================= 1. AÇILIŞ / GİRİŞ EKRANI ================= -->
+<div id="landingScreen">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">🌊 İZMİRİNMAVİSİ Çanak Okey</div>
+      <div class="top-actions">
+        <button type="button" class="top-btn login" id="topLoginBtn">Giriş Yap</button>
+        <button type="button" class="top-btn register" id="topRegisterBtn">Kayıt Ol</button>
+      </div>
+    </div>
+  </div>
 
-<div class="account">
-<button id="newTableBtnTop">MASA AÇ</button>
-<button id="registerBtn">ÜYE OL</button>
-<button id="loginBtn">GİRİŞ YAP</button>
-<button id="pointsButton">⭐ PUAN: 0</button>
-<button id="bowlButton">🏆 ÇANAK: 0</button>
-<button id="guestLogin">MİSAFİR GİRİŞİ</button>
-<span id="welcome"></span>
-<button id="logoutBtn" style="background:#e00000;color:white;border:0;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;display:none;">
-ÇIKIŞ YAP
-</button>
+  <div class="hero-wrap">
+    <div class="hero-copy">
+      <div class="hero-badge">İzmir'in Sıcak Muhabbeti & Çanak Okey Keyfi</div>
+      <h1>Üye Ol, Masaya Otur, Çanağı Kır!</h1>
+      <p>106 taşlı klasik Okey keyfini canlı salon sohbeti, ahşap ıstaka ve sürükle-bırak taş düzeniyle tarayıcından hemen oyna.</p>
+    </div>
+
+    <section class="login-card">
+      <h2>İZMİRİNMAVİSİ</h2>
+      <p class="sub">Masalara girmek için giriş yap veya misafir devam et</p>
+
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabLogin">Giriş Yap</button>
+        <button type="button" class="tab" id="tabRegister">Kayıt Ol</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field">
+          <input id="nickInput" placeholder="Kullanıcı adı" autocomplete="username">
+        </div>
+        <div class="field" id="emailField" style="display:none;">
+          <input id="emailInput" type="email" placeholder="E-posta adresi" autocomplete="email">
+        </div>
+        <div class="field">
+          <input id="passwordInput" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password">
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">GİRİŞ YAP</button>
+      </form>
+
+      <div class="guest-box">
+        <button type="button" class="guest-btn" id="guestBtn">MİSAFİR GİRİŞİ</button>
+      </div>
+
+      <div class="auth-status" id="authStatus"></div>
+    </section>
+  </div>
+
+  <div class="landing-sections">
+    <div class="feature-strip">
+      <div class="feature-card"><span>🎲</span>7/24 Kesintisiz Okey</div>
+      <div class="feature-card"><span>🛡️</span>Güvenli & Adil Oyun</div>
+      <div class="feature-card"><span>💬</span>Canlı Salon Sohbeti</div>
+      <div class="feature-card"><span>🏆</span>Çanak Kırma Heyecanı</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <h3>🏆 En İyi Oyuncular (Top 10)</h3>
+        <ul class="top-list" id="topPlayersList">
+          <li><span>Yükleniyor...</span></li>
+        </ul>
+      </div>
+
+      <div class="info-box">
+        <h3>❓ Çanak Okey Nasıl Oynanır?</h3>
+        <ul class="guide-list">
+          <li>106 taşla oynanır; açılan <strong>gösterge taşının</strong> bir üstü (13 → 1) o elin <strong>Okey</strong> taşıdır.</li>
+          <li>Sıran geldiğinde ortadaki <strong>desteye tıklayıp</strong> taş çek, taşlarını sürükle-bırak ile ıstakanda düzenle.</li>
+          <li>Taş atmak için taşı sağdaki <strong>Atılan Taş</strong> karesine sürükle veya üzerine çift tıkla.</li>
+          <li>Sol üstteki <strong>Seri Diz</strong> ve <strong>Çifte Diz</strong> ile taşlarını tek tıkla toparla.</li>
+          <li>El sonunda Okey ile biten oyuncu çanakta biriken puanı kırar!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cta-strip">
+      <div><strong>🟢 Hazırsan masalar seni bekliyor!</strong> Giriş yap veya misafir nickinle hemen katıl.</div>
+      <button type="button" id="ctaFocusLogin" style="margin:0;">ÇANAK OKEY OYNA</button>
+    </div>
+  </div>
+
+  <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 </div>
 
-<div class="layout">
+<!-- ================= 2. LOBİ EKRANI (Giriş sonrası) ================= -->
+<div id="lobbyApp">
+  <header class="lobby-header">
+    <h1>🌊 İZMİRİNMAVİSİ 🌊</h1>
+    <p>Çanak Okey • Dostluğun ve Eğlencenin Adresi</p>
+  </header>
 
-<aside class="panel">
-<h2>🏠 OYUN SALONLARI</h2>
-<button class="room">🌟 Genel Salon</button>
-<button class="room">🎯 Çanak Okey</button>
-<button class="room">🎲 Serbest Oyun</button>
-<button class="room">💎 Özel Masalar</button>
-<button class="room">🏆 Turnuva Salonu</button>
-</aside>
+  <div class="account">
+    <button id="newTableBtnTop">MASA AÇ</button>
+    <button id="pointsButton">⭐ PUAN: 0</button>
+    <button id="bowlButton">🏆 ÇANAK: 0</button>
+    <span id="welcome" style="margin:0 10px;font-weight:bold;color:#ffe68a;"></span>
+    <button id="logoutBtn" style="background:#e00000;border-color:#ff8787;">ÇIKIŞ YAP</button>
+  </div>
 
-<main class="panel">
-<h2>🎲 OKEY MASALARI</h2>
+  <div class="layout">
+    <aside class="panel">
+      <h2>🏠 OYUN SALONLARI</h2>
+      <button class="room">🌟 Genel Salon</button>
+      <button class="room">🎯 Çanak Okey</button>
+      <button class="room">🎲 Serbest Oyun</button>
+      <button class="room">💎 Özel Masalar</button>
+      <button class="room">🏆 Turnuva Salonu</button>
+    </aside>
 
-<div class="table-grid">
+    <main class="panel">
+      <h2>🎲 OKEY MASALARI</h2>
+      <div class="table-grid">
+        <div class="game-table">
+          <h3>MASA 1</h3>
+          <div class="seats">
+            <div class="seat">👤 MaviDeniz</div>
+            <div class="seat empty">OTUR</div>
+            <div class="seat">👤 Ege35</div>
+            <div class="seat empty">OTUR</div>
+          </div>
+          <div class="table-status"></div>
+          <button class="sit-button">MASAYA OTUR</button>
+        </div>
 
-<div class="game-table">
-<h3>MASA 1</h3>
-<div class="seats">
-<div class="seat">👤 MaviDeniz</div>
-<div class="seat empty">OTUR</div>
-<div class="seat">👤 Ege35</div>
-<div class="seat empty">OTUR</div>
+        <div class="game-table">
+          <h3>MASA 2</h3>
+          <div class="seats">
+            <div class="seat empty">OTUR</div>
+            <div class="seat">👤 DenizKızı</div>
+            <div class="seat empty">OTUR</div>
+            <div class="seat empty">OTUR</div>
+          </div>
+          <div class="table-status"></div>
+          <button class="sit-button">MASAYA OTUR</button>
+        </div>
+
+        <div class="game-table">
+          <h3>MASA 3</h3>
+          <div class="seats">
+            <div class="seat">👤 İzmirli</div>
+            <div class="seat">👤 Güneş</div>
+            <div class="seat">👤 Martı</div>
+            <div class="seat">👤 Mavi</div>
+          </div>
+          <div class="table-status"></div>
+          <button class="sit-button" disabled>MASA DOLU</button>
+        </div>
+
+        <div class="game-table">
+          <h3>MASA 4</h3>
+          <div class="seats">
+            <div class="seat empty">OTUR</div>
+            <div class="seat empty">OTUR</div>
+            <div class="seat empty">OTUR</div>
+            <div class="seat empty">OTUR</div>
+          </div>
+          <div class="table-status"></div>
+          <button class="sit-button">MASAYA OTUR</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel">
+      <h2>🟢 ÇEVRİMİÇİ OYUNCULAR</h2>
+      <div class="player">🟢 MaviDeniz</div>
+      <div class="player">🟢 Ege35</div>
+      <div class="player">🟢 DenizKızı</div>
+      <div class="player">🟢 İzmirli</div>
+      <div class="player">🟢 Güneş</div>
+      <div class="player">🟢 Martı</div>
+      <div class="player">🟢 Mavi</div>
+    </aside>
+  </div>
+
+  <section class="panel chat">
+    <h2>💬 SALON SOHBETİ</h2>
+    <div class="chat-messages" id="chatMessages">İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Mesajınızı yazın...">
+      <button id="chatSendBtn">GÖNDER</button>
+    </div>
+  </section>
+
+  <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 </div>
-<div class="table-status"></div>
-<button class="sit-button">MASAYA OTUR</button>
-</div>
 
-<div class="game-table">
-<h3>MASA 2</h3>
-<div class="seats">
-<div class="seat empty">OTUR</div>
-<div class="seat">👤 DenizKızı</div>
-<div class="seat empty">OTUR</div>
-<div class="seat empty">OTUR</div>
-</div>
-<div class="table-status"></div>
-<button class="sit-button">MASAYA OTUR</button>
-</div>
-
-<div class="game-table">
-<h3>MASA 3</h3>
-<div class="seats">
-<div class="seat">👤 İzmirli</div>
-<div class="seat">👤 Güneş</div>
-<div class="seat">👤 Martı</div>
-<div class="seat">👤 Mavi</div>
-</div>
-<div class="table-status"></div>
-<button class="sit-button" disabled>MASA DOLU</button>
-</div>
-
-<div class="game-table">
-<h3>MASA 4</h3>
-<div class="seats">
-<div class="seat empty">OTUR</div>
-<div class="seat empty">OTUR</div>
-<div class="seat empty">OTUR</div>
-<div class="seat empty">OTUR</div>
-</div>
-<div class="table-status"></div>
-<button class="sit-button">MASAYA OTUR</button>
-</div>
-
-</div>
-</main>
-
-<aside class="panel">
-<h2>🟢 ÇEVRİMİÇİ OYUNCULAR</h2>
-<div class="player">🟢 MaviDeniz</div>
-<div class="player">🟢 Ege35</div>
-<div class="player">🟢 DenizKızı</div>
-<div class="player">🟢 İzmirli</div>
-<div class="player">🟢 Güneş</div>
-<div class="player">🟢 Martı</div>
-<div class="player">🟢 Mavi</div>
-</aside>
-
-</div>
-
-<section class="panel chat">
-<h2>💬 SALON SOHBETİ</h2>
-<div class="chat-messages" id="chatMessages">İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>
-<div class="chat-input">
-<input id="chatInput" placeholder="Mesajınızı yazın...">
-<button id="chatSendBtn">GÖNDER</button>
-</div>
-</section>
-
-<footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
-
-<div id="accountModal">
-<div class="modal-box">
-<h2 id="modalTitle">ÜYE OL</h2>
-<input id="accountNick" placeholder="Kullanıcı adı">
-<input id="accountEmail" type="email" placeholder="E-posta adresi">
-<input id="accountPassword" type="password" placeholder="Şifre">
-<button id="accountSubmit">KAYIT OL</button>
-<button id="accountClose">KAPAT</button>
-</div>
-</div>
-
+<!-- ================= 3. MASA İÇİ 106 TAŞLI ISTAKA ================= -->
 <div id="okeyGameModal">
-<div class="okey-board">
-  <div class="okey-top">
-    <div>
-      <strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">Sıra sende</span>
-    </div>
-    <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;">MASADAN KALK</button>
-  </div>
-
-  <div class="okey-center">
-    <div class="okey-box">
-      <div style="font-size:12px;margin-bottom:4px;">Gösterge</div>
-      <div id="indicatorTileBox"></div>
-    </div>
-    <div class="okey-box">
-      <div style="font-size:12px;margin-bottom:4px;">Deste (Tıkla & Çek)</div>
-      <div id="deckDrawPile" class="deck-stack" title="Desteden taş çek">
-        <span id="deckCount">48</span>
+  <div class="okey-board">
+    <div class="okey-top">
+      <div>
+        <strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">Sıra sende</span>
       </div>
+      <button id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;">MASADAN KALK</button>
     </div>
-    <div class="okey-box">
-      <div style="font-size:12px;margin-bottom:4px;">Okey Taşı</div>
-      <div id="okeyTileBox"></div>
-    </div>
-  </div>
 
-  <div class="rack-area">
-    <div class="rack-wrap">
-      <div class="rack-quick-links">
-        <span id="quickSeriDiz">Seri Diz</span>
-        <span id="quickCifteDiz">Çifte Diz</span>
+    <div class="okey-center">
+      <div class="okey-box">
+        <div style="font-size:12px;margin-bottom:4px;">Gösterge</div>
+        <div id="indicatorTileBox"></div>
       </div>
-      <div class="okey-rack">
-        <div class="rack-row" id="rackRowTop"></div>
-        <div class="rack-row" id="rackRowBottom"></div>
+      <div class="okey-box">
+        <div style="font-size:12px;margin-bottom:4px;">Deste (Tıkla & Çek)</div>
+        <div id="deckDrawPile" class="deck-stack" title="Desteden taş çek">
+          <span id="deckCount">48</span>
+        </div>
+      </div>
+      <div class="okey-box">
+        <div style="font-size:12px;margin-bottom:4px;">Okey Taşı</div>
+        <div id="okeyTileBox"></div>
       </div>
     </div>
 
-    <div class="discard-corner" id="discardDropZone" title="Atmak istediğin taşı buraya sürükle">
-      <div class="label">Atılan Taş</div>
-      <div id="discardTileBox"><span style="font-size:10px;opacity:.65;">Boş</span></div>
-    </div>
-  </div>
+    <div class="rack-area">
+      <div class="rack-wrap">
+        <div class="rack-quick-links">
+          <span id="quickSeriDiz">Seri Diz</span>
+          <span id="quickCifteDiz">Çifte Diz</span>
+        </div>
+        <div class="okey-rack">
+          <div class="rack-row" id="rackRowTop"></div>
+          <div class="rack-row" id="rackRowBottom"></div>
+        </div>
+      </div>
 
-  <div class="okey-log" id="okeyLog">Taşları sürükleyerek yerini değiştir. Atmak için sağdaki kareye sürükle veya çift tıkla.</div>
-</div>
+      <div class="discard-corner" id="discardDropZone" title="Atmak istediğin taşı buraya sürükle">
+        <div class="label">Atılan Taş</div>
+        <div id="discardTileBox"><span style="font-size:10px;opacity:.65;">Boş</span></div>
+      </div>
+    </div>
+
+    <div class="okey-log" id="okeyLog">Taşları sürükleyerek yerini değiştir. Atmak için sağdaki kareye sürükle veya çift tıkla.</div>
+  </div>
 </div>
 
 <script>
 const SUPABASE_URL = 'https://effeuhkzwamxhgmnhflk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F';
-
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentUsername = null;
 let guestNick = '';
-let currentMode = 'register';
+let authMode = 'login';
 const renderedMessageIds = new Set();
 
-const modal = document.getElementById('accountModal');
-const nickInput = document.getElementById('accountNick');
-const emailInput = document.getElementById('accountEmail');
-const passwordInput = document.getElementById('accountPassword');
-const submitButton = document.getElementById('accountSubmit');
-const logoutBtn = document.getElementById('logoutBtn');
+const landingScreen = document.getElementById('landingScreen');
+const lobbyApp = document.getElementById('lobbyApp');
+const tabLogin = document.getElementById('tabLogin');
+const tabRegister = document.getElementById('tabRegister');
+const emailField = document.getElementById('emailField');
+const submitBtn = document.getElementById('submitBtn');
+const authStatus = document.getElementById('authStatus');
+
+function setAuthMode(next) {
+  authMode = next;
+  tabLogin.classList.toggle('active', authMode === 'login');
+  tabRegister.classList.toggle('active', authMode === 'register');
+  emailField.style.display = authMode === 'register' ? 'block' : 'none';
+  submitBtn.textContent = authMode === 'register' ? 'KAYIT OL' : 'GİRİŞ YAP';
+  authStatus.textContent = '';
+}
+
+tabLogin.onclick = () => setAuthMode('login');
+tabRegister.onclick = () => setAuthMode('register');
+document.getElementById('topLoginBtn').onclick = () => { setAuthMode('login'); document.getElementById('nickInput').focus(); };
+document.getElementById('topRegisterBtn').onclick = () => { setAuthMode('register'); document.getElementById('nickInput').focus(); };
+document.getElementById('ctaFocusLogin').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); document.getElementById('nickInput').focus(); };
+
+function getActiveNick() {
+  return currentUsername || guestNick || '';
+}
+
+function showLobby() {
+  landingScreen.style.display = 'none';
+  lobbyApp.style.display = 'block';
+  document.getElementById('welcome').textContent = 'Hoş geldin, ' + getActiveNick();
+}
+
+function showLanding() {
+  lobbyApp.style.display = 'none';
+  landingScreen.style.display = 'flex';
+  loadTopPlayers();
+}
+
+async function loadTopPlayers() {
+  const list = document.getElementById('topPlayersList');
+  const { data, error } = await supabaseClient
+    .from('players')
+    .select('username, points, bowl')
+    .order('points', { ascending: false })
+    .limit(10);
+
+  if (error || !data || data.length === 0) {
+    list.innerHTML = '<li><span>Henüz sıralama verisi yok.</span></li>';
+    return;
+  }
+
+  list.innerHTML = '';
+  data.forEach((p, idx) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span><span class="rank-badge">${idx + 1}</span>${escapeHtml(p.username || 'Oyuncu')}</span><strong>${Number(p.points || 0).toLocaleString('tr-TR')} puan</strong>`;
+    list.appendChild(li);
+  });
+}
+
+document.getElementById('guestBtn').onclick = () => {
+  const nick = (document.getElementById('nickInput').value || prompt('Misafir nickinizi yazın:') || '').trim();
+  if (!nick) {
+    authStatus.textContent = 'Misafir girişi için bir nick yazın.';
+    return;
+  }
+  guestNick = nick;
+  currentUser = null;
+  currentUsername = null;
+  document.getElementById('pointsButton').textContent = '⭐ PUAN: 0';
+  document.getElementById('bowlButton').textContent = '🏆 ÇANAK: 0';
+  showLobby();
+};
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nick = document.getElementById('nickInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('passwordInput').value;
+
+  if (!nick || password.length < 6 || (authMode === 'register' && !email)) {
+    authStatus.textContent = 'Bilgileri eksiksiz girin (şifre en az 6 karakter).';
+    return;
+  }
+
+  submitBtn.disabled = true;
+  authStatus.textContent = 'İşlem yapılıyor...';
+
+  try {
+    if (authMode === 'register') {
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) { authStatus.textContent = error.message; return; }
+      if (!data.user || !data.session) {
+        authStatus.textContent = 'Kayıt oluşturuldu. E-posta onayından sonra giriş yapın.';
+        return;
+      }
+      const { error: profileError } = await supabaseClient
+        .from('players')
+        .insert({ id: data.user.id, username: nick, email });
+      if (profileError) { authStatus.textContent = profileError.message; return; }
+
+      currentUser = data.user;
+      currentUsername = nick;
+      guestNick = '';
+      showLobby();
+    } else {
+      const { data, error } = await supabaseClient.functions.invoke('smooth-service', {
+        body: { nick, password }
+      });
+      if (error) { authStatus.textContent = error.message; return; }
+      if (data?.error) { authStatus.textContent = data.error; return; }
+
+      if (data?.session) {
+        const { error: sessionError } = await supabaseClient.auth.setSession(data.session);
+        if (sessionError) { authStatus.textContent = sessionError.message; return; }
+      }
+
+      const userObj = data?.session?.user || data?.user || null;
+      currentUser = userObj;
+      guestNick = '';
+
+      if (userObj?.id) {
+        const { data: profile } = await supabaseClient
+          .from('players')
+          .select('username, points, bowl')
+          .eq('id', userObj.id)
+          .maybeSingle();
+
+        currentUsername = profile?.username || nick;
+        if (profile) {
+          document.getElementById('pointsButton').textContent = '⭐ PUAN: ' + (profile.points ?? 0);
+          document.getElementById('bowlButton').textContent = '🏆 ÇANAK: ' + (profile.bowl ?? 0);
+        }
+      } else {
+        currentUsername = nick;
+      }
+
+      showLobby();
+    }
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+document.getElementById('logoutBtn').onclick = async () => {
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  currentUsername = null;
+  guestNick = '';
+  document.getElementById('pointsButton').textContent = '⭐ PUAN: 0';
+  document.getElementById('bowlButton').textContent = '🏆 ÇANAK: 0';
+  showLanding();
+};
 
 /* --- 106 TAŞLI KLASİK OKEY MOTORU --- */
 const COLORS = ['red', 'black', 'blue', 'yellow'];
@@ -403,21 +643,10 @@ function renderTileElement(tile, options = {}) {
 
   if (options.draggable) {
     el.draggable = true;
-    el.addEventListener('dragstart', () => {
-      draggedTileId = tile.id;
-      el.classList.add('dragging');
-    });
-    el.addEventListener('dragend', () => {
-      draggedTileId = null;
-      el.classList.remove('dragging');
-    });
-    el.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      el.classList.add('drag-over');
-    });
-    el.addEventListener('dragleave', () => {
-      el.classList.remove('drag-over');
-    });
+    el.addEventListener('dragstart', () => { draggedTileId = tile.id; el.classList.add('dragging'); });
+    el.addEventListener('dragend', () => { draggedTileId = null; el.classList.remove('dragging'); });
+    el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drag-over'); });
+    el.addEventListener('dragleave', () => { el.classList.remove('drag-over'); });
     el.addEventListener('drop', (e) => {
       e.preventDefault();
       el.classList.remove('drag-over');
@@ -429,11 +658,8 @@ function renderTileElement(tile, options = {}) {
       okeyState.rack.splice(toIdx, 0, moved);
       renderOkeyBoard();
     });
-    el.addEventListener('dblclick', () => {
-      discardTileById(tile.id);
-    });
+    el.addEventListener('dblclick', () => discardTileById(tile.id));
   }
-
   return el;
 }
 
@@ -448,7 +674,7 @@ function deal106Hand() {
   const okeySpec = { color: indicator.color, num: nextNum };
 
   const rack = deck.splice(0, 15);
-  deck.splice(0, 42); // 3 botun 14'er taşı
+  deck.splice(0, 42);
 
   okeyState.deck = deck;
   okeyState.discardPile = [];
@@ -470,9 +696,8 @@ function renderOkeyBoard() {
       ? (okeyState.hasDrawn ? 'Sıra sende (Taş at)' : 'Sıra sende (Desteden taş çek)')
       : 'Bot oynuyor...';
 
-  const deckBtn = document.getElementById('deckDrawPile');
   const canDraw = okeyState.turn === 'player' && !okeyState.hasDrawn && okeyState.deck.length > 0;
-  deckBtn.classList.toggle('disabled', !canDraw);
+  document.getElementById('deckDrawPile').classList.toggle('disabled', !canDraw);
 
   const indBox = document.getElementById('indicatorTileBox');
   indBox.innerHTML = '';
@@ -487,11 +712,8 @@ function renderOkeyBoard() {
   const disBox = document.getElementById('discardTileBox');
   disBox.innerHTML = '';
   const topDiscard = okeyState.discardPile[okeyState.discardPile.length - 1];
-  if (topDiscard) {
-    disBox.appendChild(renderTileElement(topDiscard));
-  } else {
-    disBox.innerHTML = '<span style="font-size:10px;opacity:.65;">Boş</span>';
-  }
+  if (topDiscard) disBox.appendChild(renderTileElement(topDiscard));
+  else disBox.innerHTML = '<span style="font-size:10px;opacity:.65;">Boş</span>';
 
   const topRow = document.getElementById('rackRowTop');
   const botRow = document.getElementById('rackRowBottom');
@@ -535,7 +757,6 @@ function discardTileById(tileId) {
   setTimeout(runBotTurn, 650);
 }
 
-// Ortadaki Desteden Çekme
 document.getElementById('deckDrawPile').addEventListener('click', () => {
   if (okeyState.turn !== 'player' || okeyState.hasDrawn || okeyState.deck.length === 0) return;
   const tile = okeyState.deck.pop();
@@ -545,26 +766,17 @@ document.getElementById('deckDrawPile').addEventListener('click', () => {
   setOkeyLog('Desteden taş çektin. Şimdi 1 taş at.');
 });
 
-// Sağdaki Atılan Taş Karesine Sürükle-Bırak
 const discardDropZone = document.getElementById('discardDropZone');
-discardDropZone.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  discardDropZone.classList.add('drag-over');
-});
-discardDropZone.addEventListener('dragleave', () => {
-  discardDropZone.classList.remove('drag-over');
-});
+discardDropZone.addEventListener('dragover', (e) => { e.preventDefault(); discardDropZone.classList.add('drag-over'); });
+discardDropZone.addEventListener('dragleave', () => { discardDropZone.classList.remove('drag-over'); });
 discardDropZone.addEventListener('drop', (e) => {
   e.preventDefault();
   discardDropZone.classList.remove('drag-over');
   if (draggedTileId !== null) discardTileById(draggedTileId);
 });
 
-// Istaka Sol Üst: Seri Diz / Çifte Diz
 document.getElementById('quickSeriDiz').addEventListener('click', () => {
-  okeyState.rack.sort((a, b) =>
-    COLORS.indexOf(a.color) - COLORS.indexOf(b.color) || a.num - b.num
-  );
+  okeyState.rack.sort((a, b) => COLORS.indexOf(a.color) - COLORS.indexOf(b.color) || a.num - b.num);
   renderOkeyBoard();
 });
 
@@ -589,26 +801,12 @@ function openOkeyTableModal(tableName, onLeaveCallback) {
   document.getElementById('okeyGameModal').style.display = 'flex';
 }
 
-function closeOkeyTableModal() {
+document.getElementById('okeyLeaveBtn').addEventListener('click', () => {
   document.getElementById('okeyGameModal').style.display = 'none';
-  if (typeof okeyState.onLeaveCallback === 'function') {
-    okeyState.onLeaveCallback();
-  }
-}
+  if (typeof okeyState.onLeaveCallback === 'function') okeyState.onLeaveCallback();
+});
 
-document.getElementById('okeyLeaveBtn').addEventListener('click', closeOkeyTableModal);
-
-/* --- LOBİ & AUTH --- */
-function getActiveNick() {
-  return currentUsername || guestNick || '';
-}
-
-function updateAuthUI() {
-  const activeName = getActiveNick();
-  document.getElementById('welcome').textContent = activeName ? ' Hoş geldin, ' + activeName : '';
-  logoutBtn.style.display = (currentUser || guestNick) ? 'inline-block' : 'none';
-}
-
+/* --- MASALAR & SOHBET --- */
 function normalizeEmptySeats(root = document) {
   root.querySelectorAll('.seat').forEach(seat => {
     if (seat.textContent.includes('Boş Koltuk') || seat.classList.contains('empty')) {
@@ -623,7 +821,6 @@ function bindTableEvents(table) {
   table.dataset.bound = '1';
 
   normalizeEmptySeats(table);
-
   const tableName = table.querySelector('h3')?.textContent?.trim() || 'MASA';
   const seats = table.querySelectorAll('.seat');
   const status = table.querySelector('.table-status');
@@ -651,13 +848,7 @@ function bindTableEvents(table) {
   seats.forEach(seat => {
     seat.addEventListener('click', () => {
       const nick = getActiveNick();
-      if (!seat.classList.contains('empty')) return;
-      if (!nick) {
-        alert('Önce misafir girişi veya üye girişi yapmalısın.');
-        return;
-      }
-      if (mySeat) return;
-
+      if (!seat.classList.contains('empty') || !nick || mySeat) return;
       seat.classList.remove('empty', 'bot');
       seat.textContent = '👤 ' + nick;
       mySeat = seat;
@@ -672,10 +863,7 @@ function bindTableEvents(table) {
       if (mySeat) {
         leaveMySeatToBot();
       } else {
-        if (!nick) {
-          alert('Önce misafir girişi veya üye girişi yapmalısın.');
-          return;
-        }
+        if (!nick) return;
         const empty = [...seats].find(s => s.classList.contains('empty'));
         if (!empty) return;
         empty.classList.remove('empty', 'bot');
@@ -714,165 +902,32 @@ async function loadOnlineTables() {
     .from('game_tables')
     .select('*')
     .order('id', { ascending: true });
-
-  if (error) {
-    console.error('Masa yükleme hatası:', error);
-    return;
-  }
-
+  if (error) return;
   const grid = document.querySelector('.table-grid');
   grid.querySelectorAll('[data-online-table-id]').forEach(t => t.remove());
   (data || []).forEach(item => grid.appendChild(createOnlineTableElement(item)));
 }
 
-function openModal(mode) {
-  currentMode = mode;
-  modal.style.display = 'flex';
-  document.getElementById('modalTitle').textContent = mode === 'register' ? 'ÜYE OL' : 'GİRİŞ YAP';
-  submitButton.textContent = mode === 'register' ? 'KAYIT OL' : 'GİRİŞ YAP';
-  emailInput.style.display = mode === 'register' ? 'block' : 'none';
-  nickInput.value = '';
-  emailInput.value = '';
-  passwordInput.value = '';
-}
-
-document.getElementById('registerBtn').onclick = () => openModal('register');
-document.getElementById('loginBtn').onclick = () => openModal('login');
-document.getElementById('accountClose').onclick = () => { modal.style.display = 'none'; };
-
-document.getElementById('guestLogin').onclick = () => {
-  const nick = prompt('Misafir nickinizi yazın:');
-  if (nick && nick.trim()) {
-    guestNick = nick.trim();
-    updateAuthUI();
-    alert('Hoş geldin, ' + guestNick + '!');
-  }
-};
-
-logoutBtn.onclick = async () => {
-  await supabaseClient.auth.signOut();
-  currentUser = null;
-  currentUsername = null;
-  guestNick = '';
-  document.getElementById('pointsButton').textContent = '⭐ PUAN: 0';
-  document.getElementById('bowlButton').textContent = '🏆 ÇANAK: 0';
-  updateAuthUI();
-};
-
-submitButton.onclick = async () => {
-  const nick = nickInput.value.trim();
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-
-  if (currentMode === 'register' && (!nick || !email)) {
-    alert('Kullanıcı adı ve e-posta gerekli.');
-    return;
-  }
-  if (currentMode !== 'register' && !nick) {
-    alert('Kullanıcı adı gerekli.');
-    return;
-  }
-  if (password.length < 6) {
-    alert('Şifre en az 6 karakter olmalı.');
-    return;
-  }
-
-  submitButton.disabled = true;
-
-  try {
-    if (currentMode === 'register') {
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) { alert(error.message); return; }
-      if (!data.user || !data.session) {
-        alert('Kayıt oluşturuldu. E-posta onayı gerekiyor.');
-        return;
-      }
-      const { error: profileError } = await supabaseClient
-        .from('players')
-        .insert({ id: data.user.id, username: nick, email });
-      if (profileError) { alert('Profil kaydı yapılamadı: ' + profileError.message); return; }
-
-      currentUser = data.user;
-      currentUsername = nick;
-      updateAuthUI();
-      alert('Üyeliğin başarıyla oluşturuldu!');
-      modal.style.display = 'none';
-    } else {
-      const { data, error } = await supabaseClient.functions.invoke('smooth-service', {
-        body: { nick, password }
-      });
-      if (error) { alert(error.message); return; }
-      if (data?.error) { alert(data.error); return; }
-
-      if (data?.session) {
-        const { error: sessionError } = await supabaseClient.auth.setSession(data.session);
-        if (sessionError) { alert(sessionError.message); return; }
-      }
-
-      const userObj = data?.session?.user || data?.user || null;
-      currentUser = userObj;
-
-      if (userObj?.id) {
-        const { data: profile } = await supabaseClient
-          .from('players')
-          .select('username,points,bowl')
-          .eq('id', userObj.id)
-          .maybeSingle();
-
-        currentUsername = profile?.username || nick;
-        if (profile) {
-          document.getElementById('pointsButton').textContent = '⭐ PUAN: ' + (profile.points ?? 0);
-          document.getElementById('bowlButton').textContent = '🏆 ÇANAK: ' + (profile.bowl ?? 0);
-        }
-      } else {
-        currentUsername = nick;
-      }
-
-      updateAuthUI();
-      alert('Giriş başarılı!');
-      modal.style.display = 'none';
-    }
-  } catch (err) {
-    alert('Bir hata oluştu: ' + err.message);
-  } finally {
-    submitButton.disabled = false;
-  }
-};
-
 document.querySelectorAll('.game-table').forEach(bindTableEvents);
 
 document.getElementById('newTableBtnTop').addEventListener('click', async () => {
   if (!currentUser) {
-    alert('Masa açmak için önce üye girişi yapmalısın.');
+    alert('Masa açmak için üye girişi yapmalısın.');
     return;
   }
-
   const grid = document.querySelector('.table-grid');
   const number = grid.querySelectorAll('.game-table').length + 1;
-
   const { data: savedTable, error } = await supabaseClient
     .from('game_tables')
-    .insert({
-      table_name: 'Masa ' + number,
-      created_by: currentUser.id
-    })
+    .insert({ table_name: 'Masa ' + number, created_by: currentUser.id })
     .select()
     .single();
-
-  if (error) {
-    alert('Masa kaydedilemedi: ' + error.message);
-    return;
-  }
-
+  if (error) { alert('Masa kaydedilemedi: ' + error.message); return; }
   grid.appendChild(createOnlineTableElement(savedTable));
 });
 
 function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function appendChatMessage(sender, text, id = null) {
@@ -893,12 +948,7 @@ async function loadLobbyMessages() {
     .select('id, sender, message, created_at')
     .order('id', { ascending: true })
     .limit(50);
-
-  if (error) {
-    console.error('Sohbet yükleme hatası:', error);
-    return;
-  }
-
+  if (error) return;
   const box = document.getElementById('chatMessages');
   box.innerHTML = "<div>İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>";
   (data || []).forEach(row => appendChatMessage(row.sender, row.message, row.id));
@@ -909,19 +959,11 @@ async function sendChatMessage() {
   const sendBtn = document.getElementById('chatSendBtn');
   const text = input.value.trim();
   if (!text) return;
-
   const sender = getActiveNick() || 'Misafir';
   sendBtn.disabled = true;
-
   try {
-    const { error } = await supabaseClient
-      .from('lobby_messages')
-      .insert({ sender, message: text });
-
-    if (error) {
-      alert('Mesaj gönderilemedi: ' + error.message);
-      return;
-    }
+    const { error } = await supabaseClient.from('lobby_messages').insert({ sender, message: text });
+    if (error) { alert('Mesaj gönderilemedi: ' + error.message); return; }
     input.value = '';
   } finally {
     sendBtn.disabled = false;
@@ -931,14 +973,10 @@ async function sendChatMessage() {
 function subscribeLobbyChat() {
   supabaseClient
     .channel('lobby-chat-room')
-    .on(
-      'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'lobby_messages' },
-      payload => {
-        const row = payload.new;
-        if (row) appendChatMessage(row.sender, row.message, row.id);
-      }
-    )
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'lobby_messages' }, payload => {
+      const row = payload.new;
+      if (row) appendChatMessage(row.sender, row.message, row.id);
+    })
     .subscribe();
 }
 
@@ -947,6 +985,7 @@ document.getElementById('chatInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendChatMessage();
 });
 
+loadTopPlayers();
 normalizeEmptySeats();
 loadLobbyMessages();
 subscribeLobbyChat();
