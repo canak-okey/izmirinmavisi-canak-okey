@@ -255,7 +255,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
 .rack-header-row{
   max-width:880px;margin:0 auto 4px;
-  display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;
+  display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;
 }
 .canak-pill{
   background:rgba(6,24,13,.88);border:1.5px solid #ffd43b;color:#ffe68a;
@@ -410,10 +410,10 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
       <div class="info-box">
         <h3>❓ Nasıl Oynanır?</h3>
         <ul class="guide-list">
-          <li><strong>MASA AÇ</strong> ile açtığın masa lobide herkese görünür.</li>
+          <li><strong>MASA AÇ</strong> ile açtığın masa lobide tüm oyunculara anında görünür.</li>
           <li>Çevrimiçi listede kimin hangi masayı açtığı ve oynadığı yazılır.</li>
-          <li>Kurucu çıkarsa 👑 yetkisi sıradaki oyuncuya geçer; masa boşalınca kapanır.</li>
-          <li><strong>EL AÇ</strong> (+100) ve <strong>BİTİR</strong> ile çanak ve sağdaki puan tablosu güncellenir.</li>
+          <li>Kurucu çıkarsa 👑 yetkisi sıradaki oyuncuya geçer; gerçek oyuncu kalmayınca masa kapanır.</li>
+          <li><strong>BOT DOLDUR</strong> ile 4/4 başlatmayı hızlıca test edebilirsin.</li>
         </ul>
       </div>
     </div>
@@ -589,6 +589,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
       <div class="rack-header-row">
         <span class="canak-pill" data-canak-pot>Çanak: 0</span>
+        <button type="button" id="btn-fill-bots" style="background:#5b21b6;border-color:#c4b5fd;margin:0;padding:5px 11px;font-size:11.5px;">BOT DOLDUR</button>
         <button type="button" id="btn-start-game" style="background:#d97706;border-color:#fde047;margin:0;padding:5px 12px;font-size:11.5px;" disabled>BAŞLAT (0/4)</button>
         <button type="button" id="btn-el-ac" data-action="open-hand" style="background:#0c78a6;border-color:#5ce1ff;margin:0;padding:5px 11px;font-size:11.5px;">EL AÇ (+100)</button>
         <button type="button" id="okeyFinishBtn" data-action="finish-round" style="background:#198754;border-color:#7cf5a8;margin:0;padding:5px 12px;font-size:11.5px;">BİTİR</button>
@@ -735,14 +736,23 @@ function updateEmptyLobbyNote() {
   }
 }
 
+function getHumanSeatCount(tableKey) {
+  const seatMap = tableSeatMaps[tableKey] || {};
+  return [0, 1, 2, 3].filter(i => seatMap[i] && !seatMap[i].isBot).length;
+}
+function getFilledSeatCount(tableKey) {
+  const seatMap = tableSeatMaps[tableKey] || {};
+  return [0, 1, 2, 3].filter(i => !!seatMap[i]).length;
+}
+
 function getHostedTableKeyForNick(nick) {
-  return Object.keys(tableHosts).find(k => tableHosts[k] === nick && (getFilledSeatCount(k) > 0 || activeTableKey === k)) || null;
+  return Object.keys(tableHosts).find(k => tableHosts[k] === nick && (getHumanSeatCount(k) > 0 || activeTableKey === k)) || null;
 }
 
 function getPlayingTableKeyForNick(nick) {
   if (activeTableKey && getActiveNick() === nick && mySeatIndex !== null) return activeTableKey;
   for (const [tKey, seatMap] of Object.entries(tableSeatMaps)) {
-    if (Object.values(seatMap || {}).some(p => p?.nick === nick)) return tKey;
+    if (Object.values(seatMap || {}).some(p => p && !p.isBot && p.nick === nick)) return tKey;
   }
   return null;
 }
@@ -809,6 +819,15 @@ function broadcastCloseTableToLobby(tableKey) {
   });
 }
 
+function requestOpenTablesFromLobby() {
+  if (!lobbyPresenceChannel) return;
+  lobbyPresenceChannel.send({
+    type: 'broadcast',
+    event: 'request_open_tables',
+    payload: { requester: getActiveNick() || 'Misafir' }
+  });
+}
+
 function removeTableCard(tableKey) {
   const el = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
   if (el) el.remove();
@@ -828,14 +847,25 @@ function removeTableCard(tableKey) {
 function joinLobbyPresence() {
   leaveLobbyPresence();
   const nick = getActiveNick() || 'Misafir';
-  lobbyPresenceChannel = supabaseClient.channel('lobby-presence-room', { config: { presence: { key: nick + '-' + Math.random().toString(36).slice(2, 7) } } });
+  lobbyPresenceChannel = supabaseClient.channel('lobby-presence-room', {
+    config: {
+      presence: { key: nick + '-' + Math.random().toString(36).slice(2, 7) },
+      broadcast: { self: true }
+    }
+  });
   lobbyPresenceChannel
     .on('presence', { event: 'sync' }, () => renderOnlinePlayers(lobbyPresenceChannel.presenceState()))
+    .on('broadcast', { event: 'request_open_tables' }, () => {
+      Object.keys(tableConfigs).forEach(tKey => {
+        if (getHumanSeatCount(tKey) > 0 || activeTableKey === tKey) broadcastOpenTableToLobby(tKey);
+      });
+    })
     .on('broadcast', { event: 'open_table' }, ({ payload }) => {
       if (!payload?.tableKey) return;
       ensureCustomTableCard(payload.tableKey, payload.title, payload.host, payload.cfg);
       if (payload.seats) tableSeatMaps[payload.tableKey] = payload.seats;
       if (typeof payload.started === 'boolean') tableStarted[payload.tableKey] = payload.started;
+      transferOrClearHost(payload.tableKey);
       renderTableSeatsUI(payload.tableKey);
       watchAllTablePresences();
       renderOnlinePlayers(lobbyPresenceChannel.presenceState());
@@ -848,6 +878,7 @@ function joinLobbyPresence() {
     .subscribe(async s => {
       if (s === 'SUBSCRIBED') {
         await syncLobbyPresenceMeta();
+        requestOpenTablesFromLobby();
         Object.keys(tableConfigs).forEach(broadcastOpenTableToLobby);
       }
     });
@@ -889,10 +920,6 @@ function ensureTableScores(tableKey) {
   if (!tableScores[tableKey]) tableScores[tableKey] = [0, 0, 0, 0];
   return tableScores[tableKey];
 }
-function getFilledSeatCount(tableKey) {
-  const seatMap = tableSeatMaps[tableKey] || {};
-  return [0, 1, 2, 3].filter(i => !!seatMap[i]).length;
-}
 function isTableHost(tableKey) {
   const nick = getActiveNick() || 'Misafir';
   return tableHosts[tableKey] === nick;
@@ -900,14 +927,14 @@ function isTableHost(tableKey) {
 
 function transferOrClearHost(tableKey) {
   const seatMap = tableSeatMaps[tableKey] || {};
-  const remaining = [0, 1, 2, 3].map(i => seatMap[i]?.nick).filter(Boolean);
-  if (remaining.length === 0) {
+  const remainingHumans = [0, 1, 2, 3].map(i => seatMap[i]).filter(p => p && !p.isBot).map(p => p.nick);
+  if (remainingHumans.length === 0) {
     delete tableHosts[tableKey];
     tableStarted[tableKey] = false;
     return null;
   }
-  if (!remaining.includes(tableHosts[tableKey])) {
-    tableHosts[tableKey] = remaining[0];
+  if (!remainingHumans.includes(tableHosts[tableKey])) {
+    tableHosts[tableKey] = remainingHumans[0];
   }
   return tableHosts[tableKey];
 }
@@ -949,9 +976,19 @@ function renderScoreboardSidebar(tableKey) {
   rowsEl.innerHTML = [0, 1, 2, 3].map(i => {
     const occ = seatMap[i];
     const label = occ ? occ.nick : (getTableCfg(tableKey).bot ? `Bot ${i + 1}` : `Koltuk ${i + 1}`);
-    const hostTag = tableHosts[tableKey] === occ?.nick ? ' 👑' : '';
+    const hostTag = (occ && !occ.isBot && tableHosts[tableKey] === occ.nick) ? ' 👑' : '';
     return `<div class="score-row"><span>${escapeHtml(label)}${hostTag}</span><strong>${Number(scores[i] || 0).toLocaleString('tr-TR')}p</strong></div>`;
   }).join('');
+}
+
+function updateFillBotsButtonUI(tableKey) {
+  const btn = document.getElementById('btn-fill-bots');
+  if (!btn || !tableKey) return;
+  const filled = getFilledSeatCount(tableKey);
+  const started = !!tableStarted[tableKey];
+  const host = isTableHost(tableKey);
+  btn.disabled = started || !host || filled >= 4;
+  btn.textContent = filled >= 4 ? 'DOLU (4/4)' : 'BOT DOLDUR';
 }
 
 function updateStartButtonUI(tableKey) {
@@ -961,10 +998,47 @@ function updateStartButtonUI(tableKey) {
   const started = !!tableStarted[tableKey];
   const host = isTableHost(tableKey);
 
-  if (started) { btn.textContent = 'OYUN BAŞLADI'; btn.disabled = true; return; }
-  btn.textContent = `BAŞLAT (${filled}/4)`;
-  btn.disabled = !(filled === 4 && host);
+  if (started) { btn.textContent = 'OYUN BAŞLADI'; btn.disabled = true; }
+  else { btn.textContent = `BAŞLAT (${filled}/4)`; btn.disabled = !(filled === 4 && host); }
+  updateFillBotsButtonUI(tableKey);
 }
+
+function fillEmptySeatsWithBots(tableKey) {
+  if (!tableKey || !isTableHost(tableKey)) {
+    setOkeyLog('Boş sandalyeleri sadece masa kurucusu botla doldurabilir.');
+    return false;
+  }
+  const cfg = getTableCfg(tableKey);
+  cfg.bot = true;
+  tableConfigs[tableKey] = cfg;
+
+  const seatMap = tableSeatMaps[tableKey] || {};
+  let added = 0;
+  for (let i = 0; i < 4; i++) {
+    if (!seatMap[i]) {
+      seatMap[i] = { nick: `Bot ${i + 1}`, points: 0, bowl: 0, isBot: true };
+      added++;
+    }
+  }
+  tableSeatMaps[tableKey] = seatMap;
+  renderTableSeatsUI(tableKey);
+  updateStartButtonUI(tableKey);
+  broadcastOpenTableToLobby(tableKey);
+
+  if (activeTableChannel) {
+    activeTableChannel.send({
+      type: 'broadcast',
+      event: 'seats_synced',
+      payload: { tableKey, seats: seatMap }
+    });
+  }
+  setOkeyLog(added > 0 ? `${added} boş sandalye botla dolduruldu (4/4). BAŞLAT düğmesine basabilirsin.` : 'Masada boş sandalye kalmadı (4/4).');
+  return true;
+}
+
+document.getElementById('btn-fill-bots').addEventListener('click', () => {
+  if (activeTableKey) fillEmptySeatsWithBots(activeTableKey);
+});
 
 function renderTableOnlineBox(tableKey) {
   const listEl = document.getElementById('tableOnlinePlayersList');
@@ -972,11 +1046,12 @@ function renderTableOnlineBox(tableKey) {
   const seatMap = tableSeatMaps[tableKey] || {};
   const cfg = getTableCfg(tableKey);
   listEl.innerHTML = [0, 1, 2, 3].map(i => {
-    if (seatMap[i]) {
-      const crown = tableHosts[tableKey] === seatMap[i].nick ? ' 👑' : '';
-      return `<div class="table-online-item">🪑 ${escapeHtml(seatMap[i].nick)}${crown}</div>`;
+    const occ = seatMap[i];
+    if (occ && !occ.isBot) {
+      const crown = tableHosts[tableKey] === occ.nick ? ' 👑' : '';
+      return `<div class="table-online-item">🪑 ${escapeHtml(occ.nick)}${crown}</div>`;
     }
-    if (cfg.bot) return `<div class="table-online-item" style="color:#085d85;">🤖 Bot ${i + 1} (Boş)</div>`;
+    if (occ?.isBot || cfg.bot) return `<div class="table-online-item" style="color:#085d85;">🤖 ${escapeHtml(occ?.nick || `Bot ${i + 1}`)}</div>`;
     return `<div class="table-online-item" style="opacity:.55;">— Boş Sandalye ${i + 1}</div>`;
   }).join('');
 }
@@ -986,23 +1061,24 @@ function renderSeatPodsUI(tableKey) {
   const cfg = getTableCfg(tableKey);
   for (let i = 0; i < 4; i++) {
     const occ = seatMap[i];
-    const isBot = !occ && cfg.bot && i !== (mySeatIndex ?? 3);
+    const isBot = !!(occ?.isBot || (!occ && cfg.bot && i !== (mySeatIndex ?? 3)));
     const card = document.querySelector(`.seat-card[data-seat-pod="${i}"]`);
     const nickEl = document.getElementById('seatNick' + i);
     const ptsEl = document.getElementById('seatPts' + i);
     const discEl = document.getElementById('seatDiscard' + i);
     if (nickEl) {
-      if (occ) nickEl.textContent = occ.nick + (tableHosts[tableKey] === occ.nick ? ' 👑' : '');
+      if (occ && !occ.isBot) nickEl.textContent = occ.nick + (tableHosts[tableKey] === occ.nick ? ' 👑' : '');
+      else if (occ?.isBot) nickEl.textContent = occ.nick;
       else if (isBot) nickEl.textContent = `Bot ${i + 1}`;
       else nickEl.textContent = 'Boş';
     }
     if (ptsEl) {
-      if (occ) ptsEl.textContent = `${Number(occ.points || 0)}p`;
+      if (occ && !occ.isBot) ptsEl.textContent = `${Number(occ.points || 0)}p`;
       else if (isBot) ptsEl.textContent = 'BOT';
       else ptsEl.textContent = 'OTUR';
     }
     if (card) {
-      card.classList.toggle('occupied', !!occ);
+      card.classList.toggle('occupied', !!(occ && !occ.isBot));
       card.classList.toggle('bot-seat', isBot);
       card.classList.toggle('me', mySeatIndex === i);
     }
@@ -1028,8 +1104,14 @@ function renderTableSeatsUI(tableKey) {
   let occupied = 0;
   seats.forEach((seat, idx) => {
     const occ = seatMap[idx];
-    if (occ) { occupied++; seat.classList.remove('empty'); seat.innerHTML = `🪑 ${escapeHtml(occ.nick)}<span class="seat-pts">${Number(occ.points || 0)}p</span>`; }
-    else { seat.classList.add('empty'); seat.textContent = 'OTUR'; }
+    if (occ) {
+      occupied++;
+      seat.classList.remove('empty');
+      seat.innerHTML = `${occ.isBot ? '🤖' : '🪑'} ${escapeHtml(occ.nick)}<span class="seat-pts">${occ.isBot ? 'BOT' : Number(occ.points || 0) + 'p'}</span>`;
+    } else {
+      seat.classList.add('empty');
+      seat.textContent = 'OTUR';
+    }
   });
   const statusEl = tableEl.querySelector('.table-status');
   const btnEl = tableEl.querySelector('.sit-button');
@@ -1046,9 +1128,13 @@ function renderTableSeatsUI(tableKey) {
 }
 
 function syncTableSeatsFromPresence(tableKey, state) {
+  const prevMap = tableSeatMaps[tableKey] || {};
   const nextMap = {};
+  Object.keys(prevMap).forEach(k => { if (prevMap[k]?.isBot) nextMap[Number(k)] = prevMap[k]; });
   Object.values(state || {}).forEach(list => (list || []).forEach(p => {
-    if (typeof p?.seatIndex === 'number' && p.seatIndex >= 0 && p.seatIndex < 4) nextMap[p.seatIndex] = { nick: p.nick, points: p.points || 0, bowl: p.bowl || 0 };
+    if (typeof p?.seatIndex === 'number' && p.seatIndex >= 0 && p.seatIndex < 4) {
+      nextMap[p.seatIndex] = { nick: p.nick, points: p.points || 0, bowl: p.bowl || 0, isBot: false };
+    }
   }));
   tableSeatMaps[tableKey] = nextMap;
   const remaining = transferOrClearHost(tableKey);
@@ -1072,19 +1158,26 @@ function watchAllTablePresences() {
 async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
   const existing = (tableSeatMaps[tableKey] || {})[seatIndex];
   const nick = getActiveNick() || 'Misafir';
-  if (existing && existing.nick !== nick) { setOkeyLog(`${existing.nick} bu sandalyede oturuyor.`); return; }
+  if (existing && !existing.isBot && existing.nick !== nick) { setOkeyLog(`${existing.nick} bu sandalyede oturuyor.`); return; }
   await leaveTableChannel();
   activeTableKey = tableKey; mySeatIndex = seatIndex;
   tableTitles[tableKey] = tableName || tableTitles[tableKey] || tableKey.toUpperCase();
 
   tableSeatMaps[tableKey] = tableSeatMaps[tableKey] || {};
-  tableSeatMaps[tableKey][seatIndex] = { nick, points: currentPoints, bowl: currentBowl };
+  tableSeatMaps[tableKey][seatIndex] = { nick, points: currentPoints, bowl: currentBowl, isBot: false };
   if (options.asHost || !tableHosts[tableKey]) tableHosts[tableKey] = nick;
   ensureTableScores(tableKey);
 
-  activeTableChannel = supabaseClient.channel('table-' + tableKey, { config: { presence: { key: nick + '-s' + seatIndex } } });
+  activeTableChannel = supabaseClient.channel('table-' + tableKey, {
+    config: { presence: { key: nick + '-s' + seatIndex }, broadcast: { self: true } }
+  });
   activeTableChannel
     .on('presence', { event: 'sync' }, () => syncTableSeatsFromPresence(tableKey, activeTableChannel.presenceState()))
+    .on('broadcast', { event: 'seats_synced' }, ({ payload }) => {
+      if (!payload || payload.tableKey !== tableKey || !payload.seats) return;
+      tableSeatMaps[tableKey] = payload.seats;
+      renderTableSeatsUI(tableKey);
+    })
     .on('broadcast', { event: 'discard_tile' }, ({ payload }) => {
       if (!payload || !payload.tile) return;
       const sIdx = typeof payload.seatIndex === 'number' ? payload.seatIndex : 0;
@@ -1465,7 +1558,7 @@ function scheduleBotTurns(startSeat = 0) {
   if (!cfg.bot) return;
   const seatMap = tableSeatMaps[activeTableKey] || {};
   const myIdx = mySeatIndex ?? 3;
-  const botSeats = [0, 1, 2, 3].filter(i => i !== myIdx && !seatMap[i]);
+  const botSeats = [0, 1, 2, 3].filter(i => i !== myIdx && (!seatMap[i] || seatMap[i].isBot));
   if (!botSeats.length) return;
   const queue = [];
   for (let offset = 0; offset < 4; offset++) { const idx = (startSeat + offset) % 4; if (botSeats.includes(idx)) queue.push(idx); }
@@ -1516,7 +1609,8 @@ document.querySelectorAll('.seat-card[data-seat-pod]').forEach(card => {
   card.addEventListener('click', () => {
     const idx = Number(card.dataset.seatPod);
     if (!getActiveNick() || !activeTableKey || mySeatIndex !== null) return;
-    if ((tableSeatMaps[activeTableKey] || {})[idx]) return;
+    const occ = (tableSeatMaps[activeTableKey] || {})[idx];
+    if (occ && !occ.isBot) return;
     joinTableRealtime(activeTableKey, okeyState.tableName, idx);
   });
 });
@@ -1573,7 +1667,7 @@ function openOkeyTableModal(tableName, tableKey) {
   document.getElementById('tableChatLog').innerHTML = '<div><em>Masaya hoş geldin. 4 kişi tamamlanınca kurucu BAŞLAT düğmesine basar.</em></div>';
   deal106Hand();
   updateStartButtonUI(tableKey);
-  setOkeyLog(tableStarted[tableKey] ? 'Oyun aktif — desteyi çek.' : `Sandalyeler: ${getFilledSeatCount(tableKey)}/4. 4 kişi tamamlanınca BAŞLAT düğmesine bas.`);
+  setOkeyLog(tableStarted[tableKey] ? 'Oyun aktif — desteyi çek.' : `Sandalyeler: ${getFilledSeatCount(tableKey)}/4. İstersen BOT DOLDUR ile 4/4 yapıp BAŞLAT'a bas.`);
   document.getElementById('okeyGameModal').style.display = 'flex';
 }
 document.getElementById('okeyLeaveBtn').addEventListener('click', async () => {
@@ -1586,7 +1680,8 @@ function bindTableEvents(table) {
   const tableKey = table.dataset.tableKey, tableName = table.querySelector('h3')?.textContent?.trim() || 'MASA';
   table.querySelectorAll('.seat').forEach((seat, idx) => seat.addEventListener('click', () => {
     if (!getActiveNick() || (activeTableKey === tableKey && mySeatIndex !== null)) return;
-    if ((tableSeatMaps[tableKey] || {})[idx]) return;
+    const occ = (tableSeatMaps[tableKey] || {})[idx];
+    if (occ && !occ.isBot) return;
     joinTableRealtime(tableKey, tableName, idx);
   }));
   const btn = table.querySelector('.sit-button');
@@ -1637,6 +1732,7 @@ window.runSingleBotTurn = runSingleBotTurn;
 window.bindMiniDiscardTake = bindMiniDiscardTake;
 window.openPlayerHand = openPlayerHand;
 window.finishRound = finishRound;
+window.fillEmptySeatsWithBots = fillEmptySeatsWithBots;
 
 loadTopPlayers(); loadLobbyMessages(); subscribeLobbyChat();
 </script>
