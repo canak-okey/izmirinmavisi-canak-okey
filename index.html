@@ -71,8 +71,8 @@ button{padding:8px 13px;margin:4px;border:1px solid #42dfff;border-radius:7px;ba
 button:disabled{opacity:.5;cursor:not-allowed}
 
 .layout{
-  display:grid;grid-template-columns:minmax(0,1fr) 245px;grid-template-rows:auto 1fr;
-  gap:12px;padding:14px;max-width:1400px;margin:auto;align-items:stretch;
+  display:grid;grid-template-columns:minmax(0,1fr) 295px;grid-template-rows:auto 1fr;
+  gap:12px;padding:14px;max-width:1440px;margin:auto;align-items:stretch;
 }
 .lobby-tables-panel{
   grid-column:1;grid-row:1;background:linear-gradient(180deg,#0b223f,#07172d);
@@ -81,12 +81,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .lobby-tables-panel h2{font-size:16px;color:#63ddff;border-bottom:1px solid #245775;padding-bottom:8px;margin-top:0}
 .table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .game-table{
+  position:relative;
   background:linear-gradient(160deg,#0c3c5d,#07233b 78%);border:1.5px solid #35a7d6;border-radius:8px;
-  min-height:132px;padding:7px;text-align:center;color:#fff;
+  min-height:138px;padding:8px;text-align:center;color:#fff;
 }
-.game-table h3{margin:0 0 3px;font-size:12px;color:#7ae8ff}
+.game-table.custom-open{border-color:#ffd43b;box-shadow:0 0 12px rgba(255,212,59,.22)}
+.game-table h3{margin:0 0 2px;font-size:12.5px;color:#7ae8ff}
+.table-host{font-size:10px;color:#ffd43b;font-weight:700;margin-bottom:3px}
 .table-meta{font-size:9.5px;color:#b8e9ff;margin-bottom:5px;line-height:1.35}
-.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .seat{
   background:linear-gradient(145deg,#114e75,#082d47);border:1px solid #5ac8fa;border-radius:4px;padding:4px 2px;
   font-size:10px;font-weight:bold;color:white;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -103,7 +106,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .online-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#085d85;border-bottom:1px solid #d5e6f2;padding-bottom:8px;margin-bottom:8px}
 .online-count{background:#087caa;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}
 #onlinePlayersList{display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto}
-.player{padding:7px 8px;border:1px solid #cfe2f0;border-radius:6px;background:#f9fcff;font-size:12px;display:flex;justify-content:space-between;color:#0b223f;font-weight:600}
+.player{padding:7px 8px;border:1px solid #cfe2f0;border-radius:6px;background:#f9fcff;font-size:11.5px;display:flex;flex-direction:column;gap:3px;color:#0b223f;font-weight:600}
+.player-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.player-tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag-host{background:#fff3bf;color:#7c4d00;border:1px solid #f2c94c;border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:800}
+.tag-play{background:#e7f5ff;color:#0b5d8a;border:1px solid #74c0fc;border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:800}
 
 .chat{
   grid-column:1;grid-row:2;background:#ffffff;color:#0b223f;border:2px solid #35a7d6;
@@ -125,7 +132,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rgba(4,12,26,.65)}
 
-/* --- MASA AÇMA AYAR PENCERESİ (ÇERÇEVE) --- */
+/* --- MASA AÇMA AYAR PENCERESİ --- */
 #createTableModal{
   display:none;position:fixed;inset:0;background:rgba(2,10,22,.82);
   z-index:10000;justify-content:center;align-items:center;padding:14px;
@@ -398,9 +405,9 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
       <div class="info-box">
         <h3>❓ Nasıl Oynanır?</h3>
         <ul class="guide-list">
-          <li><strong>MASA AÇ</strong> ile puan, bot, sohbet ve izleyiciyi ayarla.</li>
+          <li><strong>MASA AÇ</strong> ile açtığın masa lobide herkese görünür.</li>
+          <li>Çevrimiçi listede kimin hangi masayı açtığı ve oynadığı yazılır.</li>
           <li>4 sandalye tamamlandığında masa kurucusu <strong>BAŞLAT</strong> düğmesine basar.</li>
-          <li>Atılan taşları tıklayarak veya sürükleyip ıstakaya bırakarak alabilirsin.</li>
           <li><strong>EL AÇ</strong> (+100) ve <strong>BİTİR</strong> ile çanak ve sağdaki puan tablosu güncellenir.</li>
         </ul>
       </div>
@@ -430,14 +437,14 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
   <div class="layout">
     <main class="lobby-tables-panel">
-      <h2>🎲 OKEY MASALARI (6 MASA)</h2>
-      <div class="table-grid">
-        <div class="game-table" data-table-key="masa-1"><h3>MASA 1</h3><div class="table-meta">10.000p • Bot: Açık • Sohbet: Açık • İzleyici: Açık</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-2"><h3>MASA 2</h3><div class="table-meta">50.000p • Bot: Açık • Sohbet: Açık • İzleyici: Açık</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-3"><h3>MASA 3</h3><div class="table-meta">200.000p • Bot: Açık • Sohbet: Açık • İzleyici: Açık</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-4"><h3>MASA 4</h3><div class="table-meta">500.000p • Bot: Açık • Sohbet: Açık • İzleyici: Açık</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-5"><h3>MASA 5</h3><div class="table-meta">1.000.000p • Bot: Açık • Sohbet: Açık • İzleyici: Açık</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-6"><h3>MASA 6</h3><div class="table-meta">5.000.000p • Bot: Açık • Sohbet: Açık • İzleyici: Açık</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
+      <h2>🎲 OKEY MASALARI</h2>
+      <div class="table-grid" id="lobbyTableGrid">
+        <div class="game-table" data-table-key="masa-1"><h3>MASA 1</h3><div class="table-host">Salon Masası</div><div class="table-meta">10.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
+        <div class="game-table" data-table-key="masa-2"><h3>MASA 2</h3><div class="table-host">Salon Masası</div><div class="table-meta">50.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
+        <div class="game-table" data-table-key="masa-3"><h3>MASA 3</h3><div class="table-host">Salon Masası</div><div class="table-meta">200.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
+        <div class="game-table" data-table-key="masa-4"><h3>MASA 4</h3><div class="table-host">Salon Masası</div><div class="table-meta">500.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
+        <div class="game-table" data-table-key="masa-5"><h3>MASA 5</h3><div class="table-host">Salon Masası</div><div class="table-meta">1.000.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
+        <div class="game-table" data-table-key="masa-6"><h3>MASA 6</h3><div class="table-host">Salon Masası</div><div class="table-meta">5.000.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
       </div>
     </main>
 
@@ -652,7 +659,7 @@ let currentUser = null, currentUsername = null, currentPoints = 0, currentBowl =
 let guestNick = '', authMode = 'login';
 let lobbyPresenceChannel = null, activeTableChannel = null, activeTableKey = null, mySeatIndex = null;
 const tableSeatMaps = {}, watchedTableChannels = {}, renderedMessageIds = new Set();
-const tableHosts = {}, tableStarted = {}, tableScores = {};
+const tableHosts = {}, tableStarted = {}, tableScores = {}, tableTitles = {};
 
 const DEFAULT_CFG = { points: 200000, bot: true, chat: true, spectator: true };
 const tableConfigs = {
@@ -717,6 +724,19 @@ async function loadTopPlayers() {
   });
 }
 
+function getHostedTableKeyForNick(nick) {
+  return Object.keys(tableHosts).find(k => tableHosts[k] === nick && !k.startsWith('masa-')) ||
+         Object.keys(tableHosts).find(k => tableHosts[k] === nick) || null;
+}
+
+function getPlayingTableKeyForNick(nick) {
+  if (activeTableKey && getActiveNick() === nick && mySeatIndex !== null) return activeTableKey;
+  for (const [tKey, seatMap] of Object.entries(tableSeatMaps)) {
+    if (Object.values(seatMap || {}).some(p => p?.nick === nick)) return tKey;
+  }
+  return null;
+}
+
 function renderOnlinePlayers(state) {
   const box = document.getElementById('onlinePlayersList'), badge = document.getElementById('onlineCountBadge');
   const entries = [];
@@ -724,16 +744,74 @@ function renderOnlinePlayers(state) {
   const unique = new Map(); entries.forEach(e => unique.set(e.nick, e));
   const users = [...unique.values()];
   badge.textContent = String(users.length);
-  box.innerHTML = users.length ? users.map(p => `<div class="player"><span>👤 ${escapeHtml(p.nick)}</span><small>${Number(p.points || 0)}p</small></div>`).join('') : '<div class="player"><span>👤 Kimse çevrimiçi değil</span></div>';
+
+  box.innerHTML = users.length ? users.map(p => {
+    const hostedKey = p.hostedTableKey || getHostedTableKeyForNick(p.nick);
+    const playingKey = p.playingTableKey || getPlayingTableKeyForNick(p.nick);
+    const hostLabel = hostedKey ? (tableTitles[hostedKey] || hostedKey.toUpperCase()) : '';
+    const playLabel = playingKey ? (tableTitles[playingKey] || playingKey.toUpperCase()) : '';
+    const tags = [
+      hostLabel ? `<span class="tag-host">👑 ${escapeHtml(hostLabel)} Açtı</span>` : '',
+      playLabel ? `<span class="tag-play">🪑 ${escapeHtml(playLabel)}</span>` : ''
+    ].filter(Boolean).join('');
+
+    return `<div class="player">
+      <div class="player-top"><span>👤 ${escapeHtml(p.nick)}</span><small>${Number(p.points || 0)}p</small></div>
+      ${tags ? `<div class="player-tags">${tags}</div>` : ''}
+    </div>`;
+  }).join('') : '<div class="player"><span>👤 Kimse çevrimiçi değil</span></div>';
+}
+
+async function syncLobbyPresenceMeta() {
+  if (!lobbyPresenceChannel) return;
+  const nick = getActiveNick() || 'Misafir';
+  const hostedKey = getHostedTableKeyForNick(nick);
+  const playingKey = activeTableKey && mySeatIndex !== null ? activeTableKey : null;
+  try {
+    await lobbyPresenceChannel.track({
+      nick,
+      points: currentPoints,
+      bowl: currentBowl,
+      hostedTableKey: hostedKey,
+      playingTableKey: playingKey
+    });
+  } catch (_) {}
+}
+
+function broadcastOpenTableToLobby(tableKey) {
+  if (!lobbyPresenceChannel) return;
+  const cfg = getTableCfg(tableKey);
+  const title = tableTitles[tableKey] || tableKey.toUpperCase();
+  const host = tableHosts[tableKey] || getActiveNick() || 'Misafir';
+  lobbyPresenceChannel.send({
+    type: 'broadcast',
+    event: 'open_table',
+    payload: { tableKey, title, host, cfg, seats: tableSeatMaps[tableKey] || {}, started: !!tableStarted[tableKey] }
+  });
 }
 
 function joinLobbyPresence() {
   leaveLobbyPresence();
   const nick = getActiveNick() || 'Misafir';
   lobbyPresenceChannel = supabaseClient.channel('lobby-presence-room', { config: { presence: { key: nick + '-' + Math.random().toString(36).slice(2, 7) } } });
-  lobbyPresenceChannel.on('presence', { event: 'sync' }, () => renderOnlinePlayers(lobbyPresenceChannel.presenceState()))
-    .subscribe(async s => { if (s === 'SUBSCRIBED') await lobbyPresenceChannel.track({ nick, points: currentPoints, bowl: currentBowl }); });
+  lobbyPresenceChannel
+    .on('presence', { event: 'sync' }, () => renderOnlinePlayers(lobbyPresenceChannel.presenceState()))
+    .on('broadcast', { event: 'open_table' }, ({ payload }) => {
+      if (!payload?.tableKey) return;
+      ensureCustomTableCard(payload.tableKey, payload.title, payload.host, payload.cfg);
+      if (payload.seats) tableSeatMaps[payload.tableKey] = payload.seats;
+      if (typeof payload.started === 'boolean') tableStarted[payload.tableKey] = payload.started;
+      renderTableSeatsUI(payload.tableKey);
+      watchAllTablePresences();
+    })
+    .subscribe(async s => {
+      if (s === 'SUBSCRIBED') {
+        await syncLobbyPresenceMeta();
+        Object.keys(tableConfigs).filter(k => !k.startsWith('masa-') || Number(k.replace('masa-', '')) > 6).forEach(broadcastOpenTableToLobby);
+      }
+    });
 }
+
 async function leaveLobbyPresence() {
   if (lobbyPresenceChannel) {
     const ch = lobbyPresenceChannel;
@@ -743,18 +821,37 @@ async function leaveLobbyPresence() {
   }
 }
 
-function getTableCfg(tableKey) { return tableConfigs[tableKey] || DEFAULT_CFG; }
+function ensureCustomTableCard(tableKey, title, host, cfg) {
+  let table = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
+  const grid = document.getElementById('lobbyTableGrid');
+  tableConfigs[tableKey] = { ...(cfg || DEFAULT_CFG) };
+  tableTitles[tableKey] = title || tableKey.toUpperCase();
+  if (host) tableHosts[tableKey] = host;
+  ensureTableScores(tableKey);
 
+  if (!table && grid) {
+    table = document.createElement('div');
+    table.className = 'game-table custom-open';
+    table.dataset.tableKey = tableKey;
+    table.innerHTML = `<h3>${escapeHtml(tableTitles[tableKey])}</h3><div class="table-host"></div><div class="table-meta"></div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button>`;
+    grid.appendChild(table);
+    bindTableEvents(table);
+  } else if (table) {
+    table.classList.add('custom-open');
+    const h3 = table.querySelector('h3');
+    if (h3) h3.textContent = tableTitles[tableKey];
+  }
+}
+
+function getTableCfg(tableKey) { return tableConfigs[tableKey] || DEFAULT_CFG; }
 function ensureTableScores(tableKey) {
   if (!tableScores[tableKey]) tableScores[tableKey] = [0, 0, 0, 0];
   return tableScores[tableKey];
 }
-
 function getFilledSeatCount(tableKey) {
   const seatMap = tableSeatMaps[tableKey] || {};
   return [0, 1, 2, 3].filter(i => !!seatMap[i]).length;
 }
-
 function isTableHost(tableKey) {
   const nick = getActiveNick() || 'Misafir';
   return tableHosts[tableKey] === nick;
@@ -764,10 +861,12 @@ function updateTableMetaUI(tableKey) {
   const tableEl = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
   if (!tableEl) return;
   const cfg = getTableCfg(tableKey);
+  const hostEl = tableEl.querySelector('.table-host');
+  if (hostEl) hostEl.textContent = tableHosts[tableKey] ? `👑 Açan: ${tableHosts[tableKey]}` : 'Salon Masası';
   const metaEl = tableEl.querySelector('.table-meta');
   if (metaEl) {
-    const stateTag = tableStarted[tableKey] ? 'Oyun Başladı' : 'Açık Masa';
-    metaEl.textContent = `${Number(cfg.points || 0).toLocaleString('tr-TR')}p • ${stateTag} • Bot: ${cfg.bot ? 'Açık' : 'Kapalı'}`;
+    const stateTag = tableStarted[tableKey] ? 'Oyun Başladı' : 'Açık Masa (Oyuncu Bekliyor)';
+    metaEl.textContent = `${Number(cfg.points || 0).toLocaleString('tr-TR')}p • ${stateTag}`;
   }
 }
 
@@ -807,11 +906,7 @@ function updateStartButtonUI(tableKey) {
   const started = !!tableStarted[tableKey];
   const host = isTableHost(tableKey);
 
-  if (started) {
-    btn.textContent = 'OYUN BAŞLADI';
-    btn.disabled = true;
-    return;
-  }
+  if (started) { btn.textContent = 'OYUN BAŞLADI'; btn.disabled = true; return; }
   btn.textContent = `BAŞLAT (${filled}/4)`;
   btn.disabled = !(filled === 4 && host);
 }
@@ -884,7 +979,7 @@ function renderTableSeatsUI(tableKey) {
   const statusEl = tableEl.querySelector('.table-status');
   const btnEl = tableEl.querySelector('.sit-button');
   const iAmSeatedHere = activeTableKey === tableKey && mySeatIndex !== null;
-  if (statusEl) statusEl.textContent = `${occupied} / 4${tableStarted[tableKey] ? ' • Aktif' : ''}`;
+  if (statusEl) statusEl.textContent = `${occupied} / 4${tableStarted[tableKey] ? ' • Aktif' : ' • Açık'}`;
   if (btnEl) { btnEl.disabled = !iAmSeatedHere && occupied >= 4; btnEl.textContent = iAmSeatedHere ? 'AYRIL' : occupied >= 4 ? 'DOLU' : 'OTUR'; }
   if (activeTableKey === tableKey) {
     renderSeatPodsUI(tableKey);
@@ -924,6 +1019,7 @@ async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
   if (existing && existing.nick !== nick) { setOkeyLog(`${existing.nick} bu sandalyede oturuyor.`); return; }
   await leaveTableChannel();
   activeTableKey = tableKey; mySeatIndex = seatIndex;
+  tableTitles[tableKey] = tableName || tableTitles[tableKey] || tableKey.toUpperCase();
 
   tableSeatMaps[tableKey] = tableSeatMaps[tableKey] || {};
   tableSeatMaps[tableKey][seatIndex] = { nick, points: currentPoints, bowl: currentBowl };
@@ -950,9 +1046,15 @@ async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
       if (!payload || payload.sender === nick) return;
       appendTableChat(payload.sender, payload.text);
     })
-    .subscribe(async s => { if (s === 'SUBSCRIBED') await activeTableChannel.track({ nick, points: currentPoints, bowl: currentBowl, seatIndex }); });
+    .subscribe(async s => {
+      if (s === 'SUBSCRIBED') {
+        await activeTableChannel.track({ nick, points: currentPoints, bowl: currentBowl, seatIndex });
+        await syncLobbyPresenceMeta();
+        broadcastOpenTableToLobby(tableKey);
+      }
+    });
 
-  openOkeyTableModal(tableName, tableKey);
+  openOkeyTableModal(tableTitles[tableKey], tableKey);
   renderTableSeatsUI(tableKey);
 }
 
@@ -980,9 +1082,10 @@ async function leaveTableChannel() {
     try { await ch.untrack(); } catch (_) {}
     supabaseClient.removeChannel(ch);
   }
+  await syncLobbyPresenceMeta();
 }
 
-/* --- MASA AÇMA AYAR PENCERESİ MANTIĞI --- */
+/* --- MASA AÇMA AYAR PENCERESİ --- */
 const createTableModal = document.getElementById('createTableModal');
 const tablePointsSelect = document.getElementById('tablePointsSelect');
 const customPointsInput = document.getElementById('customPointsInput');
@@ -999,30 +1102,19 @@ function syncToggleUI() {
 
 function openCreateTableModal() {
   if (!getActiveNick()) return;
-  draftTableCfg.points = 200000;
-  draftTableCfg.bot = true;
-  draftTableCfg.chat = true;
-  draftTableCfg.spectator = true;
-  tablePointsSelect.value = '200000';
-  customPointsInput.style.display = 'none';
-  customPointsInput.value = '';
-  syncToggleUI();
-  createTableModal.style.display = 'flex';
+  draftTableCfg.points = 200000; draftTableCfg.bot = true; draftTableCfg.chat = true; draftTableCfg.spectator = true;
+  tablePointsSelect.value = '200000'; customPointsInput.style.display = 'none'; customPointsInput.value = '';
+  syncToggleUI(); createTableModal.style.display = 'flex';
 }
-
 function closeCreateTableModal() { createTableModal.style.display = 'none'; }
 
 tablePointsSelect.addEventListener('change', () => {
   customPointsInput.style.display = tablePointsSelect.value === 'custom' ? 'block' : 'none';
 });
-
 document.querySelectorAll('#createTableModal .toggle-group').forEach(grp => {
   const key = grp.dataset.setting;
   grp.querySelectorAll('.toggle-opt').forEach(btn => {
-    btn.addEventListener('click', () => {
-      draftTableCfg[key] = btn.dataset.val === 'on';
-      syncToggleUI();
-    });
+    btn.addEventListener('click', () => { draftTableCfg[key] = btn.dataset.val === 'on'; syncToggleUI(); });
   });
 });
 
@@ -1032,33 +1124,21 @@ document.getElementById('cancelCreateTableBtn').addEventListener('click', closeC
 
 document.getElementById('confirmCreateTableBtn').addEventListener('click', () => {
   let pts = Number(tablePointsSelect.value);
-  if (tablePointsSelect.value === 'custom') {
-    pts = Math.max(100, Number(customPointsInput.value) || 200000);
-  }
-  const grid = document.querySelector('.table-grid');
+  if (tablePointsSelect.value === 'custom') pts = Math.max(100, Number(customPointsInput.value) || 200000);
+  const grid = document.getElementById('lobbyTableGrid');
   const number = grid.querySelectorAll('.game-table').length + 1;
   const tableKey = 'masa-' + number;
   const tableName = `MASA ${number}`;
+  const hostNick = getActiveNick() || 'Misafir';
 
-  tableConfigs[tableKey] = {
-    points: pts,
-    bot: draftTableCfg.bot,
-    chat: draftTableCfg.chat,
-    spectator: draftTableCfg.spectator
-  };
+  const cfg = { points: pts, bot: draftTableCfg.bot, chat: draftTableCfg.chat, spectator: draftTableCfg.spectator };
+  ensureCustomTableCard(tableKey, tableName, hostNick, cfg);
   tableStarted[tableKey] = false;
-  ensureTableScores(tableKey);
-
-  const table = document.createElement('div');
-  table.className = 'game-table';
-  table.dataset.tableKey = tableKey;
-  table.innerHTML = `<h3>${tableName}</h3><div class="table-meta"></div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button>`;
-  grid.appendChild(table);
-  bindTableEvents(table);
+  bindTableEvents(document.querySelector(`.game-table[data-table-key="${tableKey}"]`));
   watchAllTablePresences();
+  broadcastOpenTableToLobby(tableKey);
   closeCreateTableModal();
 
-  // Açık masa lobide görünür, kurucu 3. sandalyeye oturup masa içi ekranı açar
   joinTableRealtime(tableKey, tableName, 3, { asHost: true });
 });
 
@@ -1106,11 +1186,7 @@ let draggedTileId = null, draggingFromDeck = false, draggingDiscardSeat = null;
 let okeyState = {
   tableName: '', deck: [], seatDiscards: [null, null, null, null], okeySpec: null,
   slots: Array(RACK_SLOT_COUNT).fill(null), gaps: new Set(), drawnOkeyTileId: null, hasDrawn: false,
-  botHands: { 0: [], 1: [], 2: [], 3: [] },
-  turnLocked: false,
-  roundPot: 0,
-  handOpened: false,
-  roundFinished: false
+  botHands: { 0: [], 1: [], 2: [], 3: [] }, turnLocked: false, roundPot: 0, handOpened: false, roundFinished: false
 };
 
 function create106Deck() {
@@ -1127,9 +1203,8 @@ function renderTileElement(tile, options = {}) {
   const faceDown = !!(options.allowFaceDown && okeyState.drawnOkeyTileId === tile.id && isOkeyTile(tile));
   el.className = 'okey-tile ' + (faceDown ? 'face-down' : ('c-' + (tile.color || 'black')));
   if (!faceDown && isOkeyTile(tile)) el.classList.add('okey-mark');
-  if (faceDown) {
-    el.innerHTML = `<span class="num">O</span><span class="star">TERS</span>`;
-  } else {
+  if (faceDown) el.innerHTML = `<span class="num">O</span><span class="star">TERS</span>`;
+  else {
     const numText = tile.isFake ? '★' : String(tile.num);
     const mark = tile.isFake ? '<span class="star">✦</span>' : (isOkeyTile(tile) ? '<span class="star">★</span>' : '<span class="dot"></span>');
     el.innerHTML = `<span class="num">${numText}</span>${mark}`;
@@ -1152,14 +1227,9 @@ function appendTableChat(sender, text) {
 }
 
 function renderPotAndOpenUI() {
-  document.querySelectorAll('[data-canak-pot]').forEach(el => {
-    el.textContent = `Çanak: ${Number(okeyState.roundPot || 0).toLocaleString('tr-TR')}`;
-  });
+  document.querySelectorAll('[data-canak-pot]').forEach(el => { el.textContent = `Çanak: ${Number(okeyState.roundPot || 0).toLocaleString('tr-TR')}`; });
   const openBtn = document.getElementById('btn-el-ac');
-  if (openBtn) {
-    openBtn.textContent = okeyState.handOpened ? 'EL AÇIK (+100)' : 'EL AÇ (+100)';
-    openBtn.disabled = okeyState.handOpened || okeyState.roundFinished;
-  }
+  if (openBtn) { openBtn.textContent = okeyState.handOpened ? 'EL AÇIK (+100)' : 'EL AÇ (+100)'; openBtn.disabled = okeyState.handOpened || okeyState.roundFinished; }
   if (activeTableKey) renderScoreboardSidebar(activeTableKey);
 }
 
@@ -1187,33 +1257,18 @@ function runSingleBotTurn(botIdx) {
     const [thrown] = hand.splice(discardIdx, 1);
     okeyState.seatDiscards[botIdx] = thrown;
     return thrown;
-  } finally {
-    okeyState.turnLocked = false;
-  }
+  } finally { okeyState.turnLocked = false; }
 }
 
 function takeDiscardFromSeat(seatIdx, targetSlotIdx = null) {
-  if (!activeTableKey || !tableStarted[activeTableKey]) {
-    setOkeyLog('Önce 4 kişi tamamlanıp BAŞLAT düğmesine basılmalı.');
-    return false;
-  }
+  if (!activeTableKey || !tableStarted[activeTableKey]) { setOkeyLog('4 kişi tamamlanınca masa kurucusu BAŞLAT düğmesine basmalı.'); return false; }
   if (okeyState.roundFinished || okeyState.turnLocked) return false;
   const tile = okeyState.seatDiscards[seatIdx];
   if (!tile || okeyState.hasDrawn) return false;
-
   if (typeof targetSlotIdx === 'number' && !okeyState.slots[targetSlotIdx]) okeyState.slots[targetSlotIdx] = tile;
-  else {
-    const free = okeyState.slots.findIndex(s => s === null);
-    if (free === -1) return false;
-    okeyState.slots[free] = tile;
-  }
-
-  okeyState.seatDiscards[seatIdx] = null;
-  okeyState.hasDrawn = true;
-  okeyState.drawnOkeyTileId = isOkeyTile(tile) ? tile.id : null;
-  renderOkeyBoard();
-  setOkeyLog(`Atılan taşı ıstakaya aldın.`);
-  return true;
+  else { const free = okeyState.slots.findIndex(s => s === null); if (free === -1) return false; okeyState.slots[free] = tile; }
+  okeyState.seatDiscards[seatIdx] = null; okeyState.hasDrawn = true; okeyState.drawnOkeyTileId = isOkeyTile(tile) ? tile.id : null;
+  renderOkeyBoard(); setOkeyLog('Atılan taşı ıstakaya aldın.'); return true;
 }
 
 function bindMiniDiscardTake() {
@@ -1221,11 +1276,7 @@ function bindMiniDiscardTake() {
     const seatIdx = Number(slot.dataset.discardSeat);
     if (Number.isNaN(seatIdx) || seatIdx === (mySeatIndex ?? 3)) return;
     slot.draggable = true;
-    slot.addEventListener('dragstart', e => {
-      if (!okeyState.seatDiscards[seatIdx]) { e.preventDefault(); return; }
-      draggingFromDeck = false; draggedTileId = null; draggingDiscardSeat = seatIdx;
-      e.dataTransfer?.setData('text/plain', 'discard:' + seatIdx);
-    });
+    slot.addEventListener('dragstart', e => { if (!okeyState.seatDiscards[seatIdx]) { e.preventDefault(); return; } draggingFromDeck = false; draggedTileId = null; draggingDiscardSeat = seatIdx; e.dataTransfer?.setData('text/plain', 'discard:' + seatIdx); });
     slot.addEventListener('dragend', () => { draggingDiscardSeat = null; });
     slot.addEventListener('click', () => { if (okeyState.seatDiscards[seatIdx]) takeDiscardFromSeat(seatIdx); });
   });
@@ -1233,56 +1284,31 @@ function bindMiniDiscardTake() {
 
 function openPlayerHand(bonus = 100) {
   if (okeyState.roundFinished || okeyState.handOpened) return false;
-  okeyState.handOpened = true;
-  currentPoints += bonus;
-  okeyState.roundPot += bonus;
-  if (activeTableKey) {
-    const scores = ensureTableScores(activeTableKey);
-    scores[mySeatIndex ?? 3] = (scores[mySeatIndex ?? 3] || 0) + bonus;
-  }
-  updateStatsUI();
-  renderPotAndOpenUI();
-  setOkeyLog(`EL AÇILDI! +${bonus} puan çanağa eklendi (Çanak: ${okeyState.roundPot.toLocaleString('tr-TR')}).`);
-  return true;
+  okeyState.handOpened = true; currentPoints += bonus; okeyState.roundPot += bonus;
+  if (activeTableKey) { const s = ensureTableScores(activeTableKey); s[mySeatIndex ?? 3] = (s[mySeatIndex ?? 3] || 0) + bonus; }
+  updateStatsUI(); renderPotAndOpenUI(); setOkeyLog(`EL AÇILDI! +${bonus} puan çanağa eklendi.`); return true;
 }
 
 async function finishRound() {
   if (!activeTableKey || okeyState.roundFinished) return false;
-  clearBotTurns();
-  okeyState.roundFinished = true;
-  okeyState.turnLocked = false;
-
+  clearBotTurns(); okeyState.roundFinished = true; okeyState.turnLocked = false;
   const cfg = getTableCfg(activeTableKey);
   const tableWin = Number(cfg.points || 10000);
   const potCollected = Number(okeyState.roundPot || 0);
   const earned = tableWin + potCollected;
-
   const sIdx = mySeatIndex ?? 3;
   const scores = ensureTableScores(activeTableKey);
   scores[sIdx] = (scores[sIdx] || 0) + earned;
-
-  currentPoints += earned;
-  currentBowl += 1;
-  okeyState.roundPot = 0;
-  updateStatsUI();
-  renderPotAndOpenUI();
+  currentPoints += earned; currentBowl += 1; okeyState.roundPot = 0;
+  updateStatsUI(); renderPotAndOpenUI();
 
   const banner = document.getElementById('roundSummaryBanner');
-  if (banner) {
-    banner.textContent = `🏆 El Bitti! Çanakta biriken ${potCollected.toLocaleString('tr-TR')} puan + Masa ödülü ${tableWin.toLocaleString('tr-TR')} puan = Toplam +${earned.toLocaleString('tr-TR')} puan kazandın.`;
-    banner.classList.add('show');
-  }
+  if (banner) { banner.textContent = `🏆 El Bitti! Çanakta biriken ${potCollected.toLocaleString('tr-TR')} puan + Masa ödülü ${tableWin.toLocaleString('tr-TR')} puan = Toplam +${earned.toLocaleString('tr-TR')} puan.`; banner.classList.add('show'); }
   const lastRoundEl = document.getElementById('scoreboardLastRound');
   if (lastRoundEl) lastRoundEl.textContent = `Son el çanağı: ${potCollected.toLocaleString('tr-TR')} puan`;
 
-  if (currentUser?.id) {
-    try { await supabaseClient.from('players').update({ points: currentPoints, bowl: currentBowl }).eq('id', currentUser.id); } catch (_) {}
-  }
-  setTimeout(() => {
-    if (banner) banner.classList.remove('show');
-    deal106Hand();
-    setOkeyLog('Yeni el dağıtıldı! Desteyi çek.');
-  }, 2400);
+  if (currentUser?.id) { try { await supabaseClient.from('players').update({ points: currentPoints, bowl: currentBowl }).eq('id', currentUser.id); } catch (_) {} }
+  setTimeout(() => { if (banner) banner.classList.remove('show'); deal106Hand(); setOkeyLog('Yeni el dağıtıldı! Desteyi çek.'); }, 2400);
   return true;
 }
 
@@ -1291,40 +1317,25 @@ function deal106Hand() {
   const deck = shuffleTiles(create106Deck());
   const ind = deck.pop();
   const nextNum = ind.isFake ? 1 : (ind.num === 13 ? 1 : ind.num + 1);
-  okeyState.deck = deck;
-  okeyState.okeySpec = { color: ind.color, num: nextNum };
-  okeyState.slots = Array(RACK_SLOT_COUNT).fill(null);
-  okeyState.gaps = new Set();
-  okeyState.drawnOkeyTileId = null;
-  okeyState.seatDiscards = [null, null, null, null];
-  okeyState.hasDrawn = false;
-  okeyState.turnLocked = false;
-  okeyState.handOpened = false;
-  okeyState.roundFinished = false;
-  okeyState.roundPot = 0;
-
+  okeyState.deck = deck; okeyState.okeySpec = { color: ind.color, num: nextNum };
+  okeyState.slots = Array(RACK_SLOT_COUNT).fill(null); okeyState.gaps = new Set(); okeyState.drawnOkeyTileId = null;
+  okeyState.seatDiscards = [null, null, null, null]; okeyState.hasDrawn = false; okeyState.turnLocked = false;
+  okeyState.handOpened = false; okeyState.roundFinished = false; okeyState.roundPot = 0;
   const myIdx = mySeatIndex ?? 3;
   const botSeats = [0, 1, 2, 3].filter(i => i !== myIdx);
   deck.splice(0, 15).forEach((t, i) => { okeyState.slots[i] = t; });
   initBotHandsFromDeck(okeyState.deck, botSeats);
-
-  renderPotAndOpenUI();
-  renderOkeyBoard();
+  renderPotAndOpenUI(); renderOkeyBoard();
 }
 
 function drawFromDeckToRack(targetSlotIdx = null) {
-  if (!activeTableKey || !tableStarted[activeTableKey]) {
-    setOkeyLog('4 kişi tamamlanınca masa kurucusu BAŞLAT düğmesine basmalı.');
-    return;
-  }
+  if (!activeTableKey || !tableStarted[activeTableKey]) { setOkeyLog('4 kişi tamamlanınca masa kurucusu BAŞLAT düğmesine basmalı.'); return; }
   if (!okeyState.deck.length || okeyState.hasDrawn || okeyState.roundFinished) return;
   const drawn = okeyState.deck.pop();
   if (typeof targetSlotIdx === 'number' && !okeyState.slots[targetSlotIdx]) okeyState.slots[targetSlotIdx] = drawn;
   else { const free = okeyState.slots.findIndex(s => s === null); if (free !== -1) okeyState.slots[free] = drawn; else okeyState.slots.push(drawn); }
-  okeyState.drawnOkeyTileId = isOkeyTile(drawn) ? drawn.id : null;
-  okeyState.hasDrawn = true;
-  renderOkeyBoard();
-  setOkeyLog(isOkeyTile(drawn) ? 'Okey çektin, ıstakada ters döndü!' : 'Desteden taş çektin.');
+  okeyState.drawnOkeyTileId = isOkeyTile(drawn) ? drawn.id : null; okeyState.hasDrawn = true;
+  renderOkeyBoard(); setOkeyLog(isOkeyTile(drawn) ? 'Okey çektin, ıstakada ters döndü!' : 'Desteden taş çektin.');
 }
 
 function moveTileToSlot(tileId, targetSlotIdx) {
@@ -1359,12 +1370,7 @@ function renderOkeyBoard() {
 
   const okeyBox = document.getElementById('okeyTileBox'); okeyBox.innerHTML = '';
   if (okeyState.okeySpec) okeyBox.appendChild(renderTileElement({ color: okeyState.okeySpec.color, num: okeyState.okeySpec.num, isFake: false }));
-
-  if (activeTableKey) {
-    renderSeatPodsUI(activeTableKey);
-    renderScoreboardSidebar(activeTableKey);
-    updateStartButtonUI(activeTableKey);
-  }
+  if (activeTableKey) { renderSeatPodsUI(activeTableKey); renderScoreboardSidebar(activeTableKey); updateStartButtonUI(activeTableKey); }
   bindMiniDiscardTake();
 
   const topRow = document.getElementById('rackRowTop'), botRow = document.getElementById('rackRowBottom');
@@ -1372,8 +1378,7 @@ function renderOkeyBoard() {
   const half = RACK_SLOT_COUNT / 2;
   for (let i = 0; i < RACK_SLOT_COUNT; i++) {
     const rowEl = i < half ? topRow : botRow;
-    const slot = document.createElement('div');
-    slot.className = 'rack-slot';
+    const slot = document.createElement('div'); slot.className = 'rack-slot';
     if (okeyState.slots[i]) slot.appendChild(renderTileElement(okeyState.slots[i], { draggable: true, allowFaceDown: true }));
     slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
     slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
@@ -1384,9 +1389,7 @@ function renderOkeyBoard() {
       if (draggedTileId !== null) { moveTileToSlot(draggedTileId, i); draggedTileId = null; }
     });
     rowEl.appendChild(slot);
-    if (okeyState.gaps.has(i) && i !== half - 1 && i !== RACK_SLOT_COUNT - 1) {
-      const gap = document.createElement('div'); gap.className = 'rack-slot rack-gap'; rowEl.appendChild(gap);
-    }
+    if (okeyState.gaps.has(i) && i !== half - 1 && i !== RACK_SLOT_COUNT - 1) { const gap = document.createElement('div'); gap.className = 'rack-slot rack-gap'; rowEl.appendChild(gap); }
   }
 }
 
@@ -1395,31 +1398,19 @@ function scheduleBotTurns(startSeat = 0) {
   if (!activeTableKey || !tableStarted[activeTableKey] || okeyState.roundFinished) return;
   const cfg = getTableCfg(activeTableKey);
   if (!cfg.bot) return;
-
   const seatMap = tableSeatMaps[activeTableKey] || {};
   const myIdx = mySeatIndex ?? 3;
   const botSeats = [0, 1, 2, 3].filter(i => i !== myIdx && !seatMap[i]);
   if (!botSeats.length) return;
-
   const queue = [];
-  for (let offset = 0; offset < 4; offset++) {
-    const idx = (startSeat + offset) % 4;
-    if (botSeats.includes(idx)) queue.push(idx);
-  }
-
+  for (let offset = 0; offset < 4; offset++) { const idx = (startSeat + offset) % 4; if (botSeats.includes(idx)) queue.push(idx); }
   let step = 0;
   function runNextBot() {
     if (!activeTableKey || !tableStarted[activeTableKey] || !getTableCfg(activeTableKey).bot || okeyState.roundFinished) return;
-    if (step >= queue.length) {
-      okeyState.hasDrawn = false;
-      renderOkeyBoard();
-      setOkeyLog('Sıra sende — desteyi çek veya atılan taşı al.');
-      return;
-    }
+    if (step >= queue.length) { okeyState.hasDrawn = false; renderOkeyBoard(); setOkeyLog('Sıra sende — desteyi çek veya atılan taşı al.'); return; }
     const botIdx = queue[step++];
     const thrown = runSingleBotTurn(botIdx);
-    renderOkeyBoard();
-    setOkeyLog(thrown ? `Bot ${botIdx + 1} 1 taş çekti ve attı.` : `Bot ${botIdx + 1} pas geçti.`);
+    renderOkeyBoard(); setOkeyLog(thrown ? `Bot ${botIdx + 1} 1 taş çekti ve attı.` : `Bot ${botIdx + 1} pas geçti.`);
     botTurnTimer = setTimeout(runNextBot, 600);
   }
   botTurnTimer = setTimeout(runNextBot, 450);
@@ -1429,12 +1420,9 @@ function discardTileById(tileId) {
   if (!activeTableKey || !tableStarted[activeTableKey] || okeyState.roundFinished) return;
   const idx = okeyState.slots.findIndex(t => t && t.id === tileId);
   if (idx === -1) return;
-  const thrown = okeyState.slots[idx];
-  okeyState.slots[idx] = null;
+  const thrown = okeyState.slots[idx]; okeyState.slots[idx] = null;
   if (okeyState.drawnOkeyTileId === tileId) okeyState.drawnOkeyTileId = null;
-  const sIdx = mySeatIndex ?? 3;
-  okeyState.seatDiscards[sIdx] = thrown;
-  okeyState.hasDrawn = false;
+  const sIdx = mySeatIndex ?? 3; okeyState.seatDiscards[sIdx] = thrown; okeyState.hasDrawn = false;
   renderOkeyBoard();
   const sender = getActiveNick() || 'Misafir';
   setOkeyLog(`${sender} taş attı.`);
@@ -1444,9 +1432,8 @@ function discardTileById(tileId) {
 
 document.getElementById('btn-start-game').addEventListener('click', () => {
   if (!activeTableKey || !isTableHost(activeTableKey) || getFilledSeatCount(activeTableKey) < 4) return;
-  tableStarted[activeTableKey] = true;
-  deal106Hand();
-  renderTableSeatsUI(activeTableKey);
+  tableStarted[activeTableKey] = true; deal106Hand(); renderTableSeatsUI(activeTableKey);
+  broadcastOpenTableToLobby(activeTableKey);
   setOkeyLog('Oyun başladı! Desteyi çek.');
   if (activeTableChannel) activeTableChannel.send({ type: 'broadcast', event: 'game_started', payload: { tableKey: activeTableKey } });
 });
@@ -1475,8 +1462,7 @@ deckDrawPile.addEventListener('dragend', () => { draggingFromDeck = false; });
 deckDrawPile.addEventListener('click', () => drawFromDeckToRack());
 
 document.getElementById('quickSeriDiz').addEventListener('click', () => {
-  const tiles = okeyState.slots.filter(Boolean);
-  const used = new Set(), runs = [];
+  const tiles = okeyState.slots.filter(Boolean); const used = new Set(), runs = [];
   for (const color of COLORS) {
     const byColor = tiles.filter(t => !t.isFake && !isOkeyTile(t) && t.color === color).sort((a, b) => a.num - b.num);
     let cur = [];
@@ -1486,8 +1472,7 @@ document.getElementById('quickSeriDiz').addEventListener('click', () => {
     }
     if (cur.length >= 3) { runs.push(cur); cur.forEach(x => used.add(x.id)); }
   }
-  const rest = tiles.filter(t => !used.has(t.id));
-  applyGroupsToRack([...runs, ...(rest.length ? [rest] : [])]);
+  applyGroupsToRack([...runs, ...(tiles.filter(t => !used.has(t.id)).length ? [tiles.filter(t => !used.has(t.id))] : [])]);
 });
 
 document.getElementById('quickCifteDiz').addEventListener('click', () => {
@@ -1500,9 +1485,7 @@ document.getElementById('quickCifteDiz').addEventListener('click', () => {
 
 document.getElementById('okeyMarkToggle').addEventListener('change', e => document.getElementById('okeyBoard').classList.toggle('hide-okey-marks', !e.target.checked));
 
-const tableChatInputEl = document.getElementById('tableChatInput');
-const tableEmojiPicker = document.getElementById('tableEmojiPicker');
-const tableIsmarlamaMenu = document.getElementById('tableIsmarlamaMenu');
+const tableChatInputEl = document.getElementById('tableChatInput'), tableEmojiPicker = document.getElementById('tableEmojiPicker'), tableIsmarlamaMenu = document.getElementById('tableIsmarlamaMenu');
 function sendTableChat() {
   const txt = tableChatInputEl.value.trim(); if (!txt) return;
   const sender = getActiveNick() || 'Misafir';
