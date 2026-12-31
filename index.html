@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>İZMİRİNMAVİSİ Çanak Okey — Tek Dosya Yaması</title>
+  <title>İZMİRİNMAVİSİ Çanak Okey — BİTİR / EL AÇ Dahil</title>
   <style>
     :root {
       --felt: #0f5132;
@@ -29,13 +29,13 @@
     }
     .topbar {
       width: 100%;
-      max-width: 980px;
+      max-width: 1060px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(8, 24, 38, 0.72);
+      background: rgba(8, 24, 38, 0.78);
       border: 1px solid rgba(240, 196, 92, 0.35);
       border-radius: 12px;
       padding: 10px 14px;
@@ -47,16 +47,18 @@
       border: none;
       border-radius: 8px;
       padding: 8px 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       background: var(--gold);
       color: #1d1606;
     }
     button.secondary { background: #233b52; color: #eef6ff; }
+    button.action-open { background: #2e9e6b; color: #ffffff; }
+    button.action-finish { background: #e05a47; color: #ffffff; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .table-grid {
       width: 100%;
-      max-width: 980px;
+      max-width: 1060px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
@@ -93,10 +95,9 @@
       box-shadow: 0 0 14px rgba(255, 209, 102, 0.55);
       cursor: grab;
     }
-    .mini-discard.takeable:active { cursor: grabbing; transform: scale(1.04); }
     .rack-wrap {
       width: 100%;
-      max-width: 980px;
+      max-width: 1060px;
       background: linear-gradient(180deg, var(--wood-light), var(--wood));
       border: 2px solid #3c2413;
       border-radius: 14px;
@@ -133,7 +134,24 @@
     .tile.yellow { color: #c77c00; }
     .tile small { font-size: 10px; font-weight: 600; opacity: 0.7; }
     .tile.selected { transform: translateY(-6px); outline: 2px solid var(--gold); }
-    .status { font-size: 14px; color: #ffe8a3; min-height: 20px; text-align: center; }
+    .status { font-size: 14px; color: #ffe8a3; min-height: 22px; text-align: center; }
+    .score-strip {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      font-size: 13px;
+    }
+    .score-card {
+      background: rgba(8, 24, 38, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .score-card.opened { border-color: #2e9e6b; }
   </style>
 </head>
 <body>
@@ -141,6 +159,7 @@
     <div class="brand">İZMİRİNMAVİSİ ÇANAK OKEY</div>
     <div class="stats">
       <div>Deste: <strong id="deck-count">0</strong></div>
+      <div>Çanak: <strong id="pot-amount">400</strong></div>
       <div>Sıra: <strong id="turn-label">-</strong></div>
       <div>Faz: <strong id="phase-label">-</strong></div>
       <div>Eliniz: <strong id="player-count">0</strong> taş</div>
@@ -149,9 +168,18 @@
       <button id="btn-deal">Yeni El Dağıt</button>
       <button id="btn-draw" class="secondary">Desteden Çek</button>
       <button id="btn-discard" class="secondary">Seçili Taşı At</button>
+      <button id="btn-open" class="action-open">EL AÇ</button>
+      <button id="btn-finish" class="action-finish">BİTİR</button>
       <button id="btn-sort-num" class="secondary">Seri Diz</button>
       <button id="btn-sort-pair" class="secondary">Çift Diz</button>
     </div>
+  </div>
+
+  <div class="score-strip">
+    <div class="score-card" id="score-card-0"><span>Siz (0)</span><strong id="score-0">0</strong></div>
+    <div class="score-card" id="score-card-1"><span>Sağ Bot (1)</span><strong id="score-1">0</strong></div>
+    <div class="score-card" id="score-card-2"><span>Karşı Bot (2)</span><strong id="score-2">0</strong></div>
+    <div class="score-card" id="score-card-3"><span>Sol Bot (3)</span><strong id="score-3">0</strong></div>
   </div>
 
   <div class="table-grid">
@@ -180,18 +208,23 @@
     const COLORS = ["red", "blue", "black", "yellow"];
     const COLOR_LABELS = { red: "Kırmızı", blue: "Mavi", black: "Siyah", yellow: "Sarı" };
 
-    // Merkezi oyun durumu (tek kaynak)
+    // Tek kaynak oyun durumu
     let deck = [];
     let playerHand = [];
     let botHands = { 1: [], 2: [], 3: [] };
     let miniDiscards = { 1: null, 2: null, 3: null };
-    let lastDiscard = null; // { tile, fromSeat, taken }
+    let lastDiscard = null;
     let okeyTile = null;
-    let currentTurn = 0; // 0: Oyuncu, 1/2/3: Botlar
+    let currentTurn = 0;
     let turnPhase = "draw"; // "draw" | "discard" | "ended"
-    let isTurnProcessing = false; // Çift tetiklenme / 6 taş bug kilidi
+    let isTurnProcessing = false;
     let selectedTileId = null;
     let botTimer = null;
+
+    // Çanak ve el açma durumları
+    let potAmount = 400;
+    let scores = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    let openedSeats = { 0: false, 1: false, 2: false, 3: false };
 
     function create106Deck() {
       const tiles = [];
@@ -228,21 +261,17 @@
       selectedTileId = null;
       miniDiscards = { 1: null, 2: null, 3: null };
       lastDiscard = null;
+      openedSeats = { 0: false, 1: false, 2: false, 3: false };
 
       deck = create106Deck();
       okeyTile = deck.pop() || null;
 
-      // Oyuncu 15 taşla başlar (veya 14+1 akışı için ilk hamle)
       playerHand = [];
       for (let i = 0; i < 14; i++) {
         if (deck.length > 0) playerHand.push(deck.pop());
       }
       dealBotHands();
-
-      // Başlangıçta 1 taş çekerek 15'e çıkarıp atma fazında başlat
-      if (deck.length > 0) {
-        playerHand.push(deck.pop());
-      }
+      if (deck.length > 0) playerHand.push(deck.pop());
 
       currentTurn = 0;
       turnPhase = "discard";
@@ -255,6 +284,7 @@
     }
 
     function advanceTurn() {
+      if (turnPhase === "ended") return;
       currentTurn = (currentTurn + 1) % 4;
       turnPhase = "draw";
       isTurnProcessing = false;
@@ -263,7 +293,7 @@
       if (currentTurn !== 0) {
         scheduleBotTurn(currentTurn);
       } else {
-        setStatus("Sıra sizde: Desteden çekin veya botun .mini-discard taşını tıklayıp/sürükleyip alın.");
+        setStatus("Sıra sizde: Desteden çekin veya .mini-discard taşını alın.");
       }
     }
 
@@ -273,17 +303,14 @@
     }
 
     function runBotTurn(seatIndex) {
-      if (currentTurn !== seatIndex || turnPhase !== "draw" || isTurnProcessing) return;
+      if (turnPhase === "ended" || currentTurn !== seatIndex || turnPhase !== "draw" || isTurnProcessing) return;
       if (!botHands[seatIndex]) return;
 
       if (deck.length === 0) {
-        turnPhase = "ended";
-        setStatus("Deste bitti! El sonuçlandı.");
-        renderAll();
+        finishRoundByDeckEmpty();
         return;
       }
 
-      // Kilit açılışı: Bu turda yalnızca 1 taş çekilir
       isTurnProcessing = true;
       const drawnTile = deck.pop();
       botHands[seatIndex].push(drawnTile);
@@ -297,6 +324,13 @@
           return;
         }
 
+        // Basit bot el açma kontrolü (14+ taş ve henüz açmadıysa)
+        if (!openedSeats[seatIndex] && hand.length >= 14 && Math.random() < 0.14) {
+          openedSeats[seatIndex] = true;
+          scores[seatIndex] += 100;
+          setStatus(`Koltuk ${seatIndex} botu EL AÇTI (+100 puan).`);
+        }
+
         let discardIdx = Math.floor(Math.random() * hand.length);
         if (okeyTile && hand.length > 1) {
           const idx = hand.findIndex(t => !t.isFakeOkey && !(t.color === okeyTile.color && t.number === okeyTile.number));
@@ -307,7 +341,12 @@
         miniDiscards[seatIndex] = discardedTile;
         lastDiscard = { tile: discardedTile, fromSeat: seatIndex, taken: false };
 
-        setStatus(`Koltuk ${seatIndex} botu ${COLOR_LABELS[discardedTile.color] || ""} ${discardedTile.isFakeOkey ? "★" : discardedTile.number} attı.`);
+        // Bot elini bitirdiyse eli kapat
+        if (hand.length === 0) {
+          finishRound(seatIndex, false);
+          return;
+        }
+
         advanceTurn();
       }, 650);
     }
@@ -315,9 +354,7 @@
     function playerDrawFromDeck() {
       if (currentTurn !== 0 || turnPhase !== "draw" || isTurnProcessing) return;
       if (deck.length === 0) {
-        turnPhase = "ended";
-        setStatus("Deste bitti!");
-        renderAll();
+        finishRoundByDeckEmpty();
         return;
       }
       playerHand.push(deck.pop());
@@ -345,7 +382,7 @@
       lastDiscard.taken = true;
       playerHand.push(tile);
       turnPhase = "discard";
-      setStatus(`Koltuk ${seatIndex} botunun attığı taşı ıstakanıza aldınız. Şimdi 1 taş atın.`);
+      setStatus(`Koltuk ${seatIndex} botunun attığı taşı ıstakanıza aldınız.`);
       renderAll();
       return true;
     }
@@ -358,8 +395,65 @@
       const [removed] = playerHand.splice(idx, 1);
       selectedTileId = null;
       miniDiscards[0] = removed;
-      setStatus(`Taş attınız (${removed.isFakeOkey ? "★" : removed.number}). Sıra botlarda.`);
+
+      if (playerHand.length === 0) {
+        finishRound(0, openedSeats[0]);
+        return;
+      }
+      setStatus("Taş atıldı. Sıra botlarda.");
       advanceTurn();
+    }
+
+    function openPlayerHand() {
+      if (turnPhase === "ended") return;
+      if (openedSeats[0]) {
+        setStatus("Eliniz zaten açık.");
+        return;
+      }
+      if (playerHand.length < 14) {
+        setStatus("El açmak için ıstakanızda en az 14 taş olmalı.");
+        return;
+      }
+      openedSeats[0] = true;
+      scores[0] += 100;
+      setStatus("EL AÇILDI! +100 puan eklendi.");
+      renderAll();
+    }
+
+    function finishPlayerHand() {
+      if (turnPhase === "ended") return;
+      const isOkeyFinish = playerHand.length === 0 && openedSeats[0];
+      finishRound(0, isOkeyFinish);
+    }
+
+    function finishRound(winnerSeat, isSpecialFinish) {
+      clearTimeout(botTimer);
+      isTurnProcessing = false;
+      turnPhase = "ended";
+
+      const baseWin = isSpecialFinish ? 400 : 200;
+      scores[winnerSeat] += baseWin + potAmount;
+
+      // Diğer koltuklardan sembolik çanak/ceza puanı kesintisi
+      for (let seat = 0; seat < 4; seat++) {
+        if (seat === winnerSeat) continue;
+        const penalty = openedSeats[seat] ? 50 : 100;
+        scores[seat] = Math.max(0, scores[seat] - penalty);
+      }
+
+      const winnerName = winnerSeat === 0 ? "Siz" : `Bot ${winnerSeat}`;
+      setStatus(`EL BİTTİ! Kazanan: ${winnerName} (+${baseWin + potAmount} puan, çanak sıfırlandı).`);
+      potAmount = 400; // Yeni el çanağı
+      renderAll();
+    }
+
+    function finishRoundByDeckEmpty() {
+      clearTimeout(botTimer);
+      isTurnProcessing = false;
+      turnPhase = "ended";
+      potAmount += 100; // Devreden çanak
+      setStatus(`Deste bitti! Çanak devretti (Yeni çanak: ${potAmount}).`);
+      renderAll();
     }
 
     function renderMiniDiscards() {
@@ -371,9 +465,9 @@
         const takeable = canTakeMiniDiscard(seat);
 
         if (countEl) countEl.textContent = botHands[seat].length;
-        if (panel) panel.classList.toggle("active", currentTurn === seat);
-
+        if (panel) panel.classList.toggle("active", currentTurn === seat && turnPhase !== "ended");
         if (!box) continue;
+
         box.className = "mini-discard";
         if (!tile) {
           box.classList.add("empty");
@@ -409,10 +503,20 @@
       });
     }
 
+    function renderScores() {
+      for (let seat = 0; seat < 4; seat++) {
+        document.getElementById(`score-${seat}`).textContent = scores[seat];
+        document.getElementById(`score-card-${seat}`).classList.toggle("opened", Boolean(openedSeats[seat]));
+      }
+      document.getElementById("pot-amount").textContent = potAmount;
+    }
+
     function renderButtons() {
-      const isPlayerTurn = currentTurn === 0;
+      const isPlayerTurn = currentTurn === 0 && turnPhase !== "ended";
       document.getElementById("btn-draw").disabled = !(isPlayerTurn && turnPhase === "draw" && !isTurnProcessing);
       document.getElementById("btn-discard").disabled = !(isPlayerTurn && turnPhase === "discard" && Boolean(selectedTileId));
+      document.getElementById("btn-open").disabled = turnPhase === "ended" || openedSeats[0];
+      document.getElementById("btn-finish").disabled = turnPhase === "ended";
     }
 
     function renderAll() {
@@ -420,18 +524,17 @@
       document.getElementById("turn-label").textContent = currentTurn === 0 ? "Siz (0)" : `Bot ${currentTurn}`;
       document.getElementById("phase-label").textContent = turnPhase === "draw" ? "Taş Çek" : turnPhase === "discard" ? "Taş At" : "Bitti";
       document.getElementById("player-count").textContent = playerHand.length;
+      renderScores();
       renderMiniDiscards();
       renderPlayerRack();
       renderButtons();
     }
 
-    // .mini-discard tıklama ve sürükle-bırak bağlamaları
     document.querySelectorAll(".mini-discard").forEach(box => {
       box.addEventListener("click", () => {
         const seat = Number(box.dataset.seat);
         if (seat) takeTileFromMiniDiscard(seat);
       });
-
       box.addEventListener("dragstart", e => {
         const seat = Number(box.dataset.seat);
         if (!canTakeMiniDiscard(seat)) {
@@ -444,10 +547,7 @@
     });
 
     const rackEl = document.getElementById("player-rack");
-    rackEl.addEventListener("dragover", e => {
-      e.preventDefault();
-      rackEl.classList.add("drop-target");
-    });
+    rackEl.addEventListener("dragover", e => { e.preventDefault(); rackEl.classList.add("drop-target"); });
     rackEl.addEventListener("dragleave", () => rackEl.classList.remove("drop-target"));
     rackEl.addEventListener("drop", e => {
       e.preventDefault();
@@ -459,6 +559,8 @@
     document.getElementById("btn-deal").addEventListener("click", startNewRound);
     document.getElementById("btn-draw").addEventListener("click", playerDrawFromDeck);
     document.getElementById("btn-discard").addEventListener("click", playerDiscardSelected);
+    document.getElementById("btn-open").addEventListener("click", openPlayerHand);
+    document.getElementById("btn-finish").addEventListener("click", finishPlayerHand);
     document.getElementById("btn-sort-num").addEventListener("click", () => {
       playerHand.sort((a, b) => a.number - b.number || a.color.localeCompare(b.color));
       renderPlayerRack();
