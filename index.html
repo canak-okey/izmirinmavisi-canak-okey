@@ -76,15 +76,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .lobby-tables-panel{
   grid-column:1;grid-row:1;background:linear-gradient(180deg,#0b223f,#07172d);
-  color:#e6fbff;border:2px solid #2b7ea6;border-radius:10px;padding:12px;display:flex;flex-direction:column;
+  color:#e6fbff;border:2px solid #2b7ea6;border-radius:10px;padding:12px;display:flex;flex-direction:column;min-height:180px;
 }
 .lobby-tables-panel h2{font-size:16px;color:#63ddff;border-bottom:1px solid #245775;padding-bottom:8px;margin-top:0}
-.table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.lobby-empty-note{
-  grid-column:1 / -1;
-  background:rgba(12,60,93,.45);border:1px dashed #48cae4;border-radius:10px;
-  padding:22px 14px;text-align:center;color:#c8efff;font-size:13.5px;
-}
+.table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:1}
 .game-table{
   position:relative;
   background:linear-gradient(160deg,#0c3c5d,#07233b 78%);border:1.5px solid #ffd43b;border-radius:8px;
@@ -174,9 +169,8 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
 /* --- 3. YEŞİL ÇUHA ÇANAK OKEY MASASI --- */
 #okeyGameModal{display:none;position:fixed;inset:0;background:rgba(2,10,22,.88);z-index:9998;justify-content:center;align-items:flex-start;padding:8px;overflow-y:auto}
-.okey-shell{width:min(1180px,98vw);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;align-items:start}
 .okey-board{
-  width:100%;
+  width:min(980px,98vw);margin:0 auto;
   background:radial-gradient(circle at center,#249a4c,#12672f 70%,#0a3d1b 100%);
   border:3px solid #f2c94c;border-radius:16px;padding:10px 12px 14px;
   box-shadow:0 0 32px rgba(0,0,0,.7);
@@ -192,8 +186,8 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
 .felt-stage{
   display:grid;
-  grid-template-columns:156px minmax(0,1fr) 156px;
-  grid-template-rows:auto 110px auto;
+  grid-template-columns:156px minmax(0,1fr) 174px;
+  grid-template-rows:auto 132px auto;
   gap:6px 8px;
   align-items:center;
   justify-items:center;
@@ -214,9 +208,34 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
 .top-seat-group{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px}
 .left-seat-group{grid-column:1;grid-row:2;display:flex;align-items:center;gap:8px;justify-self:start}
-.right-seat-group{grid-column:3;grid-row:2;display:flex;align-items:center;gap:8px;justify-self:end}
+.right-col-stack{grid-column:3;grid-row:2;display:flex;flex-direction:column;align-items:flex-end;gap:5px;justify-self:end}
+.right-seat-group{display:flex;align-items:center;gap:6px}
 .center-hub{grid-column:2;grid-row:2;display:flex;align-items:center;gap:10px}
 .bottom-nick-bar{grid-column:2;grid-row:3;display:flex;align-items:center;gap:10px}
+
+/* --- 3. SANDALYE ÜSTÜNDE KÜÇÜK PUAN TABLOSU --- */
+.mini-scoreboard{
+  width:172px;
+  background:rgba(6,20,40,.92);
+  border:1.5px solid #f2c94c;
+  border-radius:9px;
+  padding:5px 7px;
+  color:#e6fbff;
+  font-size:10px;
+  box-shadow:0 6px 14px rgba(0,0,0,.5);
+}
+.mini-scoreboard-head{
+  display:flex;justify-content:space-between;align-items:center;
+  color:#ffd43b;font-weight:800;border-bottom:1px solid rgba(255,255,255,.15);
+  padding-bottom:3px;margin-bottom:3px;font-size:9.5px;
+}
+.score-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.5px 0;font-size:9.5px;gap:4px;
+}
+.score-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-row strong{color:#ffd43b;white-space:nowrap}
+.score-note{font-size:8.5px;color:#bceeff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .mini-discard{
   width:36px;height:50px;border-radius:5px;
@@ -324,29 +343,11 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 #tableOnlinePlayersList{display:flex;flex-direction:column;gap:4px}
 .table-online-item{font-size:11.5px;padding:5px 7px;border:1px solid #e1eef7;border-radius:6px;background:#f9fcff;font-weight:700}
 
-/* --- MASA SAĞI PUAN TABLOSU --- */
-.scoreboard-sidebar{
-  background:linear-gradient(180deg,#0c2848,#07182c);
-  border:2px solid #f2c94c;border-radius:14px;padding:12px;
-  color:#e6fbff;display:flex;flex-direction:column;gap:10px;
-  box-shadow:0 12px 28px rgba(0,0,0,.6);
-}
-.scoreboard-sidebar h3{margin:0;font-size:14px;color:#ffd43b;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:6px}
-.score-pot-box{background:rgba(255,212,59,.14);border:1px solid #ffd43b;border-radius:8px;padding:8px;text-align:center}
-.score-pot-box .lbl{font-size:10.5px;color:#ffe68a}
-.score-pot-box .val{font-size:17px;font-weight:900;color:#fff;margin-top:2px}
-.score-row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(92,225,255,.22);border-radius:8px;padding:7px 8px;font-size:12px}
-.score-row strong{color:#ffd43b}
-.score-note{font-size:11px;color:#bceeff;line-height:1.4}
-
-@media(max-width:1020px){
-  .okey-shell{grid-template-columns:1fr}
-}
 @media(max-width:850px){
   .feature-strip{grid-template-columns:repeat(2,1fr)}
   .info-grid,.layout,.table-grid,.table-extras,.table-extras.chat-hidden{grid-template-columns:1fr}
   .felt-stage{grid-template-columns:1fr;grid-template-rows:auto}
-  .top-seat-group,.left-seat-group,.right-seat-group,.center-hub,.bottom-nick-bar{grid-column:auto;grid-row:auto;justify-self:center}
+  .top-seat-group,.left-seat-group,.right-col-stack,.right-seat-group,.center-hub,.bottom-nick-bar{grid-column:auto;grid-row:auto;justify-self:center;align-items:center}
   .rack-arena{grid-template-columns:1fr}
   .side-action-btn{height:42px;flex-direction:row}
   .online-panel{grid-column:auto;grid-row:auto;height:auto}
@@ -443,11 +444,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   <div class="layout">
     <main class="lobby-tables-panel">
       <h2>🎲 AÇIK OKEY MASALARI</h2>
-      <div class="table-grid" id="lobbyTableGrid">
-        <div class="lobby-empty-note" id="lobbyEmptyNote">
-          Henüz açık masa yok. Yeni bir masa açmak için yukarıdaki <strong>MASA AÇ</strong> düğmesine bas.
-        </div>
-      </div>
+      <div class="table-grid" id="lobbyTableGrid"></div>
     </main>
 
     <aside class="online-panel">
@@ -538,38 +535,46 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
 <!-- ================= 3. MASA İÇİ EKRAN ================= -->
 <div id="okeyGameModal">
-  <div class="okey-shell">
-    <div class="okey-board" id="okeyBoard">
-      <div class="okey-top">
-        <div><strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">4 kişi tamamlanınca BAŞLAT</span></div>
-        <label style="font-size:12px;"><input type="checkbox" id="okeyMarkToggle" checked> Okey Çerçevesi</label>
+  <div class="okey-board" id="okeyBoard">
+    <div class="okey-top">
+      <div><strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">4 kişi tamamlanınca BAŞLAT</span></div>
+      <label style="font-size:12px;"><input type="checkbox" id="okeyMarkToggle" checked> Okey Çerçevesi</label>
+    </div>
+
+    <div class="round-summary-banner" id="roundSummaryBanner"></div>
+
+    <div class="felt-stage">
+      <div class="top-seat-group">
+        <div class="mini-discard" data-discard-seat="0"><div id="seatDiscard0"></div></div>
+        <div class="seat-card" data-seat-pod="0">
+          <div class="seat-badge">🪑</div>
+          <div><div class="seat-nick" id="seatNick0">Boş</div><div class="seat-pts" id="seatPts0">OTUR</div></div>
+        </div>
+        <div class="mini-discard" data-discard-seat="0"><div id="seatDiscard0b"></div></div>
       </div>
 
-      <div class="round-summary-banner" id="roundSummaryBanner"></div>
+      <div class="left-seat-group">
+        <div class="seat-card" data-seat-pod="1">
+          <div class="seat-badge">🪑</div>
+          <div><div class="seat-nick" id="seatNick1">Boş</div><div class="seat-pts" id="seatPts1">OTUR</div></div>
+        </div>
+        <div class="mini-discard" data-discard-seat="1"><div id="seatDiscard1"></div></div>
+      </div>
 
-      <div class="felt-stage">
-        <div class="top-seat-group">
-          <div class="mini-discard" data-discard-seat="0"><div id="seatDiscard0"></div></div>
-          <div class="seat-card" data-seat-pod="0">
-            <div class="seat-badge">🪑</div>
-            <div><div class="seat-nick" id="seatNick0">Boş</div><div class="seat-pts" id="seatPts0">OTUR</div></div>
+      <div class="center-hub">
+        <div id="deckDrawPile" class="deck-box" draggable="true"><span id="deckCount">48</span></div>
+        <div id="okeyTileBox"></div>
+      </div>
+
+      <div class="right-col-stack">
+        <aside class="mini-scoreboard" id="tableScoreboard">
+          <div class="mini-scoreboard-head">
+            <span>🏆 Puan</span>
+            <span id="sidebarPotValue">0p</span>
           </div>
-          <div class="mini-discard" data-discard-seat="0"><div id="seatDiscard0b"></div></div>
-        </div>
-
-        <div class="left-seat-group">
-          <div class="seat-card" data-seat-pod="1">
-            <div class="seat-badge">🪑</div>
-            <div><div class="seat-nick" id="seatNick1">Boş</div><div class="seat-pts" id="seatPts1">OTUR</div></div>
-          </div>
-          <div class="mini-discard" data-discard-seat="1"><div id="seatDiscard1"></div></div>
-        </div>
-
-        <div class="center-hub">
-          <div id="deckDrawPile" class="deck-box" draggable="true"><span id="deckCount">48</span></div>
-          <div id="okeyTileBox"></div>
-        </div>
-
+          <div id="scoreboardRows"></div>
+          <div class="score-note" id="scoreboardLastRound">Henüz el bitmedi.</div>
+        </aside>
         <div class="right-seat-group">
           <div class="mini-discard" data-discard-seat="2"><div id="seatDiscard2"></div></div>
           <div class="seat-card" data-seat-pod="2">
@@ -577,79 +582,69 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
             <div><div class="seat-nick" id="seatNick2">Boş</div><div class="seat-pts" id="seatPts2">OTUR</div></div>
           </div>
         </div>
-
-        <div class="bottom-nick-bar">
-          <div class="seat-card me" data-seat-pod="3">
-            <div class="seat-badge">🪑</div>
-            <div><div class="seat-nick" id="seatNick3">Oyuncu</div><div class="seat-pts" id="seatPts3">0p</div></div>
-          </div>
-          <div class="mini-discard" id="myDiscardSlot" data-discard-seat="3"><div id="seatDiscard3"></div></div>
-        </div>
       </div>
 
-      <div class="rack-header-row">
-        <span class="canak-pill" data-canak-pot>Çanak: 0</span>
-        <button type="button" id="btn-fill-bots" style="background:#5b21b6;border-color:#c4b5fd;margin:0;padding:5px 11px;font-size:11.5px;">BOT DOLDUR</button>
-        <button type="button" id="btn-start-game" style="background:#d97706;border-color:#fde047;margin:0;padding:5px 12px;font-size:11.5px;" disabled>BAŞLAT (0/4)</button>
-        <button type="button" id="btn-el-ac" data-action="open-hand" style="background:#0c78a6;border-color:#5ce1ff;margin:0;padding:5px 11px;font-size:11.5px;">EL AÇ (+100)</button>
-        <button type="button" id="okeyFinishBtn" data-action="finish-round" style="background:#198754;border-color:#7cf5a8;margin:0;padding:5px 12px;font-size:11.5px;">BİTİR</button>
-        <button type="button" id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;padding:5px 12px;font-size:11.5px;">MASADAN KALK</button>
-      </div>
-
-      <div class="rack-arena">
-        <button type="button" class="side-action-btn" id="quickCifteDiz">🃏<span>Çift Diz</span></button>
-        <div class="okey-rack" id="okeyRackDropZone" data-watermark="Çanak Okey">
-          <div class="rack-row" id="rackRowTop"></div>
-          <div class="rack-row" id="rackRowBottom"></div>
+      <div class="bottom-nick-bar">
+        <div class="seat-card me" data-seat-pod="3">
+          <div class="seat-badge">🪑</div>
+          <div><div class="seat-nick" id="seatNick3">Oyuncu</div><div class="seat-pts" id="seatPts3">0p</div></div>
         </div>
-        <button type="button" class="side-action-btn" id="quickSeriDiz">🔢<span>Seri Diz</span></button>
-      </div>
-
-      <div class="okey-log" id="okeyLog">4 kişi tamamlandığında masa kurucusu BAŞLAT düğmesine basabilir.</div>
-
-      <div class="table-extras" id="tableExtras">
-        <div class="table-chat-panel" id="tableChatPanel">
-          <h4>💬 Masa Sohbet Lobisi</h4>
-          <div class="table-chat-log" id="tableChatLog"></div>
-          <div class="table-chat-row">
-            <input id="tableChatInput" placeholder="Mesaj yaz...">
-            <button type="button" id="tableChatSend" class="table-chat-btn">Gönder</button>
-            <button type="button" id="tableEmojiToggleBtn" class="table-chat-btn">Emojiler</button>
-            <button type="button" id="tableIsmarlamaToggleBtn" class="table-chat-btn">Ismarlama</button>
-            <button type="button" id="tableChatClearBtn" class="table-chat-clear">Temizle</button>
-          </div>
-          <div class="chat-popovers">
-            <div class="emoji-picker" id="tableEmojiPicker">
-              <button type="button" class="emoji-btn table-emoji-btn">🌊</button><button type="button" class="emoji-btn table-emoji-btn">🎲</button>
-              <button type="button" class="emoji-btn table-emoji-btn">🏆</button><button type="button" class="emoji-btn table-emoji-btn">☕</button>
-              <button type="button" class="emoji-btn table-emoji-btn">🎶</button><button type="button" class="emoji-btn table-emoji-btn">❤️</button>
-              <button type="button" class="emoji-btn table-emoji-btn">😂</button><button type="button" class="emoji-btn table-emoji-btn">👏</button>
-            </div>
-            <div class="ismarlama-menu" id="tableIsmarlamaMenu">
-              <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="Masaya çay ısmarlıyorum ☕">Çay ısmarla</button>
-              <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="İzmir Kordon havası esti 🌊">Kordon havası</button>
-              <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="Okey geldi, dikkat 🎲">Okey uyarısı</button>
-              <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="Herkese bol şanslar 🏆">Bol şans</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-online-box" id="tableOnlineBox">
-          <div class="table-online-title">Masadaki Oyuncular (4)</div>
-          <div id="tableOnlinePlayersList"></div>
-        </div>
+        <div class="mini-discard" id="myDiscardSlot" data-discard-seat="3"><div id="seatDiscard3"></div></div>
       </div>
     </div>
 
-    <aside class="scoreboard-sidebar" id="tableScoreboard">
-      <h3>🏆 Masa Puan Tablosu</h3>
-      <div class="score-pot-box">
-        <div class="lbl">ÇANAKTA BİRİKEN</div>
-        <div class="val" id="sidebarPotValue">0 Puan</div>
+    <div class="rack-header-row">
+      <span class="canak-pill" data-canak-pot>Çanak: 0</span>
+      <button type="button" id="btn-fill-bots" style="background:#5b21b6;border-color:#c4b5fd;margin:0;padding:5px 11px;font-size:11.5px;">BOT DOLDUR</button>
+      <button type="button" id="btn-start-game" style="background:#d97706;border-color:#fde047;margin:0;padding:5px 12px;font-size:11.5px;" disabled>BAŞLAT (0/4)</button>
+      <button type="button" id="btn-el-ac" data-action="open-hand" style="background:#0c78a6;border-color:#5ce1ff;margin:0;padding:5px 11px;font-size:11.5px;">EL AÇ (+100)</button>
+      <button type="button" id="okeyFinishBtn" data-action="finish-round" style="background:#198754;border-color:#7cf5a8;margin:0;padding:5px 12px;font-size:11.5px;">BİTİR</button>
+      <button type="button" id="okeyLeaveBtn" style="background:#b51d1d;border-color:#ff8787;margin:0;padding:5px 12px;font-size:11.5px;">MASADAN KALK</button>
+    </div>
+
+    <div class="rack-arena">
+      <button type="button" class="side-action-btn" id="quickCifteDiz">🃏<span>Çift Diz</span></button>
+      <div class="okey-rack" id="okeyRackDropZone" data-watermark="Çanak Okey">
+        <div class="rack-row" id="rackRowTop"></div>
+        <div class="rack-row" id="rackRowBottom"></div>
       </div>
-      <div id="scoreboardRows"></div>
-      <div class="score-note" id="scoreboardLastRound">Henüz el bitmedi.</div>
-    </aside>
+      <button type="button" class="side-action-btn" id="quickSeriDiz">🔢<span>Seri Diz</span></button>
+    </div>
+
+    <div class="okey-log" id="okeyLog">4 kişi tamamlandığında masa kurucusu BAŞLAT düğmesine basabilir.</div>
+
+    <div class="table-extras" id="tableExtras">
+      <div class="table-chat-panel" id="tableChatPanel">
+        <h4>💬 Masa Sohbet Lobisi</h4>
+        <div class="table-chat-log" id="tableChatLog"></div>
+        <div class="table-chat-row">
+          <input id="tableChatInput" placeholder="Mesaj yaz...">
+          <button type="button" id="tableChatSend" class="table-chat-btn">Gönder</button>
+          <button type="button" id="tableEmojiToggleBtn" class="table-chat-btn">Emojiler</button>
+          <button type="button" id="tableIsmarlamaToggleBtn" class="table-chat-btn">Ismarlama</button>
+          <button type="button" id="tableChatClearBtn" class="table-chat-clear">Temizle</button>
+        </div>
+        <div class="chat-popovers">
+          <div class="emoji-picker" id="tableEmojiPicker">
+            <button type="button" class="emoji-btn table-emoji-btn">🌊</button><button type="button" class="emoji-btn table-emoji-btn">🎲</button>
+            <button type="button" class="emoji-btn table-emoji-btn">🏆</button><button type="button" class="emoji-btn table-emoji-btn">☕</button>
+            <button type="button" class="emoji-btn table-emoji-btn">🎶</button><button type="button" class="emoji-btn table-emoji-btn">❤️</button>
+            <button type="button" class="emoji-btn table-emoji-btn">😂</button><button type="button" class="emoji-btn table-emoji-btn">👏</button>
+          </div>
+          <div class="ismarlama-menu" id="tableIsmarlamaMenu">
+            <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="Masaya çay ısmarlıyorum ☕">Çay ısmarla</button>
+            <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="İzmir Kordon havası esti 🌊">Kordon havası</button>
+            <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="Okey geldi, dikkat 🎲">Okey uyarısı</button>
+            <button type="button" class="ismarlama-item table-ismarlama-item" data-msg="Herkese bol şanslar 🏆">Bol şans</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-online-box" id="tableOnlineBox">
+        <div class="table-online-title">Masadaki Oyuncular (4)</div>
+        <div id="tableOnlinePlayersList"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -700,7 +695,7 @@ function updateStatsUI() {
 function showLobby() {
   landingScreen.style.display = 'none'; lobbyApp.style.display = 'block';
   document.getElementById('welcome').textContent = 'Hoş geldin, ' + getActiveNick();
-  updateStatsUI(); updateEmptyLobbyNote(); joinLobbyPresence(); watchAllTablePresences();
+  updateStatsUI(); joinLobbyPresence(); watchAllTablePresences();
   loadOpenTablesFromDb(); subscribeOpenTablesDb();
 }
 async function showLanding() {
@@ -721,22 +716,6 @@ async function loadTopPlayers() {
     li.innerHTML = `<span><span class="rank-badge">${idx + 1}</span>${escapeHtml(p.username || 'Oyuncu')}</span><strong>${Number(p.points || 0).toLocaleString('tr-TR')} puan</strong>`;
     list.appendChild(li);
   });
-}
-
-function updateEmptyLobbyNote() {
-  const grid = document.getElementById('lobbyTableGrid');
-  if (!grid) return;
-  const hasTables = grid.querySelectorAll('.game-table').length > 0;
-  let note = document.getElementById('lobbyEmptyNote');
-  if (!hasTables && !note) {
-    note = document.createElement('div');
-    note.className = 'lobby-empty-note';
-    note.id = 'lobbyEmptyNote';
-    note.innerHTML = 'Henüz açık masa yok. Yeni bir masa açmak için yukarıdaki <strong>MASA AÇ</strong> düğmesine bas.';
-    grid.appendChild(note);
-  } else if (hasTables && note) {
-    note.remove();
-  }
 }
 
 function getHumanSeatCount(tableKey) {
@@ -857,7 +836,6 @@ function applyDbTableRow(row) {
   transferOrClearHost(tableKey);
   renderTableSeatsUI(tableKey);
   watchAllTablePresences();
-  updateEmptyLobbyNote();
 }
 
 async function loadOpenTablesFromDb() {
@@ -872,7 +850,6 @@ async function loadOpenTablesFromDb() {
       const k = el.dataset.tableKey;
       if (k && k !== activeTableKey) removeTableCard(k);
     });
-    updateEmptyLobbyNote();
     return;
   }
 
@@ -884,7 +861,6 @@ async function loadOpenTablesFromDb() {
   });
 
   rows.forEach(applyDbTableRow);
-  updateEmptyLobbyNote();
 }
 
 function subscribeOpenTablesDb() {
@@ -934,7 +910,6 @@ function removeTableCard(tableKey) {
   delete tableConfigs[tableKey]; delete tableTitles[tableKey]; delete tableHosts[tableKey];
   delete tableStarted[tableKey]; delete tableSeatMaps[tableKey]; delete tableScores[tableKey];
   if (watchedTableChannels[tableKey]) { supabaseClient.removeChannel(watchedTableChannels[tableKey]); delete watchedTableChannels[tableKey]; }
-  updateEmptyLobbyNote();
 }
 
 function joinLobbyPresence() {
@@ -1003,7 +978,6 @@ function ensureCustomTableCard(tableKey, title, host, cfg) {
     const h3 = table.querySelector('h3');
     if (h3) h3.textContent = tableTitles[tableKey];
   }
-  updateEmptyLobbyNote();
 }
 
 function getTableCfg(tableKey) { return tableConfigs[tableKey] || DEFAULT_CFG; }
@@ -1060,10 +1034,10 @@ function renderScoreboardSidebar(tableKey) {
   if (!rowsEl || !potEl) return;
   const seatMap = tableSeatMaps[tableKey] || {};
   const cfg = getTableCfg(tableKey);
-  potEl.textContent = `${Number(okeyState.roundPot || 0).toLocaleString('tr-TR')} Puan`;
+  potEl.textContent = `${Number(okeyState.roundPot || 0).toLocaleString('tr-TR')}p`;
   rowsEl.innerHTML = [0, 1, 2, 3].map(i => {
     const occ = seatMap[i];
-    const label = occ ? occ.nick : (cfg.bot ? `Bot ${i + 1}` : `Koltuk ${i + 1}`);
+    const label = occ ? occ.nick : (cfg.bot ? `Bot ${i + 1}` : `K${i + 1}`);
     const hostTag = (occ && !occ.isBot && tableHosts[tableKey] === occ.nick) ? ' 👑' : '';
     const pts = occ?.isBot ? 0 : getSeatCurrentPoints(tableKey, i, occ);
     const ptsText = occ?.isBot ? 'BOT' : `${pts.toLocaleString('tr-TR')}p`;
@@ -1571,7 +1545,7 @@ async function finishRound() {
   const banner = document.getElementById('roundSummaryBanner');
   if (banner) { banner.textContent = `🏆 El Bitti! Çanakta biriken ${potCollected.toLocaleString('tr-TR')} puan + Masa ödülü ${tableWin.toLocaleString('tr-TR')} puan = Toplam +${earned.toLocaleString('tr-TR')} puan.`; banner.classList.add('show'); }
   const lastRoundEl = document.getElementById('scoreboardLastRound');
-  if (lastRoundEl) lastRoundEl.textContent = `Son el çanağı: ${potCollected.toLocaleString('tr-TR')} puan`;
+  if (lastRoundEl) lastRoundEl.textContent = `Son: ${potCollected.toLocaleString('tr-TR')}p`;
 
   if (currentUser?.id) { try { await supabaseClient.from('players').update({ points: currentPoints, bowl: currentBowl }).eq('id', currentUser.id); } catch (_) {} }
   setTimeout(() => { if (banner) banner.classList.remove('show'); deal106Hand(); setOkeyLog('Yeni el dağıtıldı! Desteyi çek.'); }, 2400);
