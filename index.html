@@ -713,4 +713,1071 @@ async function showLanding() {
 
 async function loadTopPlayers() {
   const list = document.getElementById('topPlayersList');
-  const { data, error } = await supabaseClient.from
+  const { data, error } = await supabaseClient.from('players').select('username, points, bowl').order('points', { ascending: false }).limit(10);
+  if (error || !data || !data.length) { list.innerHTML = '<li><span>Henüz sıralama verisi yok.</span></li>'; return; }
+  list.innerHTML = '';
+  data.forEach((p, idx) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span><span class="rank-badge">${idx + 1}</span>${escapeHtml(p.username || 'Oyuncu')}</span><strong>${Number(p.points || 0).toLocaleString('tr-TR')} puan</strong>`;
+    list.appendChild(li);
+  });
+}
+
+function updateEmptyLobbyNote() {
+  const grid = document.getElementById('lobbyTableGrid');
+  if (!grid) return;
+  const hasTables = grid.querySelectorAll('.game-table').length > 0;
+  let note = document.getElementById('lobbyEmptyNote');
+  if (!hasTables && !note) {
+    note = document.createElement('div');
+    note.className = 'lobby-empty-note';
+    note.id = 'lobbyEmptyNote';
+    note.innerHTML = 'Henüz açık masa yok. Yeni bir masa açmak için yukarıdaki <strong>MASA AÇ</strong> düğmesine bas.';
+    grid.appendChild(note);
+  } else if (hasTables && note) {
+    note.remove();
+  }
+}
+
+function getHumanSeatCount(tableKey) {
+  const seatMap = tableSeatMaps[tableKey] || {};
+  return [0, 1, 2, 3].filter(i => seatMap[i] && !seatMap[i].isBot).length;
+}
+function getFilledSeatCount(tableKey) {
+  const seatMap = tableSeatMaps[tableKey] || {};
+  return [0, 1, 2, 3].filter(i => !!seatMap[i]).length;
+}
+function getHostedTableKeyForNick(nick) {
+  return Object.keys(tableHosts).find(k => tableHosts[k] === nick && (getHumanSeatCount(k) > 0 || activeTableKey === k)) || null;
+}
+function getPlayingTableKeyForNick(nick) {
+  if (activeTableKey && getActiveNick() === nick && mySeatIndex !== null) return activeTableKey;
+  for (const [tKey, seatMap] of Object.entries(tableSeatMaps)) {
+    if (Object.values(seatMap || {}).some(p => p && !p.isBot && p.nick === nick)) return tKey;
+  }
+  return null;
+}
+
+function renderOnlinePlayers(state) {
+  const box = document.getElementById('onlinePlayersList'), badge = document.getElementById('onlineCountBadge');
+  const entries = [];
+  Object.values(state || {}).forEach(list => (list || []).forEach(item => { if (item?.nick) entries.push(item); }));
+  const unique = new Map(); entries.forEach(e => unique.set(e.nick, e));
+  const users = [...unique.values()];
+  badge.textContent = String(users.length);
+
+  box.innerHTML = users.length ? users.map(p => {
+    const hostedKey = p.hostedTableKey || getHostedTableKeyForNick(p.nick);
+    const playingKey = p.playingTableKey || getPlayingTableKeyForNick(p.nick);
+    const hostLabel = hostedKey ? (tableTitles[hostedKey] || hostedKey.toUpperCase()) : '';
+    const playLabel = playingKey ? (tableTitles[playingKey] || playingKey.toUpperCase()) : '';
+    const tags = [
+      hostLabel ? `<span class="tag-host">👑 ${escapeHtml(hostLabel)} Açtı</span>` : '',
+      playLabel ? `<span class="tag-play">🪑 ${escapeHtml(playLabel)}</span>` : ''
+    ].filter(Boolean).join('');
+
+    return `<div class="player">
+      <div class="player-top"><span>👤 ${escapeHtml(p.nick)}</span><small>${Number(p.points || 0)}p</small></div>
+      ${tags ? `<div class="player-tags">${tags}</div>` : ''}
+    </div>`;
+  }).join('') : '<div class="player"><span>👤 Kimse çevrimiçi değil</span></div>';
+}
+
+async function syncLobbyPresenceMeta() {
+  if (!lobbyPresenceChannel) return;
+  const nick = getActiveNick() || 'Misafir';
+  const hostedKey = getHostedTableKeyForNick(nick);
+  const playingKey = activeTableKey && mySeatIndex !== null ? activeTableKey : null;
+  try {
+    await lobbyPresenceChannel.track({
+      nick, points: currentPoints, bowl: currentBowl,
+      hostedTableKey: hostedKey, playingTableKey: playingKey
+    });
+  } catch (_) {}
+}
+
+/* --- SUPABASE KALICI AÇIK MASALAR (open_tables) --- */
+async function saveOpenTableToDb(tableKey) {
+  if (!tableKey) return;
+  const cfg = getTableCfg(tableKey);
+  const title = tableTitles[tableKey] || tableKey.toUpperCase();
+  const host = tableHosts[tableKey] || getActiveNick() || 'Misafir';
+  const seats = tableSeatMaps[tableKey] || {};
+  const started = !!tableStarted[tableKey];
+  const { error } = await supabaseClient
+    .from('open_tables')
+    .upsert({
+      table_key: tableKey, title, host, cfg, seats, started,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'table_key' });
+  if (error) console.warn('open_tables kayıt hatası:', error.message);
+}
+
+async function deleteOpenTableFromDb(tableKey) {
+  if (!tableKey) return;
+  const { error } = await supabaseClient.from('open_tables').delete().eq('table_key', tableKey);
+  if (error) console.warn('open_tables silme hatası:', error.message);
+}
+
+function applyDbTableRow(row) {
+  if (!row?.table_key) return;
+  const tableKey = row.table_key;
+  ensureCustomTableCard(tableKey, row.title, row.host, row.cfg || DEFAULT_CFG);
+  tableSeatMaps[tableKey] = row.seats && typeof row.seats === 'object' ? row.seats : {};
+  tableStarted[tableKey] = !!row.started;
+  transferOrClearHost(tableKey);
+  renderTableSeatsUI(tableKey);
+  watchAllTablePresences();
+  updateEmptyLobbyNote();
+}
+
+async function loadOpenTablesFromDb() {
+  const { data, error } = await supabaseClient
+    .from('open_tables')
+    .select('table_key, title, host, cfg, seats, started')
+    .order('updated_at', { ascending: true });
+  if (error || !Array.isArray(data)) return;
+
+  const dbKeys = new Set(data.map(r => r.table_key));
+  document.querySelectorAll('.game-table').forEach(el => {
+    const k = el.dataset.tableKey;
+    if (k && !dbKeys.has(k) && k !== activeTableKey) removeTableCard(k);
+  });
+
+  data.forEach(applyDbTableRow);
+  updateEmptyLobbyNote();
+}
+
+function subscribeOpenTablesDb() {
+  if (openTablesRealtimeChannel) {
+    supabaseClient.removeChannel(openTablesRealtimeChannel);
+    openTablesRealtimeChannel = null;
+  }
+  openTablesRealtimeChannel = supabaseClient
+    .channel('open-tables-db-sync')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'open_tables' }, payload => {
+      if (payload.eventType === 'DELETE' && payload.old?.table_key) {
+        if (payload.old.table_key !== activeTableKey) removeTableCard(payload.old.table_key);
+        return;
+      }
+      if (payload.new) applyDbTableRow(payload.new);
+    })
+    .subscribe();
+}
+
+function broadcastOpenTableToLobby(tableKey) {
+  saveOpenTableToDb(tableKey);
+  if (!lobbyPresenceChannel) return;
+  const cfg = getTableCfg(tableKey);
+  const title = tableTitles[tableKey] || tableKey.toUpperCase();
+  const host = tableHosts[tableKey] || getActiveNick() || 'Misafir';
+  lobbyPresenceChannel.send({
+    type: 'broadcast',
+    event: 'open_table',
+    payload: { tableKey, title, host, cfg, seats: tableSeatMaps[tableKey] || {}, started: !!tableStarted[tableKey] }
+  });
+}
+
+function broadcastCloseTableToLobby(tableKey) {
+  deleteOpenTableFromDb(tableKey);
+  if (!lobbyPresenceChannel || !tableKey) return;
+  lobbyPresenceChannel.send({ type: 'broadcast', event: 'close_table', payload: { tableKey } });
+}
+
+function requestOpenTablesFromLobby() {
+  if (!lobbyPresenceChannel) return;
+  lobbyPresenceChannel.send({ type: 'broadcast', event: 'request_open_tables', payload: { requester: getActiveNick() || 'Misafir' } });
+}
+
+function removeTableCard(tableKey) {
+  const el = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
+  if (el) el.remove();
+  delete tableConfigs[tableKey]; delete tableTitles[tableKey]; delete tableHosts[tableKey];
+  delete tableStarted[tableKey]; delete tableSeatMaps[tableKey]; delete tableScores[tableKey];
+  if (watchedTableChannels[tableKey]) { supabaseClient.removeChannel(watchedTableChannels[tableKey]); delete watchedTableChannels[tableKey]; }
+  updateEmptyLobbyNote();
+}
+
+function joinLobbyPresence() {
+  leaveLobbyPresence();
+  const nick = getActiveNick() || 'Misafir';
+  lobbyPresenceChannel = supabaseClient.channel('lobby-presence-room', {
+    config: { presence: { key: nick + '-' + Math.random().toString(36).slice(2, 7) }, broadcast: { self: true } }
+  });
+  lobbyPresenceChannel
+    .on('presence', { event: 'sync' }, () => renderOnlinePlayers(lobbyPresenceChannel.presenceState()))
+    .on('broadcast', { event: 'request_open_tables' }, () => {
+      Object.keys(tableConfigs).forEach(tKey => {
+        if (getHumanSeatCount(tKey) > 0 || activeTableKey === tKey) broadcastOpenTableToLobby(tKey);
+      });
+    })
+    .on('broadcast', { event: 'open_table' }, ({ payload }) => {
+      if (!payload?.tableKey) return;
+      ensureCustomTableCard(payload.tableKey, payload.title, payload.host, payload.cfg);
+      if (payload.seats) tableSeatMaps[payload.tableKey] = payload.seats;
+      if (typeof payload.started === 'boolean') tableStarted[payload.tableKey] = payload.started;
+      transferOrClearHost(payload.tableKey);
+      renderTableSeatsUI(payload.tableKey);
+      watchAllTablePresences();
+      renderOnlinePlayers(lobbyPresenceChannel.presenceState());
+    })
+    .on('broadcast', { event: 'close_table' }, ({ payload }) => {
+      if (!payload?.tableKey) return;
+      removeTableCard(payload.tableKey);
+      renderOnlinePlayers(lobbyPresenceChannel.presenceState());
+    })
+    .subscribe(async s => {
+      if (s === 'SUBSCRIBED') {
+        await syncLobbyPresenceMeta();
+        requestOpenTablesFromLobby();
+        Object.keys(tableConfigs).forEach(broadcastOpenTableToLobby);
+      }
+    });
+}
+
+async function leaveLobbyPresence() {
+  if (lobbyPresenceChannel) {
+    const ch = lobbyPresenceChannel;
+    lobbyPresenceChannel = null;
+    try { await ch.untrack(); } catch (_) {}
+    supabaseClient.removeChannel(ch);
+  }
+}
+
+function ensureCustomTableCard(tableKey, title, host, cfg) {
+  let table = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
+  const grid = document.getElementById('lobbyTableGrid');
+  tableConfigs[tableKey] = { ...(cfg || DEFAULT_CFG) };
+  tableTitles[tableKey] = title || tableKey.toUpperCase();
+  if (host) tableHosts[tableKey] = host;
+  ensureTableScores(tableKey);
+
+  if (!table && grid) {
+    table = document.createElement('div');
+    table.className = 'game-table';
+    table.dataset.tableKey = tableKey;
+    table.innerHTML = `<h3>${escapeHtml(tableTitles[tableKey])}</h3><div class="table-host"></div><div class="table-meta"></div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button>`;
+    grid.appendChild(table);
+    bindTableEvents(table);
+  } else if (table) {
+    const h3 = table.querySelector('h3');
+    if (h3) h3.textContent = tableTitles[tableKey];
+  }
+  updateEmptyLobbyNote();
+}
+
+function getTableCfg(tableKey) { return tableConfigs[tableKey] || DEFAULT_CFG; }
+function ensureTableScores(tableKey) {
+  if (!tableScores[tableKey]) tableScores[tableKey] = [0, 0, 0, 0];
+  return tableScores[tableKey];
+}
+function isTableHost(tableKey) {
+  const nick = getActiveNick() || 'Misafir';
+  return tableHosts[tableKey] === nick;
+}
+
+function transferOrClearHost(tableKey) {
+  const seatMap = tableSeatMaps[tableKey] || {};
+  const remainingHumans = [0, 1, 2, 3].map(i => seatMap[i]).filter(p => p && !p.isBot).map(p => p.nick);
+  if (remainingHumans.length === 0) {
+    delete tableHosts[tableKey];
+    tableStarted[tableKey] = false;
+    return null;
+  }
+  if (!remainingHumans.includes(tableHosts[tableKey])) tableHosts[tableKey] = remainingHumans[0];
+  return tableHosts[tableKey];
+}
+
+function updateTableMetaUI(tableKey) {
+  const tableEl = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
+  if (!tableEl) return;
+  const cfg = getTableCfg(tableKey);
+  const hostEl = tableEl.querySelector('.table-host');
+  if (hostEl) hostEl.textContent = tableHosts[tableKey] ? `👑 Kurucu: ${tableHosts[tableKey]}` : 'Açık Masa';
+  const metaEl = tableEl.querySelector('.table-meta');
+  if (metaEl) {
+    const stateTag = tableStarted[tableKey] ? 'Oyun Başladı' : 'Açık Masa (Oyuncu Bekliyor)';
+    metaEl.textContent = `${Number(cfg.points || 0).toLocaleString('tr-TR')}p • ${stateTag}`;
+  }
+}
+
+function applyTableExtrasVisibility(tableKey) {
+  const cfg = getTableCfg(tableKey);
+  const extras = document.getElementById('tableExtras');
+  const chatPanel = document.getElementById('tableChatPanel');
+  const onlineBox = document.getElementById('tableOnlineBox');
+  if (chatPanel) chatPanel.style.display = cfg.chat ? 'flex' : 'none';
+  if (onlineBox) onlineBox.style.display = cfg.spectator ? 'flex' : 'none';
+  if (extras) {
+    extras.classList.toggle('chat-hidden', !cfg.chat && cfg.spectator);
+    extras.style.display = (!cfg.chat && !cfg.spectator) ? 'none' : 'grid';
+  }
+}
+
+function renderScoreboardSidebar(tableKey) {
+  const rowsEl = document.getElementById('scoreboardRows');
+  const potEl = document.getElementById('sidebarPotValue');
+  if (!rowsEl || !potEl) return;
+  const seatMap = tableSeatMaps[tableKey] || {};
+  const scores = ensureTableScores(tableKey);
+  potEl.textContent = `${Number(okeyState.roundPot || 0).toLocaleString('tr-TR')} Puan`;
+  rowsEl.innerHTML = [0, 1, 2, 3].map(i => {
+    const occ = seatMap[i];
+    const label = occ ? occ.nick : (getTableCfg(tableKey).bot ? `Bot ${i + 1}` : `Koltuk ${i + 1}`);
+    const hostTag = (occ && !occ.isBot && tableHosts[tableKey] === occ.nick) ? ' 👑' : '';
+    return `<div class="score-row"><span>${escapeHtml(label)}${hostTag}</span><strong>${Number(scores[i] || 0).toLocaleString('tr-TR')}p</strong></div>`;
+  }).join('');
+}
+
+function updateFillBotsButtonUI(tableKey) {
+  const btn = document.getElementById('btn-fill-bots');
+  if (!btn || !tableKey) return;
+  const filled = getFilledSeatCount(tableKey);
+  const started = !!tableStarted[tableKey];
+  const host = isTableHost(tableKey);
+  btn.disabled = started || !host || filled >= 4;
+  btn.textContent = filled >= 4 ? 'DOLU (4/4)' : 'BOT DOLDUR';
+}
+
+function updateStartButtonUI(tableKey) {
+  const btn = document.getElementById('btn-start-game');
+  if (!btn) return;
+  const filled = getFilledSeatCount(tableKey);
+  const started = !!tableStarted[tableKey];
+  const host = isTableHost(tableKey);
+  if (started) { btn.textContent = 'OYUN BAŞLADI'; btn.disabled = true; }
+  else { btn.textContent = `BAŞLAT (${filled}/4)`; btn.disabled = !(filled === 4 && host); }
+  updateFillBotsButtonUI(tableKey);
+}
+
+function fillEmptySeatsWithBots(tableKey) {
+  if (!tableKey || !isTableHost(tableKey)) {
+    setOkeyLog('Boş sandalyeleri sadece masa kurucusu botla doldurabilir.');
+    return false;
+  }
+  const cfg = getTableCfg(tableKey);
+  cfg.bot = true;
+  tableConfigs[tableKey] = cfg;
+
+  const seatMap = tableSeatMaps[tableKey] || {};
+  let added = 0;
+  for (let i = 0; i < 4; i++) {
+    if (!seatMap[i]) {
+      seatMap[i] = { nick: `Bot ${i + 1}`, points: 0, bowl: 0, isBot: true };
+      added++;
+    }
+  }
+  tableSeatMaps[tableKey] = seatMap;
+  renderTableSeatsUI(tableKey);
+  updateStartButtonUI(tableKey);
+  broadcastOpenTableToLobby(tableKey);
+
+  if (activeTableChannel) {
+    activeTableChannel.send({ type: 'broadcast', event: 'seats_synced', payload: { tableKey, seats: seatMap } });
+  }
+  setOkeyLog(added > 0 ? `${added} boş sandalye botla dolduruldu (4/4). BAŞLAT düğmesine basabilirsin.` : 'Masada boş sandalye kalmadı (4/4).');
+  return true;
+}
+
+document.getElementById('btn-fill-bots').addEventListener('click', () => {
+  if (activeTableKey) fillEmptySeatsWithBots(activeTableKey);
+});
+
+function renderTableOnlineBox(tableKey) {
+  const listEl = document.getElementById('tableOnlinePlayersList');
+  if (!listEl) return;
+  const seatMap = tableSeatMaps[tableKey] || {};
+  const cfg = getTableCfg(tableKey);
+  listEl.innerHTML = [0, 1, 2, 3].map(i => {
+    const occ = seatMap[i];
+    if (occ && !occ.isBot) {
+      const crown = tableHosts[tableKey] === occ.nick ? ' 👑' : '';
+      return `<div class="table-online-item">🪑 ${escapeHtml(occ.nick)}${crown}</div>`;
+    }
+    if (occ?.isBot || cfg.bot) return `<div class="table-online-item" style="color:#085d85;">🤖 ${escapeHtml(occ?.nick || `Bot ${i + 1}`)}</div>`;
+    return `<div class="table-online-item" style="opacity:.55;">— Boş Sandalye ${i + 1}</div>`;
+  }).join('');
+}
+
+function renderSeatPodsUI(tableKey) {
+  const seatMap = tableSeatMaps[tableKey] || {};
+  const cfg = getTableCfg(tableKey);
+  for (let i = 0; i < 4; i++) {
+    const occ = seatMap[i];
+    const isBot = !!(occ?.isBot || (!occ && cfg.bot && i !== (mySeatIndex ?? 3)));
+    const card = document.querySelector(`.seat-card[data-seat-pod="${i}"]`);
+    const nickEl = document.getElementById('seatNick' + i);
+    const ptsEl = document.getElementById('seatPts' + i);
+    const discEl = document.getElementById('seatDiscard' + i);
+    if (nickEl) {
+      if (occ && !occ.isBot) nickEl.textContent = occ.nick + (tableHosts[tableKey] === occ.nick ? ' 👑' : '');
+      else if (occ?.isBot) nickEl.textContent = occ.nick;
+      else if (isBot) nickEl.textContent = `Bot ${i + 1}`;
+      else nickEl.textContent = 'Boş';
+    }
+    if (ptsEl) {
+      if (occ && !occ.isBot) ptsEl.textContent = `${Number(occ.points || 0)}p`;
+      else if (isBot) ptsEl.textContent = 'BOT';
+      else ptsEl.textContent = 'OTUR';
+    }
+    if (card) {
+      card.classList.toggle('occupied', !!(occ && !occ.isBot));
+      card.classList.toggle('bot-seat', isBot);
+      card.classList.toggle('me', mySeatIndex === i);
+    }
+    if (discEl) {
+      discEl.innerHTML = '';
+      const t = okeyState.seatDiscards[i];
+      if (t) {
+        const tileEl = renderTileElement(t);
+        tileEl.classList.add('mini-discard-tile');
+        tileEl.dataset.seatDiscard = String(i);
+        discEl.appendChild(tileEl);
+      }
+    }
+  }
+}
+
+function renderTableSeatsUI(tableKey) {
+  const tableEl = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
+  if (!tableEl) return;
+  updateTableMetaUI(tableKey);
+  const seatMap = tableSeatMaps[tableKey] || {};
+  const seats = tableEl.querySelectorAll('.seat');
+  let occupied = 0;
+  seats.forEach((seat, idx) => {
+    const occ = seatMap[idx];
+    if (occ) {
+      occupied++;
+      seat.classList.remove('empty');
+      seat.innerHTML = `${occ.isBot ? '🤖' : '🪑'} ${escapeHtml(occ.nick)}<span class="seat-pts">${occ.isBot ? 'BOT' : Number(occ.points || 0) + 'p'}</span>`;
+    } else {
+      seat.classList.add('empty');
+      seat.textContent = 'OTUR';
+    }
+  });
+  const statusEl = tableEl.querySelector('.table-status');
+  const btnEl = tableEl.querySelector('.sit-button');
+  const iAmSeatedHere = activeTableKey === tableKey && mySeatIndex !== null;
+  if (statusEl) statusEl.textContent = `${occupied} / 4${tableStarted[tableKey] ? ' • Aktif' : ' • Açık'}`;
+  if (btnEl) { btnEl.disabled = !iAmSeatedHere && occupied >= 4; btnEl.textContent = iAmSeatedHere ? 'AYRIL' : occupied >= 4 ? 'DOLU' : 'OTUR'; }
+  if (activeTableKey === tableKey) {
+    renderSeatPodsUI(tableKey); renderTableOnlineBox(tableKey); renderScoreboardSidebar(tableKey);
+    updateStartButtonUI(tableKey); applyTableExtrasVisibility(tableKey);
+  }
+}
+
+function syncTableSeatsFromPresence(tableKey, state) {
+  const prevMap = tableSeatMaps[tableKey] || {};
+  const nextMap = {};
+  Object.keys(prevMap).forEach(k => { if (prevMap[k]?.isBot) nextMap[Number(k)] = prevMap[k]; });
+  Object.values(state || {}).forEach(list => (list || []).forEach(p => {
+    if (typeof p?.seatIndex === 'number' && p.seatIndex >= 0 && p.seatIndex < 4) {
+      nextMap[p.seatIndex] = { nick: p.nick, points: p.points || 0, bowl: p.bowl || 0, isBot: false };
+    }
+  }));
+  tableSeatMaps[tableKey] = nextMap;
+  const remaining = transferOrClearHost(tableKey);
+  if (!remaining && document.querySelector(`.game-table[data-table-key="${tableKey}"]`)) {
+    removeTableCard(tableKey);
+    deleteOpenTableFromDb(tableKey);
+    return;
+  }
+  renderTableSeatsUI(tableKey);
+}
+
+function watchAllTablePresences() {
+  document.querySelectorAll('.game-table').forEach(table => {
+    const tableKey = table.dataset.tableKey;
+    if (!tableKey || watchedTableChannels[tableKey]) return;
+    const ch = supabaseClient.channel('watch-' + tableKey);
+    ch.on('presence', { event: 'sync' }, () => { if (activeTableKey !== tableKey) syncTableSeatsFromPresence(tableKey, ch.presenceState()); }).subscribe();
+    watchedTableChannels[tableKey] = ch;
+  });
+}
+
+async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
+  const existing = (tableSeatMaps[tableKey] || {})[seatIndex];
+  const nick = getActiveNick() || 'Misafir';
+  if (existing && !existing.isBot && existing.nick !== nick) { setOkeyLog(`${existing.nick} bu sandalyede oturuyor.`); return; }
+  await leaveTableChannel();
+  activeTableKey = tableKey; mySeatIndex = seatIndex;
+  tableTitles[tableKey] = tableName || tableTitles[tableKey] || tableKey.toUpperCase();
+
+  tableSeatMaps[tableKey] = tableSeatMaps[tableKey] || {};
+  tableSeatMaps[tableKey][seatIndex] = { nick, points: currentPoints, bowl: currentBowl, isBot: false };
+  if (options.asHost || !tableHosts[tableKey]) tableHosts[tableKey] = nick;
+  ensureTableScores(tableKey);
+
+  activeTableChannel = supabaseClient.channel('table-' + tableKey, {
+    config: { presence: { key: nick + '-s' + seatIndex }, broadcast: { self: true } }
+  });
+  activeTableChannel
+    .on('presence', { event: 'sync' }, () => syncTableSeatsFromPresence(tableKey, activeTableChannel.presenceState()))
+    .on('broadcast', { event: 'seats_synced' }, ({ payload }) => {
+      if (!payload || payload.tableKey !== tableKey || !payload.seats) return;
+      tableSeatMaps[tableKey] = payload.seats;
+      renderTableSeatsUI(tableKey);
+    })
+    .on('broadcast', { event: 'discard_tile' }, ({ payload }) => {
+      if (!payload || !payload.tile) return;
+      const sIdx = typeof payload.seatIndex === 'number' ? payload.seatIndex : 0;
+      okeyState.seatDiscards[sIdx] = payload.tile;
+      if (payload.sender !== nick) { okeyState.hasDrawn = false; setOkeyLog(`${payload.sender} taş attı!`); }
+      renderSeatPodsUI(tableKey);
+    })
+    .on('broadcast', { event: 'game_started' }, () => {
+      tableStarted[tableKey] = true; deal106Hand(); updateStartButtonUI(tableKey);
+      setOkeyLog('Masa kurucusu oyunu başlattı! Desteyi çek.');
+    })
+    .on('broadcast', { event: 'table_chat' }, ({ payload }) => {
+      if (!payload || payload.sender === nick) return;
+      appendTableChat(payload.sender, payload.text);
+    })
+    .subscribe(async s => {
+      if (s === 'SUBSCRIBED') {
+        await activeTableChannel.track({ nick, points: currentPoints, bowl: currentBowl, seatIndex });
+        await syncLobbyPresenceMeta();
+        broadcastOpenTableToLobby(tableKey);
+      }
+    });
+
+  openOkeyTableModal(tableTitles[tableKey], tableKey);
+  renderTableSeatsUI(tableKey);
+}
+
+function clearBotTurns() {
+  if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
+}
+
+async function leaveTableChannel() {
+  clearBotTurns();
+  const prev = activeTableKey;
+  const prevSeat = mySeatIndex;
+  const ch = activeTableChannel;
+
+  activeTableChannel = null; activeTableKey = null; mySeatIndex = null;
+
+  if (prev && prevSeat !== null && tableSeatMaps[prev]) {
+    delete tableSeatMaps[prev][prevSeat];
+    const nextHost = transferOrClearHost(prev);
+    if (!nextHost) {
+      removeTableCard(prev);
+      broadcastCloseTableToLobby(prev);
+    } else {
+      renderTableSeatsUI(prev);
+      broadcastOpenTableToLobby(prev);
+    }
+  }
+
+  if (ch) {
+    try { await ch.untrack(); } catch (_) {}
+    supabaseClient.removeChannel(ch);
+  }
+  await syncLobbyPresenceMeta();
+}
+
+/* --- MASA AÇMA AYAR PENCERESİ --- */
+const createTableModal = document.getElementById('createTableModal');
+const tablePointsSelect = document.getElementById('tablePointsSelect');
+const customPointsInput = document.getElementById('customPointsInput');
+
+function syncToggleUI() {
+  document.querySelectorAll('#createTableModal .toggle-group').forEach(grp => {
+    const key = grp.dataset.setting;
+    const isOn = !!draftTableCfg[key];
+    grp.querySelectorAll('.toggle-opt').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.val === 'on') === isOn);
+    });
+  });
+}
+
+function openCreateTableModal() {
+  if (!getActiveNick()) return;
+  draftTableCfg.points = 200000; draftTableCfg.bot = true; draftTableCfg.chat = true; draftTableCfg.spectator = true;
+  tablePointsSelect.value = '200000'; customPointsInput.style.display = 'none'; customPointsInput.value = '';
+  syncToggleUI(); createTableModal.style.display = 'flex';
+}
+function closeCreateTableModal() { createTableModal.style.display = 'none'; }
+
+tablePointsSelect.addEventListener('change', () => {
+  customPointsInput.style.display = tablePointsSelect.value === 'custom' ? 'block' : 'none';
+});
+document.querySelectorAll('#createTableModal .toggle-group').forEach(grp => {
+  const key = grp.dataset.setting;
+  grp.querySelectorAll('.toggle-opt').forEach(btn => {
+    btn.addEventListener('click', () => { draftTableCfg[key] = btn.dataset.val === 'on'; syncToggleUI(); });
+  });
+});
+
+document.getElementById('newTableBtnTop').addEventListener('click', openCreateTableModal);
+document.getElementById('closeCreateTableBtn').addEventListener('click', closeCreateTableModal);
+document.getElementById('cancelCreateTableBtn').addEventListener('click', closeCreateTableModal);
+
+function getNextTableNumber() {
+  let maxNum = 0;
+  document.querySelectorAll('.game-table').forEach(el => {
+    const m = /^masa-(\d+)$/.exec(el.dataset.tableKey || '');
+    if (m) maxNum = Math.max(maxNum, Number(m[1]));
+  });
+  nextTableCounter = Math.max(nextTableCounter, maxNum + 1);
+  return nextTableCounter++;
+}
+
+document.getElementById('confirmCreateTableBtn').addEventListener('click', () => {
+  let pts = Number(tablePointsSelect.value);
+  if (tablePointsSelect.value === 'custom') pts = Math.max(100, Number(customPointsInput.value) || 200000);
+
+  const number = getNextTableNumber();
+  const tableKey = 'masa-' + number;
+  const tableName = `MASA ${number}`;
+  const hostNick = getActiveNick() || 'Misafir';
+
+  const cfg = { points: pts, bot: draftTableCfg.bot, chat: draftTableCfg.chat, spectator: draftTableCfg.spectator };
+  ensureCustomTableCard(tableKey, tableName, hostNick, cfg);
+  tableStarted[tableKey] = false;
+  watchAllTablePresences();
+  broadcastOpenTableToLobby(tableKey);
+  closeCreateTableModal();
+
+  joinTableRealtime(tableKey, tableName, 3, { asHost: true });
+});
+
+document.getElementById('guestBtn').onclick = () => {
+  const nick = (document.getElementById('nickInput').value || prompt('Misafir nickinizi yazın:') || '').trim();
+  if (!nick) { authStatus.textContent = 'Misafir girişi için bir nick yazın.'; return; }
+  guestNick = nick; currentUser = null; currentUsername = null; currentPoints = 0; currentBowl = 0; showLobby();
+};
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nick = document.getElementById('nickInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('passwordInput').value;
+  if (!nick || password.length < 6 || (authMode === 'register' && !email)) { authStatus.textContent = 'Bilgileri eksiksiz girin.'; return; }
+  submitBtn.disabled = true; authStatus.textContent = 'İşlem yapılıyor...';
+  try {
+    if (authMode === 'register') {
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) { authStatus.textContent = error.message; return; }
+      if (!data.user || !data.session) { authStatus.textContent = 'E-posta onayından sonra giriş yapın.'; return; }
+      await supabaseClient.from('players').insert({ id: data.user.id, username: nick, email });
+      currentUser = data.user; currentUsername = nick; guestNick = ''; showLobby();
+    } else {
+      const { data, error } = await supabaseClient.functions.invoke('smooth-service', { body: { nick, password } });
+      if (error || data?.error) { authStatus.textContent = error?.message || data.error; return; }
+      if (data?.session) await supabaseClient.auth.setSession(data.session);
+      const userObj = data?.session?.user || data?.user || null;
+      currentUser = userObj; guestNick = '';
+      if (userObj?.id) {
+        const { data: profile } = await supabaseClient.from('players').select('username, points, bowl').eq('id', userObj.id).maybeSingle();
+        currentUsername = profile?.username || nick; currentPoints = profile?.points ?? 0; currentBowl = profile?.bowl ?? 0;
+      } else currentUsername = nick;
+      showLobby();
+    }
+  } finally { submitBtn.disabled = false; }
+});
+
+document.getElementById('logoutBtn').onclick = async () => { await supabaseClient.auth.signOut(); await showLanding(); };
+
+/* --- 106 TAŞLI OKEY MOTORU --- */
+const COLORS = ['red', 'black', 'blue', 'yellow'];
+const RACK_SLOT_COUNT = 32;
+let draggedTileId = null, draggingFromDeck = false, draggingDiscardSeat = null;
+let okeyState = {
+  tableName: '', deck: [], seatDiscards: [null, null, null, null], okeySpec: null,
+  slots: Array(RACK_SLOT_COUNT).fill(null), gaps: new Set(), drawnOkeyTileId: null, hasDrawn: false,
+  botHands: { 0: [], 1: [], 2: [], 3: [] }, turnLocked: false, roundPot: 0, handOpened: false, roundFinished: false
+};
+
+function create106Deck() {
+  const tiles = []; let id = 1;
+  for (let c = 0; c < 2; c++) for (const color of COLORS) for (let num = 1; num <= 13; num++) tiles.push({ id: id++, color, num, isFake: false });
+  tiles.push({ id: id++, color: 'yellow', num: 0, isFake: true }, { id: id++, color: 'yellow', num: 0, isFake: true });
+  return tiles;
+}
+function shuffleTiles(arr) { const c = arr.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+function isOkeyTile(t) { return !!(t && okeyState.okeySpec && !t.isFake && t.color === okeyState.okeySpec.color && t.num === okeyState.okeySpec.num); }
+
+function renderTileElement(tile, options = {}) {
+  const el = document.createElement('div');
+  const faceDown = !!(options.allowFaceDown && okeyState.drawnOkeyTileId === tile.id && isOkeyTile(tile));
+  el.className = 'okey-tile ' + (faceDown ? 'face-down' : ('c-' + (tile.color || 'black')));
+  if (!faceDown && isOkeyTile(tile)) el.classList.add('okey-mark');
+  if (faceDown) el.innerHTML = `<span class="num">O</span><span class="star">TERS</span>`;
+  else {
+    const numText = tile.isFake ? '★' : String(tile.num);
+    const mark = tile.isFake ? '<span class="star">✦</span>' : (isOkeyTile(tile) ? '<span class="star">★</span>' : '<span class="dot"></span>');
+    el.innerHTML = `<span class="num">${numText}</span>${mark}`;
+  }
+  if (options.draggable) {
+    el.draggable = true;
+    el.addEventListener('dragstart', e => { draggingFromDeck = false; draggingDiscardSeat = null; draggedTileId = tile.id; el.classList.add('dragging'); e.dataTransfer?.setData('text/plain', 'tile:' + tile.id); });
+    el.addEventListener('dragend', () => { draggedTileId = null; el.classList.remove('dragging'); });
+    el.addEventListener('dblclick', () => discardTileById(tile.id));
+  }
+  return el;
+}
+
+function setOkeyLog(msg) { document.getElementById('okeyLog').textContent = msg; }
+function appendTableChat(sender, text) {
+  const log = document.getElementById('tableChatLog');
+  const row = document.createElement('div');
+  row.innerHTML = `<strong>${escapeHtml(sender)}:</strong> ${escapeHtml(text)}`;
+  log.appendChild(row); log.scrollTop = log.scrollHeight;
+}
+
+function renderPotAndOpenUI() {
+  document.querySelectorAll('[data-canak-pot]').forEach(el => { el.textContent = `Çanak: ${Number(okeyState.roundPot || 0).toLocaleString('tr-TR')}`; });
+  const openBtn = document.getElementById('btn-el-ac');
+  if (openBtn) { openBtn.textContent = okeyState.handOpened ? 'EL AÇIK (+100)' : 'EL AÇ (+100)'; openBtn.disabled = okeyState.handOpened || okeyState.roundFinished; }
+  if (activeTableKey) renderScoreboardSidebar(activeTableKey);
+}
+
+function initBotHandsFromDeck(deckArr, seats = [0, 1, 2]) {
+  const targetDeck = Array.isArray(deckArr) ? deckArr : okeyState.deck;
+  okeyState.botHands = { 0: [], 1: [], 2: [], 3: [] };
+  seats.forEach(seatIdx => {
+    const hand = [];
+    for (let i = 0; i < 14 && targetDeck.length > 0; i++) hand.push(targetDeck.pop());
+    okeyState.botHands[seatIdx] = hand;
+  });
+  return okeyState.botHands;
+}
+
+function runSingleBotTurn(botIdx) {
+  if (okeyState.turnLocked || okeyState.roundFinished) return null;
+  okeyState.turnLocked = true;
+  try {
+    if (!Array.isArray(okeyState.botHands[botIdx])) okeyState.botHands[botIdx] = [];
+    const hand = okeyState.botHands[botIdx];
+    if (okeyState.deck.length > 0) hand.push(okeyState.deck.pop());
+    if (!hand.length) return null;
+    const nonOkeyIdx = hand.findIndex(t => !isOkeyTile(t));
+    const discardIdx = nonOkeyIdx !== -1 ? nonOkeyIdx : hand.length - 1;
+    const [thrown] = hand.splice(discardIdx, 1);
+    okeyState.seatDiscards[botIdx] = thrown;
+    return thrown;
+  } finally { okeyState.turnLocked = false; }
+}
+
+function takeDiscardFromSeat(seatIdx, targetSlotIdx = null) {
+  if (!activeTableKey || !tableStarted[activeTableKey]) { setOkeyLog('4 kişi tamamlanınca masa kurucusu BAŞLAT düğmesine basmalı.'); return false; }
+  if (okeyState.roundFinished || okeyState.turnLocked) return false;
+  const tile = okeyState.seatDiscards[seatIdx];
+  if (!tile || okeyState.hasDrawn) return false;
+  if (typeof targetSlotIdx === 'number' && !okeyState.slots[targetSlotIdx]) okeyState.slots[targetSlotIdx] = tile;
+  else { const free = okeyState.slots.findIndex(s => s === null); if (free === -1) return false; okeyState.slots[free] = tile; }
+  okeyState.seatDiscards[seatIdx] = null; okeyState.hasDrawn = true; okeyState.drawnOkeyTileId = isOkeyTile(tile) ? tile.id : null;
+  renderOkeyBoard(); setOkeyLog('Atılan taşı ıstakaya aldın.'); return true;
+}
+
+function bindMiniDiscardTake() {
+  document.querySelectorAll('.mini-discard').forEach(slot => {
+    const seatIdx = Number(slot.dataset.discardSeat);
+    if (Number.isNaN(seatIdx) || seatIdx === (mySeatIndex ?? 3)) return;
+    slot.draggable = true;
+    slot.addEventListener('dragstart', e => { if (!okeyState.seatDiscards[seatIdx]) { e.preventDefault(); return; } draggingFromDeck = false; draggedTileId = null; draggingDiscardSeat = seatIdx; e.dataTransfer?.setData('text/plain', 'discard:' + seatIdx); });
+    slot.addEventListener('dragend', () => { draggingDiscardSeat = null; });
+    slot.addEventListener('click', () => { if (okeyState.seatDiscards[seatIdx]) takeDiscardFromSeat(seatIdx); });
+  });
+}
+
+function openPlayerHand(bonus = 100) {
+  if (okeyState.roundFinished || okeyState.handOpened) return false;
+  okeyState.handOpened = true; currentPoints += bonus; okeyState.roundPot += bonus;
+  if (activeTableKey) { const s = ensureTableScores(activeTableKey); s[mySeatIndex ?? 3] = (s[mySeatIndex ?? 3] || 0) + bonus; }
+  updateStatsUI(); renderPotAndOpenUI(); setOkeyLog(`EL AÇILDI! +${bonus} puan çanağa eklendi.`); return true;
+}
+
+async function finishRound() {
+  if (!activeTableKey || okeyState.roundFinished) return false;
+  clearBotTurns(); okeyState.roundFinished = true; okeyState.turnLocked = false;
+  const cfg = getTableCfg(activeTableKey);
+  const tableWin = Number(cfg.points || 10000);
+  const potCollected = Number(okeyState.roundPot || 0);
+  const earned = tableWin + potCollected;
+  const sIdx = mySeatIndex ?? 3;
+  const scores = ensureTableScores(activeTableKey);
+  scores[sIdx] = (scores[sIdx] || 0) + earned;
+  currentPoints += earned; currentBowl += 1; okeyState.roundPot = 0;
+  updateStatsUI(); renderPotAndOpenUI();
+
+  const banner = document.getElementById('roundSummaryBanner');
+  if (banner) { banner.textContent = `🏆 El Bitti! Çanakta biriken ${potCollected.toLocaleString('tr-TR')} puan + Masa ödülü ${tableWin.toLocaleString('tr-TR')} puan = Toplam +${earned.toLocaleString('tr-TR')} puan.`; banner.classList.add('show'); }
+  const lastRoundEl = document.getElementById('scoreboardLastRound');
+  if (lastRoundEl) lastRoundEl.textContent = `Son el çanağı: ${potCollected.toLocaleString('tr-TR')} puan`;
+
+  if (currentUser?.id) { try { await supabaseClient.from('players').update({ points: currentPoints, bowl: currentBowl }).eq('id', currentUser.id); } catch (_) {} }
+  setTimeout(() => { if (banner) banner.classList.remove('show'); deal106Hand(); setOkeyLog('Yeni el dağıtıldı! Desteyi çek.'); }, 2400);
+  return true;
+}
+
+function deal106Hand() {
+  clearBotTurns();
+  const deck = shuffleTiles(create106Deck());
+  const ind = deck.pop();
+  const nextNum = ind.isFake ? 1 : (ind.num === 13 ? 1 : ind.num + 1);
+  okeyState.deck = deck; okeyState.okeySpec = { color: ind.color, num: nextNum };
+  okeyState.slots = Array(RACK_SLOT_COUNT).fill(null); okeyState.gaps = new Set(); okeyState.drawnOkeyTileId = null;
+  okeyState.seatDiscards = [null, null, null, null]; okeyState.hasDrawn = false; okeyState.turnLocked = false;
+  okeyState.handOpened = false; okeyState.roundFinished = false; okeyState.roundPot = 0;
+  const myIdx = mySeatIndex ?? 3;
+  const botSeats = [0, 1, 2, 3].filter(i => i !== myIdx);
+  deck.splice(0, 15).forEach((t, i) => { okeyState.slots[i] = t; });
+  initBotHandsFromDeck(okeyState.deck, botSeats);
+  renderPotAndOpenUI(); renderOkeyBoard();
+}
+
+function drawFromDeckToRack(targetSlotIdx = null) {
+  if (!activeTableKey || !tableStarted[activeTableKey]) { setOkeyLog('4 kişi tamamlanınca masa kurucusu BAŞLAT düğmesine basmalı.'); return; }
+  if (!okeyState.deck.length || okeyState.hasDrawn || okeyState.roundFinished) return;
+  const drawn = okeyState.deck.pop();
+  if (typeof targetSlotIdx === 'number' && !okeyState.slots[targetSlotIdx]) okeyState.slots[targetSlotIdx] = drawn;
+  else { const free = okeyState.slots.findIndex(s => s === null); if (free !== -1) okeyState.slots[free] = drawn; else okeyState.slots.push(drawn); }
+  okeyState.drawnOkeyTileId = isOkeyTile(drawn) ? drawn.id : null; okeyState.hasDrawn = true;
+  renderOkeyBoard(); setOkeyLog(isOkeyTile(drawn) ? 'Okey çektin, ıstakada ters döndü!' : 'Desteden taş çektin.');
+}
+
+function moveTileToSlot(tileId, targetSlotIdx) {
+  const fromIdx = okeyState.slots.findIndex(t => t && t.id === tileId);
+  if (fromIdx === -1 || fromIdx === targetSlotIdx) return;
+  const moving = okeyState.slots[fromIdx], occupant = okeyState.slots[targetSlotIdx];
+  okeyState.slots[targetSlotIdx] = moving; okeyState.slots[fromIdx] = occupant || null;
+  renderOkeyBoard();
+}
+
+function applyGroupsToRack(groups) {
+  okeyState.slots = Array(RACK_SLOT_COUNT).fill(null); okeyState.gaps = new Set();
+  let cursor = 0; const half = RACK_SLOT_COUNT / 2;
+  groups.forEach((grp, gIdx) => {
+    if (!grp.length) return;
+    if (cursor < half && cursor + grp.length > half) cursor = half;
+    grp.forEach(tile => { if (cursor < RACK_SLOT_COUNT) okeyState.slots[cursor++] = tile; });
+    if (gIdx < groups.length - 1 && cursor > 0 && cursor < RACK_SLOT_COUNT && cursor !== half) okeyState.gaps.add(cursor - 1);
+  });
+  renderOkeyBoard();
+}
+
+function renderOkeyBoard() {
+  const cfg = activeTableKey ? getTableCfg(activeTableKey) : DEFAULT_CFG;
+  const started = !!(activeTableKey && tableStarted[activeTableKey]);
+  document.getElementById('okeyTableTitle').textContent = `🎲 ${okeyState.tableName} (${Number(cfg.points || 0).toLocaleString('tr-TR')}p)`;
+  document.getElementById('deckCount').textContent = String(okeyState.deck.length);
+  const canDraw = started && !okeyState.hasDrawn && okeyState.deck.length > 0 && !okeyState.roundFinished;
+  document.getElementById('okeyTurnInfo').textContent = !started ? '4 kişi tamamlanınca BAŞLAT' : (canDraw ? 'Desteyi çek' : 'Taş at');
+  const deckEl = document.getElementById('deckDrawPile');
+  deckEl.classList.toggle('disabled', !canDraw); deckEl.draggable = canDraw;
+
+  const okeyBox = document.getElementById('okeyTileBox'); okeyBox.innerHTML = '';
+  if (okeyState.okeySpec) okeyBox.appendChild(renderTileElement({ color: okeyState.okeySpec.color, num: okeyState.okeySpec.num, isFake: false }));
+  if (activeTableKey) { renderSeatPodsUI(activeTableKey); renderScoreboardSidebar(activeTableKey); updateStartButtonUI(activeTableKey); }
+  bindMiniDiscardTake();
+
+  const topRow = document.getElementById('rackRowTop'), botRow = document.getElementById('rackRowBottom');
+  topRow.innerHTML = ''; botRow.innerHTML = '';
+  const half = RACK_SLOT_COUNT / 2;
+  for (let i = 0; i < RACK_SLOT_COUNT; i++) {
+    const rowEl = i < half ? topRow : botRow;
+    const slot = document.createElement('div'); slot.className = 'rack-slot';
+    if (okeyState.slots[i]) slot.appendChild(renderTileElement(okeyState.slots[i], { draggable: true, allowFaceDown: true }));
+    slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+    slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+    slot.addEventListener('drop', e => {
+      e.preventDefault(); slot.classList.remove('drag-over');
+      if (draggingDiscardSeat !== null) { const s = draggingDiscardSeat; draggingDiscardSeat = null; takeDiscardFromSeat(s, i); return; }
+      if (draggingFromDeck) { draggingFromDeck = false; drawFromDeckToRack(i); return; }
+      if (draggedTileId !== null) { moveTileToSlot(draggedTileId, i); draggedTileId = null; }
+    });
+    rowEl.appendChild(slot);
+    if (okeyState.gaps.has(i) && i !== half - 1 && i !== RACK_SLOT_COUNT - 1) { const gap = document.createElement('div'); gap.className = 'rack-slot rack-gap'; rowEl.appendChild(gap); }
+  }
+}
+
+function scheduleBotTurns(startSeat = 0) {
+  clearBotTurns();
+  if (!activeTableKey || !tableStarted[activeTableKey] || okeyState.roundFinished) return;
+  const cfg = getTableCfg(activeTableKey);
+  if (!cfg.bot) return;
+  const seatMap = tableSeatMaps[activeTableKey] || {};
+  const myIdx = mySeatIndex ?? 3;
+  const botSeats = [0, 1, 2, 3].filter(i => i !== myIdx && (!seatMap[i] || seatMap[i].isBot));
+  if (!botSeats.length) return;
+  const queue = [];
+  for (let offset = 0; offset < 4; offset++) { const idx = (startSeat + offset) % 4; if (botSeats.includes(idx)) queue.push(idx); }
+  let step = 0;
+  function runNextBot() {
+    if (!activeTableKey || !tableStarted[activeTableKey] || !getTableCfg(activeTableKey).bot || okeyState.roundFinished) return;
+    if (step >= queue.length) { okeyState.hasDrawn = false; renderOkeyBoard(); setOkeyLog('Sıra sende — desteyi çek veya atılan taşı al.'); return; }
+    const botIdx = queue[step++];
+    const thrown = runSingleBotTurn(botIdx);
+    renderOkeyBoard(); setOkeyLog(thrown ? `Bot ${botIdx + 1} 1 taş çekti ve attı.` : `Bot ${botIdx + 1} pas geçti.`);
+    botTurnTimer = setTimeout(runNextBot, 600);
+  }
+  botTurnTimer = setTimeout(runNextBot, 450);
+}
+
+function discardTileById(tileId) {
+  if (!activeTableKey || !tableStarted[activeTableKey] || okeyState.roundFinished) return;
+  const idx = okeyState.slots.findIndex(t => t && t.id === tileId);
+  if (idx === -1) return;
+  const thrown = okeyState.slots[idx]; okeyState.slots[idx] = null;
+  if (okeyState.drawnOkeyTileId === tileId) okeyState.drawnOkeyTileId = null;
+  const sIdx = mySeatIndex ?? 3; okeyState.seatDiscards[sIdx] = thrown; okeyState.hasDrawn = false;
+  renderOkeyBoard();
+  const sender = getActiveNick() || 'Misafir';
+  setOkeyLog(`${sender} taş attı.`);
+  if (activeTableChannel) activeTableChannel.send({ type: 'broadcast', event: 'discard_tile', payload: { sender, seatIndex: sIdx, tile: thrown } });
+  scheduleBotTurns((sIdx + 1) % 4);
+}
+
+document.getElementById('btn-start-game').addEventListener('click', () => {
+  if (!activeTableKey || !isTableHost(activeTableKey) || getFilledSeatCount(activeTableKey) < 4) return;
+  tableStarted[activeTableKey] = true; deal106Hand(); renderTableSeatsUI(activeTableKey);
+  broadcastOpenTableToLobby(activeTableKey);
+  setOkeyLog('Oyun başladı! Desteyi çek.');
+  if (activeTableChannel) activeTableChannel.send({ type: 'broadcast', event: 'game_started', payload: { tableKey: activeTableKey } });
+});
+
+document.getElementById('btn-el-ac').addEventListener('click', () => openPlayerHand(100));
+document.getElementById('okeyFinishBtn').addEventListener('click', () => finishRound());
+
+document.querySelectorAll('.mini-discard').forEach(slot => {
+  slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+  slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+  slot.addEventListener('drop', e => { e.preventDefault(); slot.classList.remove('drag-over'); if (draggedTileId !== null) discardTileById(draggedTileId); });
+});
+
+document.querySelectorAll('.seat-card[data-seat-pod]').forEach(card => {
+  card.addEventListener('click', () => {
+    const idx = Number(card.dataset.seatPod);
+    if (!getActiveNick() || !activeTableKey || mySeatIndex !== null) return;
+    const occ = (tableSeatMaps[activeTableKey] || {})[idx];
+    if (occ && !occ.isBot) return;
+    joinTableRealtime(activeTableKey, okeyState.tableName, idx);
+  });
+});
+
+const deckDrawPile = document.getElementById('deckDrawPile');
+deckDrawPile.addEventListener('dragstart', e => { if (deckDrawPile.classList.contains('disabled')) { e.preventDefault(); return; } draggingFromDeck = true; draggingDiscardSeat = null; draggedTileId = null; e.dataTransfer?.setData('text/plain', 'deck'); });
+deckDrawPile.addEventListener('dragend', () => { draggingFromDeck = false; });
+deckDrawPile.addEventListener('click', () => drawFromDeckToRack());
+
+document.getElementById('quickSeriDiz').addEventListener('click', () => {
+  const tiles = okeyState.slots.filter(Boolean); const used = new Set(), runs = [];
+  for (const color of COLORS) {
+    const byColor = tiles.filter(t => !t.isFake && !isOkeyTile(t) && t.color === color).sort((a, b) => a.num - b.num);
+    let cur = [];
+    for (const tile of byColor) {
+      if (!cur.length || tile.num === cur[cur.length - 1].num + 1) cur.push(tile);
+      else if (tile.num !== cur[cur.length - 1].num) { if (cur.length >= 3) { runs.push(cur); cur.forEach(x => used.add(x.id)); } cur = [tile]; }
+    }
+    if (cur.length >= 3) { runs.push(cur); cur.forEach(x => used.add(x.id)); }
+  }
+  applyGroupsToRack([...runs, ...(tiles.filter(t => !used.has(t.id)).length ? [tiles.filter(t => !used.has(t.id))] : [])]);
+});
+
+document.getElementById('quickCifteDiz').addEventListener('click', () => {
+  const tiles = okeyState.slots.filter(Boolean), buckets = new Map();
+  tiles.forEach(t => { const k = isOkeyTile(t) ? 'OKEY' : (t.isFake ? 'FAKE' : `${t.color}-${t.num}`); (buckets.get(k) || buckets.set(k, []).get(k)).push(t); });
+  const pairs = [], singles = [];
+  buckets.forEach(arr => { while (arr.length >= 2) pairs.push([arr.shift(), arr.shift()]); if (arr.length) singles.push(arr[0]); });
+  applyGroupsToRack([...pairs, ...(singles.length ? [singles] : [])]);
+});
+
+document.getElementById('okeyMarkToggle').addEventListener('change', e => document.getElementById('okeyBoard').classList.toggle('hide-okey-marks', !e.target.checked));
+
+const tableChatInputEl = document.getElementById('tableChatInput'), tableEmojiPicker = document.getElementById('tableEmojiPicker'), tableIsmarlamaMenu = document.getElementById('tableIsmarlamaMenu');
+function sendTableChat() {
+  const txt = tableChatInputEl.value.trim(); if (!txt) return;
+  const sender = getActiveNick() || 'Misafir';
+  appendTableChat(sender, txt);
+  if (activeTableChannel) activeTableChannel.send({ type: 'broadcast', event: 'table_chat', payload: { sender, text: txt } });
+  tableChatInputEl.value = '';
+}
+document.getElementById('tableChatSend').addEventListener('click', sendTableChat);
+tableChatInputEl.addEventListener('keydown', e => { if (e.key === 'Enter') sendTableChat(); });
+document.getElementById('tableEmojiToggleBtn').addEventListener('click', () => { tableEmojiPicker.classList.toggle('open'); tableIsmarlamaMenu.classList.remove('open'); });
+document.getElementById('tableIsmarlamaToggleBtn').addEventListener('click', () => { tableIsmarlamaMenu.classList.toggle('open'); tableEmojiPicker.classList.remove('open'); });
+document.querySelectorAll('.table-emoji-btn').forEach(b => b.addEventListener('click', () => { tableChatInputEl.value += b.textContent; tableChatInputEl.focus(); }));
+document.querySelectorAll('.table-ismarlama-item').forEach(i => i.addEventListener('click', () => { tableChatInputEl.value = i.dataset.msg || ''; tableIsmarlamaMenu.classList.remove('open'); tableChatInputEl.focus(); }));
+document.getElementById('tableChatClearBtn').addEventListener('click', () => { if (tableChatInputEl.value.trim()) { tableChatInputEl.value = ''; return; } document.getElementById('tableChatLog').innerHTML = ''; });
+
+function openOkeyTableModal(tableName, tableKey) {
+  okeyState.tableName = tableName;
+  applyTableExtrasVisibility(tableKey);
+  document.getElementById('roundSummaryBanner')?.classList.remove('show');
+  document.getElementById('tableChatLog').innerHTML = '<div><em>Masaya hoş geldin. 4 kişi tamamlanınca kurucu BAŞLAT düğmesine basar.</em></div>';
+  deal106Hand();
+  updateStartButtonUI(tableKey);
+  setOkeyLog(tableStarted[tableKey] ? 'Oyun aktif — desteyi çek.' : `Sandalyeler: ${getFilledSeatCount(tableKey)}/4. İstersen BOT DOLDUR ile 4/4 yapıp BAŞLAT'a bas.`);
+  document.getElementById('okeyGameModal').style.display = 'flex';
+}
+document.getElementById('okeyLeaveBtn').addEventListener('click', async () => {
+  document.getElementById('okeyGameModal').style.display = 'none';
+  await leaveTableChannel();
+});
+
+function bindTableEvents(table) {
+  if (table.dataset.bound === '1') return; table.dataset.bound = '1';
+  const tableKey = table.dataset.tableKey, tableName = table.querySelector('h3')?.textContent?.trim() || 'MASA';
+  table.querySelectorAll('.seat').forEach((seat, idx) => seat.addEventListener('click', () => {
+    if (!getActiveNick() || (activeTableKey === tableKey && mySeatIndex !== null)) return;
+    const occ = (tableSeatMaps[tableKey] || {})[idx];
+    if (occ && !occ.isBot) return;
+    joinTableRealtime(tableKey, tableName, idx);
+  }));
+  const btn = table.querySelector('.sit-button');
+  if (btn) btn.addEventListener('click', () => {
+    if (!getActiveNick()) return;
+    if (activeTableKey === tableKey && mySeatIndex !== null) { document.getElementById('okeyLeaveBtn').click(); return; }
+    const freeIdx = [0, 1, 2, 3].find(i => !(tableSeatMaps[tableKey] || {})[i]);
+    if (freeIdx !== undefined) joinTableRealtime(tableKey, tableName, freeIdx);
+  });
+  renderTableSeatsUI(tableKey);
+}
+document.querySelectorAll('.game-table').forEach(bindTableEvents);
+
+function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function appendChatMessage(sender, text, id = null) {
+  if (id !== null && id !== undefined) { if (renderedMessageIds.has(id)) return; renderedMessageIds.add(id); }
+  const box = document.getElementById('chatMessages'), line = document.createElement('div');
+  line.innerHTML = `<strong>[${escapeHtml(sender)}]:</strong> ${escapeHtml(text)}`;
+  box.appendChild(line); box.scrollTop = box.scrollHeight;
+}
+async function loadLobbyMessages() {
+  const { data, error } = await supabaseClient.from('lobby_messages').select('id, sender, message').order('id', { ascending: true }).limit(50);
+  if (error) return;
+  const box = document.getElementById('chatMessages');
+  box.innerHTML = "<div>İZMİRİNMAVİSİ Çanak Okey'e hoş geldiniz!</div>";
+  (data || []).forEach(r => appendChatMessage(r.sender, r.message, r.id));
+}
+async function sendChatMessage() {
+  const input = document.getElementById('chatInput'), text = input.value.trim(); if (!text) return;
+  const { error } = await supabaseClient.from('lobby_messages').insert({ sender: getActiveNick() || 'Misafir', message: text });
+  if (!error) input.value = '';
+}
+function subscribeLobbyChat() {
+  supabaseClient.channel('lobby-chat-room').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'lobby_messages' }, p => { if (p.new) appendChatMessage(p.new.sender, p.new.message, p.new.id); }).subscribe();
+}
+
+const emojiPicker = document.getElementById('emojiPicker'), ismarlamaMenu = document.getElementById('ismarlamaMenu'), chatInputEl = document.getElementById('chatInput');
+document.getElementById('emojiToggleBtn').addEventListener('click', () => { emojiPicker.classList.toggle('open'); ismarlamaMenu.classList.remove('open'); });
+document.getElementById('ismarlamaToggleBtn').addEventListener('click', () => { ismarlamaMenu.classList.toggle('open'); emojiPicker.classList.remove('open'); });
+document.querySelectorAll('#emojiPicker .emoji-btn').forEach(b => b.addEventListener('click', () => { chatInputEl.value += b.textContent; chatInputEl.focus(); }));
+document.querySelectorAll('#ismarlamaMenu .ismarlama-item').forEach(i => i.addEventListener('click', () => { chatInputEl.value = i.dataset.msg || ''; ismarlamaMenu.classList.remove('open'); chatInputEl.focus(); }));
+document.getElementById('chatClearBtn').addEventListener('click', () => { if (chatInputEl.value.trim()) { chatInputEl.value = ''; return; } document.getElementById('chatMessages').innerHTML = ''; });
+document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
+chatInputEl.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage(); });
+
+window.initBotHandsFromDeck = initBotHandsFromDeck;
+window.runSingleBotTurn = runSingleBotTurn;
+window.bindMiniDiscardTake = bindMiniDiscardTake;
+window.openPlayerHand = openPlayerHand;
+window.finishRound = finishRound;
+window.fillEmptySeatsWithBots = fillEmptySeatsWithBots;
+
+loadTopPlayers(); loadLobbyMessages(); subscribeLobbyChat(); loadOpenTablesFromDb(); subscribeOpenTablesDb();
+</script>
+</body>
+</html>
