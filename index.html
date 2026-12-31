@@ -410,7 +410,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
       <div class="info-box">
         <h3>❓ Nasıl Oynanır?</h3>
         <ul class="guide-list">
-          <li><strong>MASA AÇ</strong> ile açtığın masa Supabase'de saklanır ve sayfa yenilense de görünür.</li>
+          <li><strong>MASA AÇ</strong> ile açtığın masa açılır ve 4 kişilik masa penceresi ekrana gelir.</li>
           <li>Çevrimiçi listede kimin hangi masayı açtığı ve oynadığı yazılır.</li>
           <li>Kurucu çıkarsa 👑 yetkisi sıradaki oyuncuya geçer; gerçek oyuncu kalmayınca masa kapanır.</li>
           <li><strong>BOT DOLDUR</strong> ile 4/4 başlatmayı hızlıca test edebilirsin.</li>
@@ -658,8 +658,6 @@ const SUPABASE_URL = 'https://effeuhkzwamxhgmnhflk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const OPEN_TABLES_CACHE_KEY = 'izmirinmavisi_open_tables_v1';
-
 let currentUser = null, currentUsername = null, currentPoints = 0, currentBowl = 0;
 let guestNick = '', authMode = 'login';
 let lobbyPresenceChannel = null, activeTableChannel = null, activeTableKey = null, mySeatIndex = null;
@@ -798,31 +796,6 @@ async function syncLobbyPresenceMeta() {
   } catch (_) {}
 }
 
-function writeOpenTablesCache() {
-  try {
-    const rows = Object.keys(tableConfigs).map(tableKey => ({
-      table_key: tableKey,
-      title: tableTitles[tableKey] || tableKey.toUpperCase(),
-      host: tableHosts[tableKey] || 'Misafir',
-      cfg: getTableCfg(tableKey),
-      seats: tableSeatMaps[tableKey] || {},
-      started: !!tableStarted[tableKey],
-      updated_at: new Date().toISOString()
-    }));
-    localStorage.setItem(OPEN_TABLES_CACHE_KEY, JSON.stringify(rows));
-  } catch (_) {}
-}
-
-function readOpenTablesCache() {
-  try {
-    const raw = localStorage.getItem(OPEN_TABLES_CACHE_KEY);
-    const rows = raw ? JSON.parse(raw) : [];
-    return Array.isArray(rows) ? rows : [];
-  } catch (_) {
-    return [];
-  }
-}
-
 async function refreshCurrentPlayerPointsFromDb() {
   if (!currentUser?.id) return currentPoints;
   try {
@@ -855,7 +828,6 @@ function getSeatCurrentPoints(tableKey, seatIdx, occ) {
 /* --- SUPABASE KALICI AÇIK MASALAR (open_tables) --- */
 async function saveOpenTableToDb(tableKey) {
   if (!tableKey) return;
-  writeOpenTablesCache();
   const cfg = getTableCfg(tableKey);
   const title = tableTitles[tableKey] || tableKey.toUpperCase();
   const host = tableHosts[tableKey] || getActiveNick() || 'Misafir';
@@ -874,7 +846,6 @@ async function deleteOpenTableFromDb(tableKey) {
   if (!tableKey) return;
   const { error } = await supabaseClient.from('open_tables').delete().eq('table_key', tableKey);
   if (error) console.warn('open_tables silme hatası:', error.message);
-  writeOpenTablesCache();
 }
 
 function applyDbTableRow(row) {
@@ -890,7 +861,6 @@ function applyDbTableRow(row) {
 }
 
 async function loadOpenTablesFromDb() {
-  writeOpenTablesCache();
   const { data, error } = await supabaseClient
     .from('open_tables')
     .select('table_key, title, host, cfg, seats, started')
@@ -898,12 +868,15 @@ async function loadOpenTablesFromDb() {
 
   if (error) {
     console.error('open_tables okuma hatası:', error.message);
-    readOpenTablesCache().forEach(applyDbTableRow);
+    document.querySelectorAll('.game-table').forEach(el => {
+      const k = el.dataset.tableKey;
+      if (k && k !== activeTableKey) removeTableCard(k);
+    });
     updateEmptyLobbyNote();
     return;
   }
 
-  const rows = Array.isArray(data) && data.length ? data : readOpenTablesCache();
+  const rows = Array.isArray(data) ? data : [];
   const dbKeys = new Set(rows.map(r => r.table_key));
   document.querySelectorAll('.game-table').forEach(el => {
     const k = el.dataset.tableKey;
@@ -928,7 +901,7 @@ function subscribeOpenTablesDb() {
       }
       if (payload.new) applyDbTableRow(payload.new);
     })
-    .subscribe(s => { if (s === 'SUBSCRIBED') loadOpenTablesFromDb(); });
+    .subscribe();
 }
 
 function broadcastOpenTableToLobby(tableKey) {
@@ -962,7 +935,6 @@ function removeTableCard(tableKey) {
   delete tableStarted[tableKey]; delete tableSeatMaps[tableKey]; delete tableScores[tableKey];
   if (watchedTableChannels[tableKey]) { supabaseClient.removeChannel(watchedTableChannels[tableKey]); delete watchedTableChannels[tableKey]; }
   updateEmptyLobbyNote();
-  writeOpenTablesCache();
 }
 
 function joinLobbyPresence() {
@@ -1273,7 +1245,7 @@ async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
   const existing = (tableSeatMaps[tableKey] || {})[seatIndex];
   const nick = getActiveNick() || 'Misafir';
   if (existing && !existing.isBot && existing.nick !== nick) { setOkeyLog(`${existing.nick} bu sandalyede oturuyor.`); return; }
-  await refreshCurrentPlayerPointsFromDb();
+
   await leaveTableChannel();
   activeTableKey = tableKey; mySeatIndex = seatIndex;
   tableTitles[tableKey] = tableName || tableTitles[tableKey] || tableKey.toUpperCase();
@@ -1283,6 +1255,18 @@ async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
   if (options.asHost || !tableHosts[tableKey]) tableHosts[tableKey] = nick;
   ensureTableScores(tableKey);
   tableScores[tableKey][seatIndex] = currentPoints;
+
+  openOkeyTableModal(tableTitles[tableKey], tableKey);
+  renderTableSeatsUI(tableKey);
+
+  refreshCurrentPlayerPointsFromDb().then(() => {
+    if (activeTableKey === tableKey && tableSeatMaps[tableKey]?.[seatIndex]) {
+      tableSeatMaps[tableKey][seatIndex].points = currentPoints;
+      tableSeatMaps[tableKey][seatIndex].bowl = currentBowl;
+      tableScores[tableKey][seatIndex] = currentPoints;
+      renderTableSeatsUI(tableKey);
+    }
+  });
 
   activeTableChannel = supabaseClient.channel('table-' + tableKey, {
     config: { presence: { key: nick + '-s' + seatIndex }, broadcast: { self: true } }
@@ -1316,9 +1300,6 @@ async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
         broadcastOpenTableToLobby(tableKey);
       }
     });
-
-  openOkeyTableModal(tableTitles[tableKey], tableKey);
-  renderTableSeatsUI(tableKey);
 }
 
 function clearBotTurns() {
@@ -1791,10 +1772,10 @@ function openOkeyTableModal(tableName, tableKey) {
   okeyState.tableName = tableName;
   applyTableExtrasVisibility(tableKey);
   document.getElementById('roundSummaryBanner')?.classList.remove('show');
-  document.getElementById('tableChatLog').innerHTML = '<div><em>Masaya hoş geldin. 4 kişi tamamlanınca kurucu BAŞLAT düğmesine basar.</em></div>';
+  document.getElementById('tableChatLog').innerHTML = `<div><em>4 kişilik ${escapeHtml(tableName)} açıldı. 4 kişi tamamlanınca kurucu BAŞLAT düğmesine basar.</em></div>`;
   deal106Hand();
   updateStartButtonUI(tableKey);
-  setOkeyLog(tableStarted[tableKey] ? 'Oyun aktif — desteyi çek.' : `Sandalyeler: ${getFilledSeatCount(tableKey)}/4. İstersen BOT DOLDUR ile 4/4 yapıp BAŞLAT'a bas.`);
+  setOkeyLog(tableStarted[tableKey] ? 'Oyun aktif — desteyi çek.' : `4 kişilik masa açıldı (${getFilledSeatCount(tableKey)}/4). İstersen BOT DOLDUR ile 4/4 yapıp BAŞLAT'a bas.`);
   document.getElementById('okeyGameModal').style.display = 'flex';
 }
 document.getElementById('okeyLeaveBtn').addEventListener('click', async () => {
