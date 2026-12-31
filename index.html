@@ -71,15 +71,16 @@ button{padding:8px 13px;margin:4px;border:1px solid #42dfff;border-radius:7px;ba
 button:disabled{opacity:.5;cursor:not-allowed}
 
 .layout{
-  display:grid;grid-template-columns:minmax(0,1fr) 295px;grid-template-rows:auto 1fr;
+  display:grid;grid-template-columns:minmax(0,1fr) 295px;grid-template-rows:minmax(420px,1fr) auto;
   gap:12px;padding:14px;max-width:1440px;margin:auto;align-items:stretch;
 }
 .lobby-tables-panel{
   grid-column:1;grid-row:1;background:linear-gradient(180deg,#0b223f,#07172d);
-  color:#e6fbff;border:2px solid #2b7ea6;border-radius:10px;padding:12px;display:flex;flex-direction:column;min-height:180px;
+  color:#e6fbff;border:2px solid #2b7ea6;border-radius:10px;padding:12px;
+  display:flex;flex-direction:column;min-height:420px;height:100%;
 }
 .lobby-tables-panel h2{font-size:16px;color:#63ddff;border-bottom:1px solid #245775;padding-bottom:8px;margin-top:0}
-.table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:1}
+.table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:1;align-content:start}
 .game-table{
   position:relative;
   background:linear-gradient(160deg,#0c3c5d,#07233b 78%);border:1.5px solid #ffd43b;border-radius:8px;
@@ -882,6 +883,7 @@ function subscribeOpenTablesDb() {
 
 function broadcastOpenTableToLobby(tableKey) {
   saveOpenTableToDb(tableKey);
+  renderTableSeatsUI(tableKey);
   if (!lobbyPresenceChannel) return;
   const cfg = getTableCfg(tableKey);
   const title = tableTitles[tableKey] || tableKey.toUpperCase();
@@ -978,6 +980,7 @@ function ensureCustomTableCard(tableKey, title, host, cfg) {
     const h3 = table.querySelector('h3');
     if (h3) h3.textContent = tableTitles[tableKey];
   }
+  renderTableSeatsUI(tableKey);
 }
 
 function getTableCfg(tableKey) { return tableConfigs[tableKey] || DEFAULT_CFG; }
@@ -1215,6 +1218,42 @@ function watchAllTablePresences() {
   });
 }
 
+async function claimSeatOnTable(tableKey, seatIndex) {
+  const nick = getActiveNick() || 'Misafir';
+  if (!nick || !tableKey) return false;
+  tableSeatMaps[tableKey] = tableSeatMaps[tableKey] || {};
+  const occ = tableSeatMaps[tableKey][seatIndex];
+  if (occ && !occ.isBot && occ.nick !== nick) {
+    setOkeyLog(`${occ.nick} bu sandalyede oturuyor.`);
+    return false;
+  }
+
+  if (activeTableKey === tableKey && mySeatIndex !== null && mySeatIndex !== seatIndex) {
+    delete tableSeatMaps[tableKey][mySeatIndex];
+  }
+
+  await refreshCurrentPlayerPointsFromDb();
+  tableSeatMaps[tableKey][seatIndex] = { nick, points: currentPoints, bowl: currentBowl, isBot: false };
+  if (!tableHosts[tableKey]) tableHosts[tableKey] = nick;
+  mySeatIndex = seatIndex;
+  activeTableKey = tableKey;
+
+  renderTableSeatsUI(tableKey);
+  broadcastOpenTableToLobby(tableKey);
+  await syncLobbyPresenceMeta();
+
+  if (activeTableChannel) {
+    await activeTableChannel.track({ nick, points: currentPoints, bowl: currentBowl, seatIndex });
+    activeTableChannel.send({
+      type: 'broadcast',
+      event: 'seats_synced',
+      payload: { tableKey, seats: tableSeatMaps[tableKey] }
+    });
+  }
+  setOkeyLog(`${nick}, ${seatIndex + 1}. sandalyeye oturdu.`);
+  return true;
+}
+
 async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
   const existing = (tableSeatMaps[tableKey] || {})[seatIndex];
   const nick = getActiveNick() || 'Misafir';
@@ -1232,6 +1271,7 @@ async function joinTableRealtime(tableKey, tableName, seatIndex, options = {}) {
 
   openOkeyTableModal(tableTitles[tableKey], tableKey);
   renderTableSeatsUI(tableKey);
+  broadcastOpenTableToLobby(tableKey);
 
   refreshCurrentPlayerPointsFromDb().then(() => {
     if (activeTableKey === tableKey && tableSeatMaps[tableKey]?.[seatIndex]) {
@@ -1690,10 +1730,14 @@ document.querySelectorAll('.mini-discard').forEach(slot => {
 document.querySelectorAll('.seat-card[data-seat-pod]').forEach(card => {
   card.addEventListener('click', () => {
     const idx = Number(card.dataset.seatPod);
-    if (!getActiveNick() || !activeTableKey || mySeatIndex !== null) return;
+    if (!getActiveNick() || !activeTableKey) return;
     const occ = (tableSeatMaps[activeTableKey] || {})[idx];
-    if (occ && !occ.isBot) return;
-    joinTableRealtime(activeTableKey, okeyState.tableName, idx);
+    if (occ && !occ.isBot && occ.nick !== getActiveNick()) return;
+    if (mySeatIndex !== null) {
+      claimSeatOnTable(activeTableKey, idx);
+    } else {
+      joinTableRealtime(activeTableKey, okeyState.tableName, idx);
+    }
   });
 });
 
@@ -1761,10 +1805,14 @@ function bindTableEvents(table) {
   if (table.dataset.bound === '1') return; table.dataset.bound = '1';
   const tableKey = table.dataset.tableKey, tableName = table.querySelector('h3')?.textContent?.trim() || 'MASA';
   table.querySelectorAll('.seat').forEach((seat, idx) => seat.addEventListener('click', () => {
-    if (!getActiveNick() || (activeTableKey === tableKey && mySeatIndex !== null)) return;
+    if (!getActiveNick()) return;
     const occ = (tableSeatMaps[tableKey] || {})[idx];
-    if (occ && !occ.isBot) return;
-    joinTableRealtime(tableKey, tableName, idx);
+    if (occ && !occ.isBot && occ.nick !== getActiveNick()) return;
+    if (activeTableKey === tableKey && mySeatIndex !== null) {
+      claimSeatOnTable(tableKey, idx);
+    } else {
+      joinTableRealtime(tableKey, tableName, idx);
+    }
   }));
   const btn = table.querySelector('.sit-button');
   if (btn) btn.addEventListener('click', () => {
@@ -1815,6 +1863,7 @@ window.bindMiniDiscardTake = bindMiniDiscardTake;
 window.openPlayerHand = openPlayerHand;
 window.finishRound = finishRound;
 window.fillEmptySeatsWithBots = fillEmptySeatsWithBots;
+window.claimSeatOnTable = claimSeatOnTable;
 
 loadTopPlayers(); loadLobbyMessages(); subscribeLobbyChat(); loadOpenTablesFromDb(); subscribeOpenTablesDb();
 </script>
