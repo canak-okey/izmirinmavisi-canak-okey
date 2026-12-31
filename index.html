@@ -80,12 +80,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .lobby-tables-panel h2{font-size:16px;color:#63ddff;border-bottom:1px solid #245775;padding-bottom:8px;margin-top:0}
 .table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.lobby-empty-note{
+  grid-column:1 / -1;
+  background:rgba(12,60,93,.45);border:1px dashed #48cae4;border-radius:10px;
+  padding:22px 14px;text-align:center;color:#c8efff;font-size:13.5px;
+}
 .game-table{
   position:relative;
-  background:linear-gradient(160deg,#0c3c5d,#07233b 78%);border:1.5px solid #35a7d6;border-radius:8px;
+  background:linear-gradient(160deg,#0c3c5d,#07233b 78%);border:1.5px solid #ffd43b;border-radius:8px;
   min-height:138px;padding:8px;text-align:center;color:#fff;
+  box-shadow:0 0 12px rgba(255,212,59,.18);
 }
-.game-table.custom-open{border-color:#ffd43b;box-shadow:0 0 12px rgba(255,212,59,.22)}
 .game-table h3{margin:0 0 2px;font-size:12.5px;color:#7ae8ff}
 .table-host{font-size:10px;color:#ffd43b;font-weight:700;margin-bottom:3px}
 .table-meta{font-size:9.5px;color:#b8e9ff;margin-bottom:5px;line-height:1.35}
@@ -407,7 +412,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
         <ul class="guide-list">
           <li><strong>MASA AÇ</strong> ile açtığın masa lobide herkese görünür.</li>
           <li>Çevrimiçi listede kimin hangi masayı açtığı ve oynadığı yazılır.</li>
-          <li>4 sandalye tamamlandığında masa kurucusu <strong>BAŞLAT</strong> düğmesine basar.</li>
+          <li>Kurucu çıkarsa 👑 yetkisi sıradaki oyuncuya geçer; masa boşalınca kapanır.</li>
           <li><strong>EL AÇ</strong> (+100) ve <strong>BİTİR</strong> ile çanak ve sağdaki puan tablosu güncellenir.</li>
         </ul>
       </div>
@@ -437,14 +442,11 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
 
   <div class="layout">
     <main class="lobby-tables-panel">
-      <h2>🎲 OKEY MASALARI</h2>
+      <h2>🎲 AÇIK OKEY MASALARI</h2>
       <div class="table-grid" id="lobbyTableGrid">
-        <div class="game-table" data-table-key="masa-1"><h3>MASA 1</h3><div class="table-host">Salon Masası</div><div class="table-meta">10.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-2"><h3>MASA 2</h3><div class="table-host">Salon Masası</div><div class="table-meta">50.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-3"><h3>MASA 3</h3><div class="table-host">Salon Masası</div><div class="table-meta">200.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-4"><h3>MASA 4</h3><div class="table-host">Salon Masası</div><div class="table-meta">500.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-5"><h3>MASA 5</h3><div class="table-host">Salon Masası</div><div class="table-meta">1.000.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
-        <div class="game-table" data-table-key="masa-6"><h3>MASA 6</h3><div class="table-host">Salon Masası</div><div class="table-meta">5.000.000p • Açık Masa</div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button></div>
+        <div class="lobby-empty-note" id="lobbyEmptyNote">
+          Henüz açık masa yok. Yeni bir masa açmak için yukarıdaki <strong>MASA AÇ</strong> düğmesine bas.
+        </div>
       </div>
     </main>
 
@@ -659,19 +661,12 @@ let currentUser = null, currentUsername = null, currentPoints = 0, currentBowl =
 let guestNick = '', authMode = 'login';
 let lobbyPresenceChannel = null, activeTableChannel = null, activeTableKey = null, mySeatIndex = null;
 const tableSeatMaps = {}, watchedTableChannels = {}, renderedMessageIds = new Set();
-const tableHosts = {}, tableStarted = {}, tableScores = {}, tableTitles = {};
+const tableHosts = {}, tableStarted = {}, tableScores = {}, tableTitles = {}, tableConfigs = {};
 
 const DEFAULT_CFG = { points: 200000, bot: true, chat: true, spectator: true };
-const tableConfigs = {
-  'masa-1': { points: 10000, bot: true, chat: true, spectator: true },
-  'masa-2': { points: 50000, bot: true, chat: true, spectator: true },
-  'masa-3': { points: 200000, bot: true, chat: true, spectator: true },
-  'masa-4': { points: 500000, bot: true, chat: true, spectator: true },
-  'masa-5': { points: 1000000, bot: true, chat: true, spectator: true },
-  'masa-6': { points: 5000000, bot: true, chat: true, spectator: true }
-};
 const draftTableCfg = { points: 200000, bot: true, chat: true, spectator: true };
 let botTurnTimer = null;
+let nextTableCounter = 1;
 
 const landingScreen = document.getElementById('landingScreen');
 const lobbyApp = document.getElementById('lobbyApp');
@@ -703,7 +698,7 @@ function updateStatsUI() {
 function showLobby() {
   landingScreen.style.display = 'none'; lobbyApp.style.display = 'block';
   document.getElementById('welcome').textContent = 'Hoş geldin, ' + getActiveNick();
-  updateStatsUI(); joinLobbyPresence(); watchAllTablePresences();
+  updateStatsUI(); updateEmptyLobbyNote(); joinLobbyPresence(); watchAllTablePresences();
 }
 async function showLanding() {
   await leaveTableChannel();
@@ -724,9 +719,24 @@ async function loadTopPlayers() {
   });
 }
 
+function updateEmptyLobbyNote() {
+  const grid = document.getElementById('lobbyTableGrid');
+  if (!grid) return;
+  const hasTables = grid.querySelectorAll('.game-table').length > 0;
+  let note = document.getElementById('lobbyEmptyNote');
+  if (!hasTables && !note) {
+    note = document.createElement('div');
+    note.className = 'lobby-empty-note';
+    note.id = 'lobbyEmptyNote';
+    note.innerHTML = 'Henüz açık masa yok. Yeni bir masa açmak için yukarıdaki <strong>MASA AÇ</strong> düğmesine bas.';
+    grid.appendChild(note);
+  } else if (hasTables && note) {
+    note.remove();
+  }
+}
+
 function getHostedTableKeyForNick(nick) {
-  return Object.keys(tableHosts).find(k => tableHosts[k] === nick && !k.startsWith('masa-')) ||
-         Object.keys(tableHosts).find(k => tableHosts[k] === nick) || null;
+  return Object.keys(tableHosts).find(k => tableHosts[k] === nick && (getFilledSeatCount(k) > 0 || activeTableKey === k)) || null;
 }
 
 function getPlayingTableKeyForNick(nick) {
@@ -790,6 +800,31 @@ function broadcastOpenTableToLobby(tableKey) {
   });
 }
 
+function broadcastCloseTableToLobby(tableKey) {
+  if (!lobbyPresenceChannel || !tableKey) return;
+  lobbyPresenceChannel.send({
+    type: 'broadcast',
+    event: 'close_table',
+    payload: { tableKey }
+  });
+}
+
+function removeTableCard(tableKey) {
+  const el = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
+  if (el) el.remove();
+  delete tableConfigs[tableKey];
+  delete tableTitles[tableKey];
+  delete tableHosts[tableKey];
+  delete tableStarted[tableKey];
+  delete tableSeatMaps[tableKey];
+  delete tableScores[tableKey];
+  if (watchedTableChannels[tableKey]) {
+    supabaseClient.removeChannel(watchedTableChannels[tableKey]);
+    delete watchedTableChannels[tableKey];
+  }
+  updateEmptyLobbyNote();
+}
+
 function joinLobbyPresence() {
   leaveLobbyPresence();
   const nick = getActiveNick() || 'Misafir';
@@ -803,11 +838,17 @@ function joinLobbyPresence() {
       if (typeof payload.started === 'boolean') tableStarted[payload.tableKey] = payload.started;
       renderTableSeatsUI(payload.tableKey);
       watchAllTablePresences();
+      renderOnlinePlayers(lobbyPresenceChannel.presenceState());
+    })
+    .on('broadcast', { event: 'close_table' }, ({ payload }) => {
+      if (!payload?.tableKey) return;
+      removeTableCard(payload.tableKey);
+      renderOnlinePlayers(lobbyPresenceChannel.presenceState());
     })
     .subscribe(async s => {
       if (s === 'SUBSCRIBED') {
         await syncLobbyPresenceMeta();
-        Object.keys(tableConfigs).filter(k => !k.startsWith('masa-') || Number(k.replace('masa-', '')) > 6).forEach(broadcastOpenTableToLobby);
+        Object.keys(tableConfigs).forEach(broadcastOpenTableToLobby);
       }
     });
 }
@@ -831,16 +872,16 @@ function ensureCustomTableCard(tableKey, title, host, cfg) {
 
   if (!table && grid) {
     table = document.createElement('div');
-    table.className = 'game-table custom-open';
+    table.className = 'game-table';
     table.dataset.tableKey = tableKey;
     table.innerHTML = `<h3>${escapeHtml(tableTitles[tableKey])}</h3><div class="table-host"></div><div class="table-meta"></div><div class="seats"><div class="seat empty" data-seat="0">OTUR</div><div class="seat empty" data-seat="1">OTUR</div><div class="seat empty" data-seat="2">OTUR</div><div class="seat empty" data-seat="3">OTUR</div></div><div class="table-status"></div><button class="sit-button">OTUR</button>`;
     grid.appendChild(table);
     bindTableEvents(table);
   } else if (table) {
-    table.classList.add('custom-open');
     const h3 = table.querySelector('h3');
     if (h3) h3.textContent = tableTitles[tableKey];
   }
+  updateEmptyLobbyNote();
 }
 
 function getTableCfg(tableKey) { return tableConfigs[tableKey] || DEFAULT_CFG; }
@@ -857,12 +898,26 @@ function isTableHost(tableKey) {
   return tableHosts[tableKey] === nick;
 }
 
+function transferOrClearHost(tableKey) {
+  const seatMap = tableSeatMaps[tableKey] || {};
+  const remaining = [0, 1, 2, 3].map(i => seatMap[i]?.nick).filter(Boolean);
+  if (remaining.length === 0) {
+    delete tableHosts[tableKey];
+    tableStarted[tableKey] = false;
+    return null;
+  }
+  if (!remaining.includes(tableHosts[tableKey])) {
+    tableHosts[tableKey] = remaining[0];
+  }
+  return tableHosts[tableKey];
+}
+
 function updateTableMetaUI(tableKey) {
   const tableEl = document.querySelector(`.game-table[data-table-key="${tableKey}"]`);
   if (!tableEl) return;
   const cfg = getTableCfg(tableKey);
   const hostEl = tableEl.querySelector('.table-host');
-  if (hostEl) hostEl.textContent = tableHosts[tableKey] ? `👑 Açan: ${tableHosts[tableKey]}` : 'Salon Masası';
+  if (hostEl) hostEl.textContent = tableHosts[tableKey] ? `👑 Kurucu: ${tableHosts[tableKey]}` : 'Açık Masa';
   const metaEl = tableEl.querySelector('.table-meta');
   if (metaEl) {
     const stateTag = tableStarted[tableKey] ? 'Oyun Başladı' : 'Açık Masa (Oyuncu Bekliyor)';
@@ -996,9 +1051,10 @@ function syncTableSeatsFromPresence(tableKey, state) {
     if (typeof p?.seatIndex === 'number' && p.seatIndex >= 0 && p.seatIndex < 4) nextMap[p.seatIndex] = { nick: p.nick, points: p.points || 0, bowl: p.bowl || 0 };
   }));
   tableSeatMaps[tableKey] = nextMap;
-  if (!tableHosts[tableKey]) {
-    const first = [0, 1, 2, 3].map(i => nextMap[i]?.nick).find(Boolean);
-    if (first) tableHosts[tableKey] = first;
+  const remaining = transferOrClearHost(tableKey);
+  if (!remaining && document.querySelector(`.game-table[data-table-key="${tableKey}"]`)) {
+    removeTableCard(tableKey);
+    return;
   }
   renderTableSeatsUI(tableKey);
 }
@@ -1074,8 +1130,15 @@ async function leaveTableChannel() {
 
   if (prev && prevSeat !== null && tableSeatMaps[prev]) {
     delete tableSeatMaps[prev][prevSeat];
-    if (getFilledSeatCount(prev) === 0) tableStarted[prev] = false;
-    renderTableSeatsUI(prev);
+    const nextHost = transferOrClearHost(prev);
+
+    if (!nextHost) {
+      removeTableCard(prev);
+      broadcastCloseTableToLobby(prev);
+    } else {
+      renderTableSeatsUI(prev);
+      broadcastOpenTableToLobby(prev);
+    }
   }
 
   if (ch) {
@@ -1125,8 +1188,11 @@ document.getElementById('cancelCreateTableBtn').addEventListener('click', closeC
 document.getElementById('confirmCreateTableBtn').addEventListener('click', () => {
   let pts = Number(tablePointsSelect.value);
   if (tablePointsSelect.value === 'custom') pts = Math.max(100, Number(customPointsInput.value) || 200000);
-  const grid = document.getElementById('lobbyTableGrid');
-  const number = grid.querySelectorAll('.game-table').length + 1;
+
+  let number = nextTableCounter++;
+  while (document.querySelector(`.game-table[data-table-key="masa-${number}"]`)) {
+    number = nextTableCounter++;
+  }
   const tableKey = 'masa-' + number;
   const tableName = `MASA ${number}`;
   const hostNick = getActiveNick() || 'Misafir';
@@ -1134,7 +1200,6 @@ document.getElementById('confirmCreateTableBtn').addEventListener('click', () =>
   const cfg = { points: pts, bot: draftTableCfg.bot, chat: draftTableCfg.chat, spectator: draftTableCfg.spectator };
   ensureCustomTableCard(tableKey, tableName, hostNick, cfg);
   tableStarted[tableKey] = false;
-  bindTableEvents(document.querySelector(`.game-table[data-table-key="${tableKey}"]`));
   watchAllTablePresences();
   broadcastOpenTableToLobby(tableKey);
   closeCreateTableModal();
