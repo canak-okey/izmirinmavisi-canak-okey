@@ -176,7 +176,6 @@
     }
     .table-actions button { flex: 1; padding: 8px; font-size: 0.84rem; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -208,7 +207,6 @@
     }
     label { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; color: var(--muted); }
 
-    /* Game Table Board */
     .board-grid {
       display: grid;
       grid-template-columns: 1fr 240px;
@@ -333,7 +331,7 @@
 
     <div class="status-banner" id="statusBanner">
       <span id="statusText">Sistem hazır.</span>
-      <span id="syncModeBadge">Mod: Yerel + Supabase</span>
+      <span id="syncModeBadge">Mod: Supabase Hazırlanıyor</span>
     </div>
 
     <section class="lobby-section" id="lobbySection">
@@ -345,7 +343,6 @@
     </section>
   </div>
 
-  <!-- Masa Açma Modalı -->
   <div class="modal-backdrop" id="createTableModal" aria-hidden="true">
     <div class="modal-card">
       <h3 style="margin:0;color:var(--gold);">Yeni Çanak Okey Masası Aç</h3>
@@ -373,7 +370,6 @@
     </div>
   </div>
 
-  <!-- Oyun Masası Modalı -->
   <div class="modal-backdrop" id="okeyGameModal" aria-hidden="true">
     <div class="modal-card wide">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
@@ -418,16 +414,14 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. SUPABASE AYARLARI & YEREL YEDEK
-    // =========================================================================
-    const SUPABASE_CONFIG = window.SUPABASE_CONFIG || {
-      url: "", // Örn: "https://xxxx.supabase.co"
-      anonKey: "" // Örn: "eyJ..."
+    window.SUPABASE_CONFIG = {
+      url: "https://effeuhkzwamxhgmnhflk.supabase.co",
+      anonKey: "sb_publishable_BCeQyQqztwLLaqrgBCJGNg_8ARvfW_F"
     };
+    const SUPABASE_CONFIG = window.SUPABASE_CONFIG;
 
     const LOCAL_STORAGE_KEY = "izmirinmavisi_open_tables_v1";
-    const recentlyCreatedTables = new Map(); // tableId -> timestamp (15 sn koruma)
+    const recentlyCreatedTables = new Map();
     const GRACE_MS = 15000;
 
     let tablesCache = new Map();
@@ -512,7 +506,7 @@
       saveLocalTables();
 
       if (!hasSupabaseConfig()) {
-        document.getElementById("syncModeBadge").textContent = "Mod: Yerel Lobi (Supabase anahtarı girilmedi)";
+        document.getElementById("syncModeBadge").textContent = "Mod: Yerel Lobi";
         return { ok: true, fallback: true };
       }
 
@@ -548,9 +542,6 @@
       }
     }
 
-    // =========================================================================
-    // 2. GÜVENLİ loadOpenTablesFromDb() — HATA / BOŞ DÖNÜŞTE KART KORUMA
-    // =========================================================================
     async function loadOpenTablesFromDb() {
       const localRows = loadLocalTables();
       localRows.forEach((row) => {
@@ -568,8 +559,10 @@
       try {
         const data = await supabaseRequest("open_tables?select=*&order=updated_at.desc");
         dbRows = Array.isArray(data) ? data : [];
+        document.getElementById("syncModeBadge").textContent = "Mod: Supabase Aktif";
       } catch (err) {
         console.warn("loadOpenTablesFromDb hata verdi, mevcut kartlar silinmedi:", err);
+        document.getElementById("syncModeBadge").textContent = "Mod: Yerel Yedek";
         setStatus(`Supabase okuma hatası: ${err.message}. Yerel lobideki masalar korundu.`);
         renderAllLobbyCards();
         return;
@@ -578,26 +571,22 @@
       const now = Date.now();
       const dbIds = new Set(dbRows.map((r) => String(r.id)));
 
-      // Süresi dolmuş koruma kayıtlarını temizle
       for (const [id, ts] of recentlyCreatedTables.entries()) {
         if (now - ts > GRACE_MS && !dbIds.has(id)) {
           recentlyCreatedTables.delete(id);
         }
       }
 
-      // DB listesi boşsa ve taze açılan masa varsa mevcut kartları silme
       if (dbRows.length === 0 && recentlyCreatedTables.size > 0) {
         renderAllLobbyCards();
         return;
       }
 
-      // DB'de olmayan ama koruma penceresindeki masaları sakla; diğerlerini kaldır
       for (const [id, existing] of Array.from(tablesCache.entries())) {
         if (!dbIds.has(id) && !recentlyCreatedTables.has(id)) {
           tablesCache.delete(id);
           removeTableCard(id);
         } else if (!dbIds.has(id) && recentlyCreatedTables.has(id)) {
-          // Koruma süresindeki yerel masayı koru
           tablesCache.set(id, existing);
         }
       }
@@ -620,9 +609,6 @@
       renderAllLobbyCards();
     }
 
-    // =========================================================================
-    // 3. LOBİ KARTLARI & GÖRÜNÜRLÜK
-    // =========================================================================
     function removeTableCard(tableId) {
       const grid = document.getElementById("lobbyTableGrid");
       if (!grid) return;
@@ -706,9 +692,6 @@
       return String(str).replace(/'/g, "\\'");
     }
 
-    // =========================================================================
-    // 4. 106 TAŞLIK DESTE, 14 TAŞLIK BOT SIRASI, EL AÇ & BİTİR
-    // =========================================================================
     function create106Deck() {
       const deck = [];
       let seq = 1;
@@ -753,12 +736,7 @@
       if (tableObj.discardPile.length === 0 && tableObj.deck.length > 0) {
         tableObj.discardPile.push(tableObj.deck.pop());
       }
-      tableObj.scores = tableObj.scores || {
-        [nick]: 0,
-        Bot_1: 0,
-        Bot_2: 0,
-        Bot_3: 0
-      };
+      tableObj.scores = tableObj.scores || { [nick]: 0, Bot_1: 0, Bot_2: 0, Bot_3: 0 };
       if (typeof tableObj.scores[nick] !== "number") tableObj.scores[nick] = 0;
       tableObj.turnIndex = typeof tableObj.turnIndex === "number" ? tableObj.turnIndex : 0;
     }
@@ -843,11 +821,9 @@
         const botName = botNames[(tableObj.turnIndex % 3)];
         const hand = tableObj.botHands[botName];
 
-        // Tek taş çek (6 taş çekme hatası düzeltildi)
         if (hand.length < 15 && tableObj.deck.length > 0) {
           hand.push(tableObj.deck.pop());
         }
-        // Tek taş at
         if (hand.length > 14) {
           const idx = Math.floor(Math.random() * hand.length);
           const discarded = hand.splice(idx, 1)[0];
@@ -861,9 +837,6 @@
       }
     }
 
-    // =========================================================================
-    // 5. MODAL & BUTON OLAYLARI
-    // =========================================================================
     function openCreateModal() {
       const modal = document.getElementById("createTableModal");
       modal.classList.add("open");
@@ -997,7 +970,6 @@
 
     document.getElementById("closeGameModalBtn").addEventListener("click", closeGameModalKeepLobby);
 
-    // .mini-discard tıklama & sürükle-bırak ile ıstakaya alma
     const miniDiscard = document.getElementById("miniDiscardSlot");
     miniDiscard.addEventListener("click", takeTopDiscardToRack);
     ["rackTop", "rackBottom"].forEach((tierId) => {
@@ -1015,7 +987,6 @@
       });
     });
 
-    // Başlangıç
     loadOpenTablesFromDb();
   </script>
 </body>
