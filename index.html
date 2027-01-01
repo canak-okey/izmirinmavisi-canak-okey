@@ -133,6 +133,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rgba(4,12,26,.65)}
 
+/* --- LOBİDE MASA DÖNÜŞ ÇUBUĞU --- */
+#returnToTableBar{
+  display:none;position:fixed;right:18px;bottom:18px;z-index:10001;
+  background:linear-gradient(180deg,#0e2d52,#071930);border:2px solid #ffd43b;
+  border-radius:999px;padding:6px 10px 6px 14px;box-shadow:0 10px 26px rgba(0,0,0,.6);
+  align-items:center;gap:8px;
+}
+#returnToTableBar.show{display:flex}
+#returnToTableLabel{font-size:12px;font-weight:800;color:#ffe68a;white-space:nowrap}
+#returnToTableBtn{margin:0;padding:5px 11px;font-size:11.5px;background:linear-gradient(180deg,#22a65a,#126b37);border-color:#7cf5a8;border-radius:999px}
+
 /* --- MASA AÇMA AYAR PENCERESİ --- */
 #createTableModal{
   display:none;position:fixed;inset:0;background:rgba(2,10,22,.82);
@@ -177,6 +188,7 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   box-shadow:0 0 32px rgba(0,0,0,.7);
 }
 .okey-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:6px;font-size:12.5px}
+.okey-top-right{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 
 .round-summary-banner{
   display:none;margin:8px auto;max-width:880px;
@@ -482,6 +494,12 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   <footer>© 2026 İZMİRİNMAVİSİ Çanak Okey</footer>
 </div>
 
+<!-- Masadan kalkmadan genel lobiyi gezerken oyuna dönüş çubuğu -->
+<div id="returnToTableBar">
+  <span id="returnToTableLabel">🪑 Masadasın</span>
+  <button type="button" id="returnToTableBtn">Oyuna Dön</button>
+</div>
+
 <!-- ================= MASA AÇMA AYAR PENCERESİ ================= -->
 <div id="createTableModal">
   <div class="create-table-frame">
@@ -539,7 +557,10 @@ footer{text-align:center;padding:14px;color:#8bbbd5;font-size:12px;background:rg
   <div class="okey-board" id="okeyBoard">
     <div class="okey-top">
       <div><strong id="okeyTableTitle">🎲 MASA</strong> • <span id="okeyTurnInfo">4 kişi tamamlanınca BAŞLAT</span></div>
-      <label style="font-size:12px;"><input type="checkbox" id="okeyMarkToggle" checked> Okey Çerçevesi</label>
+      <div class="okey-top-right">
+        <button type="button" id="peekLobbyBtn" style="background:#0c78a6;border-color:#5ce1ff;margin:0;padding:4px 10px;font-size:11.5px;">Lobiyi Gör</button>
+        <label style="font-size:12px;"><input type="checkbox" id="okeyMarkToggle" checked> Okey Çerçevesi</label>
+      </div>
     </div>
 
     <div class="round-summary-banner" id="roundSummaryBanner"></div>
@@ -657,7 +678,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null, currentUsername = null, currentPoints = 0, currentBowl = 0;
 let guestNick = '', authMode = 'login';
 let lobbyPresenceChannel = null, activeTableChannel = null, activeTableKey = null, mySeatIndex = null;
-let openTablesRealtimeChannel = null;
+let openTablesRealtimeChannel = null, isPeekingLobby = false;
 const tableSeatMaps = {}, watchedTableChannels = {}, renderedMessageIds = new Set();
 const tableHosts = {}, tableStarted = {}, tableScores = {}, tableTitles = {}, tableConfigs = {};
 
@@ -673,6 +694,34 @@ const tabRegister = document.getElementById('tabRegister');
 const emailField = document.getElementById('emailField');
 const submitBtn = document.getElementById('submitBtn');
 const authStatus = document.getElementById('authStatus');
+
+function syncReturnToTableBar() {
+  const bar = document.getElementById('returnToTableBar');
+  const label = document.getElementById('returnToTableLabel');
+  if (!bar) return;
+  const canReturn = !!(activeTableKey && isPeekingLobby && lobbyApp.style.display !== 'none');
+  if (label && activeTableKey) {
+    label.textContent = `🪑 ${tableTitles[activeTableKey] || activeTableKey.toUpperCase()}`;
+  }
+  bar.classList.toggle('show', canReturn);
+}
+
+function setLobbyPeekMode(showLobby) {
+  const modal = document.getElementById('okeyGameModal');
+  if (!activeTableKey) {
+    isPeekingLobby = false;
+    if (modal) modal.style.display = 'none';
+    syncReturnToTableBar();
+    return;
+  }
+  isPeekingLobby = !!showLobby;
+  if (modal) modal.style.display = showLobby ? 'none' : 'flex';
+  if (showLobby) {
+    loadOpenTablesFromDb();
+    syncLobbyPresenceMeta();
+  }
+  syncReturnToTableBar();
+}
 
 function setAuthMode(next) {
   authMode = next;
@@ -697,14 +746,14 @@ function showLobby() {
   landingScreen.style.display = 'none'; lobbyApp.style.display = 'block';
   document.getElementById('welcome').textContent = 'Hoş geldin, ' + getActiveNick();
   updateStatsUI(); joinLobbyPresence(); watchAllTablePresences();
-  loadOpenTablesFromDb(); subscribeOpenTablesDb();
+  loadOpenTablesFromDb(); subscribeOpenTablesDb(); syncReturnToTableBar();
 }
 async function showLanding() {
   await leaveTableChannel();
   await leaveLobbyPresence();
   if (openTablesRealtimeChannel) { supabaseClient.removeChannel(openTablesRealtimeChannel); openTablesRealtimeChannel = null; }
   Object.keys(watchedTableChannels).forEach(k => { supabaseClient.removeChannel(watchedTableChannels[k]); delete watchedTableChannels[k]; });
-  lobbyApp.style.display = 'none'; landingScreen.style.display = 'flex'; loadTopPlayers();
+  lobbyApp.style.display = 'none'; landingScreen.style.display = 'flex'; syncReturnToTableBar(); loadTopPlayers();
 }
 
 async function loadTopPlayers() {
@@ -1326,7 +1375,8 @@ async function leaveTableChannel() {
   const prevSeat = mySeatIndex;
   const ch = activeTableChannel;
 
-  activeTableChannel = null; activeTableKey = null; mySeatIndex = null;
+  activeTableChannel = null; activeTableKey = null; mySeatIndex = null; isPeekingLobby = false;
+  syncReturnToTableBar();
 
   if (prev && prevSeat !== null && tableSeatMaps[prev]) {
     delete tableSeatMaps[prev][prevSeat];
@@ -1788,6 +1838,7 @@ document.getElementById('tableChatClearBtn').addEventListener('click', () => { i
 
 function openOkeyTableModal(tableName, tableKey) {
   okeyState.tableName = tableName;
+  isPeekingLobby = false;
   applyTableExtrasVisibility(tableKey);
   document.getElementById('roundSummaryBanner')?.classList.remove('show');
   document.getElementById('tableChatLog').innerHTML = `<div><em>4 kişilik ${escapeHtml(tableName)} açıldı. 4 kişi tamamlanınca kurucu BAŞLAT düğmesine basar.</em></div>`;
@@ -1795,7 +1846,10 @@ function openOkeyTableModal(tableName, tableKey) {
   updateStartButtonUI(tableKey);
   setOkeyLog(tableStarted[tableKey] ? 'Oyun aktif — desteyi çek.' : `4 kişilik masa açıldı (${getFilledSeatCount(tableKey)}/4). İstersen BOT DOLDUR ile 4/4 yapıp BAŞLAT'a bas.`);
   document.getElementById('okeyGameModal').style.display = 'flex';
+  syncReturnToTableBar();
 }
+document.getElementById('peekLobbyBtn').addEventListener('click', () => setLobbyPeekMode(true));
+document.getElementById('returnToTableBtn').addEventListener('click', () => setLobbyPeekMode(false));
 document.getElementById('okeyLeaveBtn').addEventListener('click', async () => {
   document.getElementById('okeyGameModal').style.display = 'none';
   await leaveTableChannel();
